@@ -3394,6 +3394,39 @@ export default function Home() {
                 })()}
               </div>
 
+              {/* 📷 Φωτογραφίες → ενιαίο PDF για την παρουσίαση */}
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📷 Φωτογραφίες</div>
+                <div style={{ fontSize:12, color:'#6b6b80', marginBottom:10 }}>Τράβηξε ή διάλεξε φωτογραφίες (π.χ. σελίδες βιβλίου, πίνακας) — συγχωνεύονται σε ένα PDF και μπαίνουν στην παρουσίαση.</div>
+                {livePhotos.length > 0 && (
+                  <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(80px,1fr))', gap:8, marginBottom:10 }}>
+                    {livePhotos.map((p, i) => (
+                      <div key={p.url} style={{ position:'relative', border:'1px solid #e8e0c8', borderRadius:10, overflow:'hidden', background:'#fff' }}>
+                        <img src={p.url} alt={'Σελίδα ' + (i + 1)} style={{ width:'100%', height:90, objectFit:'cover', display:'block' }} />
+                        <span style={{ position:'absolute', top:4, left:4, background:'rgba(26,26,26,0.75)', color:'#fff', fontSize:10, fontWeight:700, borderRadius:6, padding:'1px 5px' }}>{i + 1}</span>
+                        <button onClick={() => removeLivePhoto(i)} title="Αφαίρεση"
+                          style={{ position:'absolute', top:4, right:4, background:'rgba(26,26,26,0.75)', color:'#fff', border:'none', borderRadius:6, width:18, height:18, fontSize:10, cursor:'pointer', lineHeight:'18px', padding:0 }}>✕</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div style={{ display:'flex', gap:8 }}>
+                  <label style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'10px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, cursor:'pointer' }}>
+                    📷 {livePhotos.length ? '+ φωτογραφία' : 'Λήψη / επιλογή φωτογραφιών'}
+                    <input type="file" accept="image/*" multiple onChange={addLivePhoto} style={{ display:'none' }} />
+                  </label>
+                  {livePhotos.length > 0 && (
+                    <button onClick={finishLivePhotos} disabled={livePhotoBusy}
+                      style={{ padding:'10px 16px', borderRadius:10, border:'none', background: livePhotoBusy ? '#e0e0e0' : '#1a1a1a', color:'#fff', fontSize:13, fontWeight:600, cursor: livePhotoBusy ? 'default' : 'pointer', whiteSpace:'nowrap' }}>
+                      {livePhotoBusy ? '⏳ PDF…' : `Συγχώνευση → PDF (${livePhotos.length} σελ.)`}
+                    </button>
+                  )}
+                </div>
+                {livePhotos.length > 0 && (
+                  <button onClick={clearLivePhotos} style={{ background:'none', border:'none', color:'#aeaeb8', fontSize:12, cursor:'pointer', marginTop:8, padding:0 }}>Καθαρισμός όλων</button>
+                )}
+              </div>
+
               {/* ⚡ Εφαρμογές */}
               <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>⚡ Εφαρμογές</div>
@@ -3518,39 +3551,6 @@ export default function Home() {
                   style={{ width:'100%', padding:'12px', borderRadius:10, border:'none', background: (quizLinkInput.trim() && !quizLiveBusy) ? '#dc2626' : '#e0a0a0', color:'#fff', fontSize:14, fontWeight:700, cursor: (quizLinkInput.trim() && !quizLiveBusy) ? 'pointer' : 'default' }}>
                   {quizLiveBusy ? '⏳ Ενεργοποίηση…' : '🎯 Έναρξη Κουίζ Live'}
                 </button>
-              </div>
-
-              {/* 📷 Φωτογραφίες → ενιαίο PDF για την παρουσίαση */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📷 Φωτογραφίες</div>
-                <div style={{ fontSize:12, color:'#6b6b80', marginBottom:10 }}>Τράβηξε ή διάλεξε φωτογραφίες (π.χ. σελίδες βιβλίου, πίνακας) — συγχωνεύονται σε ένα PDF και μπαίνουν στην παρουσίαση.</div>
-                {livePhotos.length > 0 && (
-                  <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(80px,1fr))', gap:8, marginBottom:10 }}>
-                    {livePhotos.map((p, i) => (
-                      <div key={p.url} style={{ position:'relative', border:'1px solid #e8e0c8', borderRadius:10, overflow:'hidden', background:'#fff' }}>
-                        <img src={p.url} alt={'Σελίδα ' + (i + 1)} style={{ width:'100%', height:90, objectFit:'cover', display:'block' }} />
-                        <span style={{ position:'absolute', top:4, left:4, background:'rgba(26,26,26,0.75)', color:'#fff', fontSize:10, fontWeight:700, borderRadius:6, padding:'1px 5px' }}>{i + 1}</span>
-                        <button onClick={() => removeLivePhoto(i)} title="Αφαίρεση"
-                          style={{ position:'absolute', top:4, right:4, background:'rgba(26,26,26,0.75)', color:'#fff', border:'none', borderRadius:6, width:18, height:18, fontSize:10, cursor:'pointer', lineHeight:'18px', padding:0 }}>✕</button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <div style={{ display:'flex', gap:8 }}>
-                  <label style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'10px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, cursor:'pointer' }}>
-                    📷 {livePhotos.length ? '+ φωτογραφία' : 'Λήψη / επιλογή φωτογραφιών'}
-                    <input type="file" accept="image/*" multiple onChange={addLivePhoto} style={{ display:'none' }} />
-                  </label>
-                  {livePhotos.length > 0 && (
-                    <button onClick={finishLivePhotos} disabled={livePhotoBusy}
-                      style={{ padding:'10px 16px', borderRadius:10, border:'none', background: livePhotoBusy ? '#e0e0e0' : '#1a1a1a', color:'#fff', fontSize:13, fontWeight:600, cursor: livePhotoBusy ? 'default' : 'pointer', whiteSpace:'nowrap' }}>
-                      {livePhotoBusy ? '⏳ PDF…' : `Συγχώνευση → PDF (${livePhotos.length} σελ.)`}
-                    </button>
-                  )}
-                </div>
-                {livePhotos.length > 0 && (
-                  <button onClick={clearLivePhotos} style={{ background:'none', border:'none', color:'#aeaeb8', fontSize:12, cursor:'pointer', marginTop:8, padding:0 }}>Καθαρισμός όλων</button>
-                )}
               </div>
 
               {/* Προσθήκη ΝΕΩΝ στοιχείων στο ενεργό Live */}
