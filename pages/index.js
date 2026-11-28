@@ -1898,31 +1898,37 @@ export default function Home() {
     togglePublish(doc.id);
   };
   // Live: νέο υλικό συσκευής/φωτογραφιών → «Προσωρινά»· βιβλιοθήκη / Drive → ως έχει
-  const hubLive = async (item) => {
-    // Εφαρμογή GitHub ή σύνδεσμος πολυμέσων → Live με διεύθυνση (URL)
-    const liveUrl = item.source === 'gh' ? ghUrl(item.app) : (item.source === 'library' && item.file.linkUrl) ? item.file.linkUrl : null;
-    if (liveUrl) {
-      const name = item.source === 'gh' ? item.name : (item.file.name || '').replace(/\.url$/i, '');
-      const its = [{ kind:'url', url: liveUrl, name }];
-      const r = await fetch('/api/live', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items: its, title: name }) });
-      const d = await r.json();
-      if (!d.code) throw new Error(d.error || 'Αποτυχία έναρξης Live');
-      const url = `${window.location.origin}/live?code=${d.code}`;
-      try { await navigator.clipboard.writeText(url); } catch (e) {}
-      setLiveToast({ code: d.code, url });
-      setTimeout(() => setLiveToast(null), 8000);
-      setLiveCenterCode(d.code); setLiveSentItems(its); setLiveItems(its);
+  // Δέχεται ένα στοιχείο ή λίστα (κύριο + επιπλέον αρχεία ως καρτέλες).
+  const hubLive = async (input) => {
+    const list = Array.isArray(input) ? input : [input];
+    // Ένα μόνο αρχείο βιβλιοθήκης / Drive → όπως το Live της κάρτας (μαζί με τις συνδέσεις του)
+    if (list.length === 1 && (list[0].source === 'library' || list[0].source === 'drive') && !list[0].file.linkUrl) {
+      const it = list[0];
+      await openLive({ id: it.file.id, name: it.file.name, tags: it.file.tags || [], questions: it.file.questions || '' });
       return;
     }
-    if (item.source === 'library' || item.source === 'drive') {
-      await openLive({ id: item.file.id, name: item.file.name, tags: item.file.tags || [], questions: item.file.questions || '' });
-      return;
+    const its = [];
+    for (const it of list) {
+      if (it.source === 'url') { its.push({ kind:'url', url: toPublicLink(it.url), name: it.name }); continue; }
+      if (it.source === 'gh') { its.push({ kind:'url', url: ghUrl(it.app), name: it.name }); continue; }
+      if (it.source === 'library' && it.file.linkUrl) { its.push({ kind:'url', url: it.file.linkUrl, name: (it.file.name || '').replace(/\.url$/i, '') }); continue; }
+      if (it.source === 'library' || it.source === 'drive') {
+        its.push({ kind:'file', id: it.file.id, name: it.file.name });
+        if (it.source === 'library') its.push(...linksToItems(fileLinks(it.file.id)));
+        continue;
+      }
+      const doc = await hubUpload(it, await ensureTempFolder());
+      its.push({ kind:'file', id: doc.id, name: doc.name });
     }
-    const tmp = await ensureTempFolder();
-    const doc = await hubUpload(item, tmp);
-    await openLive({ id: doc.id, name: doc.name, tags: [], questions: '' });
+    const r = await fetch('/api/live', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items: its, title: its[0].name }) });
+    const d = await r.json();
+    if (!d.code) throw new Error(d.error || 'Αποτυχία έναρξης Live');
+    const url = `${window.location.origin}/live?code=${d.code}`;
+    try { await navigator.clipboard.writeText(url); } catch (e) {}
+    setLiveToast({ code: d.code, url });
+    setTimeout(() => setLiveToast(null), 8000);
+    setLiveCenterCode(d.code); setLiveSentItems(its); setLiveItems(its);
   };
-
   // Οριστική διαγραφή αρχείου Drive (μόνο αρχεία που δημιούργησε ο ΛΕΒΙΑΘΑΝ — drive.file)
   const driveDelete = (id) => fetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method:'DELETE', headers:{ Authorization:'Bearer ' + session.accessToken } }).catch(() => {});
   // Συγχώνευση από την Αρχική: όσα στοιχεία επιλέχθηκαν (με σειρά) → ένα PDF στον φάκελο που επιλέχθηκε.

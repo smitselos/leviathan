@@ -48,6 +48,7 @@ const I = {
   apps: svg(<><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" /></>),
   star: svg(<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />),
   globe: svg(<><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" /></>),
+  link: svg(<><path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1.2 1.2" /><path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1.2-1.2" /></>),
   media: svg(<><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M10 9.5v5l4.5-2.5z" /></>),
   folder: svg(<path d="M3.5 7a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z" />, 18),
 };
@@ -67,7 +68,7 @@ const isNewItem = (it) => it && (it.source === 'device' || it.source === 'photo'
 const itemName = (it) => {
   if (!it) return '';
   if (it.source === 'photo') return `${it.files.length} ${it.files.length === 1 ? 'φωτογραφία' : 'φωτογραφίες'}`;
-  if (it.source === 'gh') return it.name;
+  if (it.source === 'gh' || it.source === 'url') return it.name;
   return it.source === 'device' ? it.files[0].name : (it.file.name || '').replace(/\.url$/i, '');
 };
 const itemSource = (it) => it.from ? it.from : it.source === 'device' ? 'Από τη συσκευή' + (it.files[0].size ? ' · ' + fmtSize(it.files[0].size) : '')
@@ -79,6 +80,8 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
   const [step, setStep] = useState('source');     // source | ready | folder | merge-list | merge-save
   const [item, setItem] = useState(null);         // { source, files? , file? }  (κοινοποίηση / live)
   const [mItems, setMItems] = useState([]);       // στοιχεία συγχώνευσης (με σειρά)
+  const [liveMore, setLiveMore] = useState([]);   // επιπλέον αρχεία της Live παρουσίασης (καρτέλες)
+  const [adding, setAdding] = useState(false);    // «+ Προσθήκη» άλλου αρχείου στη Live παρουσίαση
   const [mAdding, setMAdding] = useState(false);  // ανοιχτή η επιλογή πηγής για προσθήκη στη συγχώνευση
   const [mName, setMName] = useState('');
   const [folderId, setFolderId] = useState('');
@@ -90,6 +93,9 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
   const [appsPick, setAppsPick] = useState(false);   // «Εφαρμογές» → δικές μου / άλλες / πολυμέσα
   const [appsList, setAppsList] = useState(null);    // null | mine | other | media (ανοιχτή λίστα)
   const [appsSearch, setAppsSearch] = useState('');
+  const [urlForm, setUrlForm] = useState(null);     // null | web — «Διεύθυνση» (μόνο στη Live παρουσίαση)
+  const [urlVal, setUrlVal] = useState('');
+  const [urlName, setUrlName] = useState('');
   const devRef = useRef(null), camRef = useRef(null), galRef = useRef(null);
 
   // Προεπιλογή φακέλου: ο τελευταίος που χρησιμοποιήθηκε, αλλιώς ο πρώτος
@@ -99,7 +105,8 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
     return folders.some(f => f.id === last) ? last : (folders[0]?.id || '');
   };
   const start = (a) => {
-    setPhotoPick(false); setAppsPick(false);
+    setLiveMore([]); setAdding(false);
+    setPhotoPick(false); setAppsPick(false); setUrlForm(null);
     setAction(a); setItem(null); setMItems([]); setMName(''); setBusy('');
     setFolderId(defaultFolder());
     setStep(a === 'merge' ? 'merge-list' : 'source');
@@ -118,6 +125,7 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
 
   // Ό,τι επιλέχθηκε (από οποιαδήποτε πηγή) → στη ροή της τρέχουσας ενέργειας
   const gotItem = (it) => {
+    if (action === 'live' && adding && item) { setLiveMore(p => [...p, it]); setAdding(false); setStep('ready'); return; }
     if (action === 'merge') { setMItems(p => [...p, it]); setMAdding(false); return; }
     if (it.source === 'photo' && item?.source === 'photo') setItem({ ...item, files: [...item.files, ...it.files] });
     else setItem(it);
@@ -149,7 +157,7 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
     setBusy('');
   };
   const rememberFolder = () => { try { if (folderId) localStorage.setItem(LS_FOLDER, folderId); } catch {} };
-  const doLive = () => run('live', () => onLive(item));
+  const doLive = () => run('live', () => onLive([item, ...liveMore]));
   const doShare = () => {
     if (isNewItem(item) && step !== 'folder') { setStep('folder'); return; }
     if (isNewItem(item) && !folderId) return;
@@ -223,11 +231,12 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
     <>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
         {[
-          { icon:I.device, title:'Συσκευή', sub:'PDF, Word, PowerPoint', on:() => { setPhotoPick(false); setAppsPick(false); devRef.current?.click(); } },
-          { icon:I.library, title:'Βιβλιοθήκη', sub:'Οι φάκελοί σου', on:() => { setPhotoPick(false); setAppsPick(false); setLibFolder(null); setLibSearch(''); setLibOpen(true); } },
-          { icon:I.photo, title:'Φωτογραφία', sub:'Λήψη ή από τις φωτογραφίες', on:() => { setAppsPick(false); setPhotoPick(v => !v); }, active: photoPick },
-          ...(action === 'merge' ? [] : [{ icon:I.apps, title:'Εφαρμογές', sub:'Δικές μου, άλλες, πολυμέσα', on:() => { setPhotoPick(false); setAppsPick(v => !v); }, active: appsPick }]),
-          { icon:I.drive, title:'Google Drive', sub:'Αρχεία του Drive', on:() => { setPhotoPick(false); setAppsPick(false); pickDrive(); } },
+          { icon:I.device, title:'Συσκευή', sub:'PDF, Word, PowerPoint', on:() => { setPhotoPick(false); setAppsPick(false); setUrlForm(null); devRef.current?.click(); } },
+          { icon:I.library, title:'Βιβλιοθήκη', sub:'Οι φάκελοί σου', on:() => { setPhotoPick(false); setAppsPick(false); setUrlForm(null); setLibFolder(null); setLibSearch(''); setLibOpen(true); } },
+          { icon:I.photo, title:'Φωτογραφία', sub:'Λήψη ή από τις φωτογραφίες', on:() => { setAppsPick(false); setUrlForm(null); setPhotoPick(v => !v); }, active: photoPick },
+          ...(action === 'merge' ? [] : [{ icon:I.apps, title:'Εφαρμογές', sub:'Δικές μου, άλλες, πολυμέσα', on:() => { setPhotoPick(false); setUrlForm(null); setAppsPick(v => !v); }, active: appsPick }]),
+          { icon:I.drive, title:'Google Drive', sub:'Αρχεία του Drive', on:() => { setPhotoPick(false); setAppsPick(false); setUrlForm(null); pickDrive(); } },
+          ...(action === 'live' ? [{ icon:I.link, title:'Διεύθυνση', sub:'Ιστοσελίδα στο διαδίκτυο', on:() => { setPhotoPick(false); setAppsPick(false); setUrlVal(''); setUrlName(''); setUrlForm(f => f ? null : 'web'); }, active: !!urlForm }] : []),
         ].map(srcBtn)}
       </div>
       {photoPick && (
@@ -247,11 +256,41 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
           ].map(srcBtn)}
         </div>
       )}
+      {urlForm && action === 'live' && (() => {
+        const add = () => {
+          let u = urlVal.trim();
+          if (!u) return;
+          if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+          let host = '';
+          try { host = new URL(u).hostname.replace(/^www\./, '').replace(/^m\./, ''); } catch { alert('Μη έγκυρη διεύθυνση.'); return; }
+          const name = urlName.trim() || host;
+          setUrlForm(null);
+          gotItem({ source:'url', url:u, name, from: 'Διεύθυνση στο διαδίκτυο' });
+        };
+        return (
+          <div style={{ marginTop:10, padding:'12px', background:C.card, border:`1px solid ${C.accent}`, borderRadius:14 }}>
+            <div style={{ display:'flex', alignItems:'center', gap:8, fontSize:13, fontWeight:600, color:C.accent, marginBottom:8 }}>
+              <span style={{ display:'flex' }}>{I.link}</span>Διεύθυνση στο διαδίκτυο
+            </div>
+            <input value={urlVal} onChange={e => setUrlVal(e.target.value)} autoFocus inputMode="url"
+              onKeyDown={e => { if (e.key === 'Enter') add(); }}
+              placeholder="https://…"
+              style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'#fff', marginBottom:8, boxSizing:'border-box', fontFamily:SANS }} />
+            <div style={{ display:'flex', gap:8 }}>
+              <input value={urlName} onChange={e => setUrlName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
+                onKeyDown={e => { if (e.key === 'Enter') add(); }}
+                style={{ flex:1, minWidth:0, padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'#fff', boxSizing:'border-box', fontFamily:SANS }} />
+              <button onClick={add} disabled={!urlVal.trim()}
+                style={{ padding:'10px 16px', borderRadius:10, border:'none', background: urlVal.trim() ? C.accent : C.lineHi, color:'#fff', fontSize:14, fontWeight:600, cursor: urlVal.trim() ? 'pointer' : 'default', fontFamily:SANS }}>Προσθήκη</button>
+            </div>
+          </div>
+        );
+      })()}
     </>
   );
   const itemRow = (it, extra, key) => (
     <div key={key} style={{ display:'flex', alignItems:'center', gap:12, padding:'11px 14px', background:C.card, border:`1px solid ${C.line}`, borderRadius:14 }}>
-      <span style={{ width:34, height:34, borderRadius:10, background:C.accentSoft, color:C.accent, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{it.source === 'photo' ? I.gallery : it.source === 'gh' ? I.apps : I.file}</span>
+      <span style={{ width:34, height:34, borderRadius:10, background:C.accentSoft, color:C.accent, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{it.source === 'photo' ? I.gallery : it.source === 'gh' ? I.apps : it.source === 'url' ? I.link : I.file}</span>
       <span style={{ flex:1, minWidth:0 }}>
         <span style={{ display:'block', fontSize:14, fontWeight:600, color:C.ink, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{itemName(it)}</span>
         <span style={{ display:'block', fontSize:12, color:C.muted, marginTop:2 }}>{itemSource(it)}</span>
@@ -281,6 +320,11 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
   const flowBody = () => {
     // Κοινοποίηση / Live
     if (action === 'share' || action === 'live') {
+      if (step === 'source' && adding) return <>
+        {hint('Πρόσθεσε κι άλλο αρχείο στην παρουσίαση — θα εμφανιστεί ως επιπλέον καρτέλα.')}
+        {sources()}
+        <div style={{ marginTop:14 }}>{backBtn(() => { setAdding(false); setStep('ready'); })}</div>
+      </>;
       if (step === 'source') return <>
         {hint(action === 'live' ? 'Με ποιο αρχείο; Νέο υλικό μένει προσωρινά και διαγράφεται αυτόματα σε 1 ημέρα.' : 'Με ποιο αρχείο; Νέο υλικό αποθηκεύεται μόνιμα σε φάκελο της βιβλιοθήκης.')}
         {sources()}
@@ -301,15 +345,27 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
               style={{ height:86, borderRadius:10, border:`1.5px dashed ${C.lineHi}`, background:'transparent', color:C.muted, fontSize:12, cursor:'pointer', fontFamily:SANS }}>+ από φωτογραφίες</button>
           </div>
         ) : itemRow(item)}
+        {action === 'live' && liveMore.length > 0 && (
+          <div style={{ display:'flex', flexDirection:'column', gap:6, marginTop:8 }}>
+            {liveMore.map((it, i) => itemRow(it, (
+              <button onClick={() => setLiveMore(p => p.filter((_, j) => j !== i))} disabled={!!busy} title="Αφαίρεση"
+                style={{ border:'none', background:'none', color:C.faint, cursor:'pointer', padding:3, fontSize:13, flexShrink:0 }}>✕</button>
+            ), 'lm' + i))}
+          </div>
+        )}
         <div style={{ fontSize:12, color:C.muted, margin:'12px 2px 14px' }}>
           {action === 'live'
             ? (item.source === 'device' || item.source === 'photo' ? 'Προσωρινό — διαγράφεται αυτόματα σε 1 ημέρα.' : 'Παρουσίαση με κωδικό για τους μαθητές.')
             : (isNewItem(item) ? 'Στο επόμενο βήμα διαλέγεις φάκελο — αποθηκεύεται μόνιμα.' : 'Το αρχείο μένει στον φάκελό του.')}
         </div>
         <div style={{ display:'flex', gap:8 }}>
-          {backBtn(() => { setItem(null); setStep('source'); })}
+          {backBtn(() => { setItem(null); setLiveMore([]); setStep('source'); })}
+          {action === 'live' && (
+            <button onClick={() => { setAdding(true); setStep('source'); }} disabled={!!busy} title="Προσθήκη άλλου αρχείου"
+              style={{ padding:'12px 14px', borderRadius:12, border:`1px solid ${C.accent}`, background:C.card, color:C.accent, fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:SANS, whiteSpace:'nowrap' }}>+ Προσθήκη</button>
+          )}
           {action === 'live'
-            ? primaryBtn('Έναρξη Live', doLive, !(item.source === 'photo' && !item.files.length), busy === 'live' && 'Έναρξη Live…')
+            ? primaryBtn(liveMore.length ? `Έναρξη Live (${liveMore.length + 1})` : 'Έναρξη Live', doLive, !(item.source === 'photo' && !item.files.length), busy === 'live' && 'Έναρξη Live…')
             : primaryBtn(isNewItem(item) ? 'Συνέχεια' : 'Κοινοποίηση', doShare, true, busy === 'share' && 'Κοινοποίηση…')}
         </div>
       </>;
