@@ -1929,6 +1929,56 @@ export default function Home() {
     setTimeout(() => setLiveToast(null), 8000);
     setLiveCenterCode(d.code); setLiveSentItems(its); setLiveItems(its);
   };
+  // Αποστολή στοιχείων στο Live: αν υπάρχει ενεργό Live → προστίθενται εκεί (ίδιος κωδικός)· αλλιώς νέο Live
+  const hubPushLive = async (its) => {
+    if (liveCenterCode) {
+      let ok = true;
+      for (const it of its) {
+        const r = await fetch('/api/live', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ item: it, code: liveCenterCode }) });
+        if (!r.ok) { ok = false; break; }
+      }
+      if (ok) {
+        setLiveSentItems((p) => [...p, ...its]); setLiveItems((p) => [...p, ...its]);
+        setLiveToast({ code: liveCenterCode, url: `${window.location.origin}/live?code=${liveCenterCode}` });
+        setTimeout(() => setLiveToast(null), 8000);
+        return;
+      }
+    }
+    const r = await fetch('/api/live', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items: its, title: its[0].name }) });
+    const d = await r.json();
+    if (!d.code) throw new Error(d.error || 'Αποτυχία έναρξης Live');
+    setLiveToast({ code: d.code, url: `${window.location.origin}/live?code=${d.code}` });
+    setTimeout(() => setLiveToast(null), 8000);
+    setLiveCenterCode(d.code); setLiveSentItems(its); setLiveItems(its);
+  };
+  // Live κουίζ από την Αρχική (ίδια λογική με το Κέντρο Live: συνεδρία κουίζ + σελίδα αποτελεσμάτων + QR)
+  const hubQuiz = async (raw) => {
+    let quizName = 'Κουίζ';
+    try { const u = new URL(raw, window.location.origin); quizName = decodeURIComponent((u.pathname.split('/').pop() || '').replace(/\.html?$/i, '')) || 'Κουίζ'; } catch (e) {}
+    const r = await fetch('/api/quiz-results?start', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ quizName }) });
+    const d = await r.json();
+    if (!d.code) throw new Error('Δεν ήταν δυνατή η έναρξη του κουίζ');
+    const hasHash = raw.includes('#');
+    const sep = hasHash ? (/[#&]$/.test(raw) ? '' : '&') : '#';
+    const quizUrl = raw + sep + 'session=' + d.code;
+    const resultsUrl = window.location.origin + '/results?code=' + d.code;
+    await hubPushLive([{ kind:'url', url: quizUrl, name: quizName }, { kind:'url', url: resultsUrl, name: '📊 Αποτελέσματα · ' + d.code }]);
+    setQrFile({ id: 'quizlive:' + d.code, name: 'Κουίζ ' + quizName + ' — κωδικός ' + d.code, _ghUrl: quizUrl });
+  };
+  // Ζωντανή συμμετοχή από την Αρχική: ψηφοφορία / νέφος λέξεων / σύντομος λόγος (+ QR για τους μαθητές)
+  const hubLiveExtra = async (type, body) => {
+    const META = { poll: ['poll-view', '🗳️ Ψηφοφορία'], cloud: ['cloud-view', '☁️ Νέφος λέξεων'], text: ['text-view', '✍️ Σύντομες απαντήσεις'] };
+    const [viewPath, label] = META[type];
+    const r = await fetch(`/api/live-${type}?start`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!d.code) throw new Error('Δεν ήταν δυνατή η έναρξη');
+    const origin = window.location.origin;
+    const joinUrl = `${origin}/join?type=${type}&code=${d.code}`;
+    const viewUrl = `${origin}/${viewPath}?code=${d.code}` + (type === 'text' ? '&host=1' : '');
+    await hubPushLive([{ kind:'url', url: viewUrl, name: `${label} · ${d.code}` }]);
+    setQrFile({ id: `${type}live:${d.code}`, name: `${label} — κωδικός ${d.code}`, _ghUrl: joinUrl });
+  };
+
   // Οριστική διαγραφή αρχείου Drive (μόνο αρχεία που δημιούργησε ο ΛΕΒΙΑΘΑΝ — drive.file)
   const driveDelete = (id) => fetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method:'DELETE', headers:{ Authorization:'Bearer ' + session.accessToken } }).catch(() => {});
   // Συγχώνευση από την Αρχική: όσα στοιχεία επιλέχθηκαν (με σειρά) → ένα PDF στον φάκελο που επιλέχθηκε.
@@ -2402,6 +2452,7 @@ export default function Home() {
           {activeView === 'start' && (
             <StartHub onUpload={async (list, fid) => { await uploadFilesTo(list, fid); const fl = folders.find((f) => f.id === fid); if (fl) openFolderView(fl); }}
               onNewApp={() => router.push('/creator')}
+              onQuiz={hubQuiz} onLiveExtra={hubLiveExtra}
               userName={userName} isMobile={isMobile} folders={folders}
               libraryFiles={normalFiles.filter((f) => !isDriveFolder(f))}
               myApps={allAppFiles} otherApps={ghAppList} mediaItems={mediaFiles}

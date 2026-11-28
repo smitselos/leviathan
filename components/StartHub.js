@@ -5,6 +5,7 @@
 //   Live παρουσίαση:  νέο υλικό ανεβαίνει στα «Προσωρινά» (διαγράφεται μετά από 1 ημέρα).
 //   Συγχώνευση:       όσα αρχεία θέλεις, από οποιαδήποτε πηγή, με σειρά → μένει ΜΟΝΟ το PDF, σε φάκελο.
 //   Δημιουργία (Google Doc) · Δημιουργία εφαρμογής (Δημιουργός εφαρμογών).
+//   Live κουίζ · Ζωντανή συμμετοχή (ψηφοφορία / νέφος λέξεων / σύντομος λόγος) — μόνο όπου δίνονται onQuiz / onLiveExtra.
 //   Υλικό που ήδη ανήκει στη βιβλιοθήκη μένει όπου είναι.
 // Πηγές: συσκευή · βιβλιοθήκη · φωτογραφία · Google Drive · εφαρμογές (δικές μου / άλλες / πολυμέσα — όχι στη συγχώνευση).
 // Η λογική (ανέβασμα / μητρώο / live / κοινοποίηση / συγχώνευση) βρίσκεται στο pages/index.js — εδώ μόνο UI.
@@ -54,6 +55,10 @@ const I = {
   media: svg(<><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M10 9.5v5l4.5-2.5z" /></>),
   upload: svg(<><path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5" /><path d="M4.5 15v3a2.5 2.5 0 002.5 2.5h10a2.5 2.5 0 002.5-2.5v-3" /></>),
   appNew: svg(<><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" /><path d="M17 14v6M14 17h6" /></>),
+  quiz: svg(<><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.5a2.5 2.5 0 014.8 1c0 1.7-2.4 2-2.4 3.5M12 16.8v.2" /></>),
+  poll: svg(<><path d="M5 20V11M10 20V5M15 20v-6M20 20V9" /></>),
+  cloud2: svg(<path d="M7.5 18.5h10a4 4 0 00.6-7.96A5.5 5.5 0 007.6 9.2 4.7 4.7 0 007.5 18.5z" />),
+  pen: svg(<><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></>),
   folder: svg(<path d="M3.5 7a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z" />, 18),
 };
 
@@ -62,6 +67,8 @@ const ACTIONS = {
   share: { title: 'Κοινοποίηση', icon: I.share },
   live:  { title: 'Live παρουσίαση', icon: I.live },
   merge: { title: 'Συγχώνευση', icon: I.merge },
+  quiz:  { title: 'Live κουίζ', icon: I.quiz },
+  join:  { title: 'Ζωντανή συμμετοχή', icon: I.poll },
 };
 
 const greeting = () => {
@@ -80,12 +87,17 @@ const itemSource = (it) => it.from ? it.from : it.source === 'device' ? 'Από 
   : it.source === 'photo' ? 'Φωτογραφίες → ένα PDF' : it.source === 'drive' ? 'Από το Google Drive' : 'Από τη βιβλιοθήκη';
 const baseName = (it) => it.source === 'photo' ? 'Φωτογραφίες' : itemName(it).replace(/\.[^.]+$/, '');
 
-export default function StartHub({ onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
+export default function StartHub({ onQuiz, onLiveExtra, onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
   const [action, setAction] = useState(null);     // share | live | merge
   const [step, setStep] = useState('source');     // source | ready | folder | merge-list | merge-save
   const [item, setItem] = useState(null);         // { source, files? , file? }  (κοινοποίηση / live)
   const [mItems, setMItems] = useState([]);       // στοιχεία συγχώνευσης (με σειρά)
   const [upFiles, setUpFiles] = useState([]);     // αρχεία για «Ανέβασμα»
+  const [quizUrl, setQuizUrl] = useState('');     // Live κουίζ: σύνδεσμος (με #set=… αν υπάρχει)
+  const [quizName, setQuizName] = useState('');
+  const [jType, setJType] = useState(null);       // Ζωντανή συμμετοχή: poll | cloud | text
+  const [jText, setJText] = useState('');         // ερώτηση / εκφώνηση
+  const [jOpts, setJOpts] = useState(['', '']);   // επιλογές ψηφοφορίας
   const [liveMore, setLiveMore] = useState([]);   // επιπλέον αρχεία της Live παρουσίασης (καρτέλες)
   const [adding, setAdding] = useState(false);    // «+ Προσθήκη» άλλου αρχείου στη Live παρουσίαση
   const [mAdding, setMAdding] = useState(false);  // ανοιχτή η επιλογή πηγής για προσθήκη στη συγχώνευση
@@ -111,7 +123,8 @@ export default function StartHub({ onUpload, onNewApp, userName, isMobile, folde
     return folders.some(f => f.id === last) ? last : (folders[0]?.id || '');
   };
   const start = (a) => {
-    setUpFiles([]);
+    setUpFiles([]); setQuizUrl(''); setQuizName(''); setJType(null); setJText(''); setJOpts(['', '']);
+    if (a === 'quiz' || a === 'join') { setAction(a); setStep(a); setBusy(''); return; }
     if (a === 'upload') { setAction('upload'); setStep('upload'); setBusy(''); setFolderId(defaultFolder()); upRef.current?.click(); return; }
     setLiveMore([]); setAdding(false);
     setPhotoPick(false); setAppsPick(false); setUrlForm(null);
@@ -173,6 +186,13 @@ export default function StartHub({ onUpload, onNewApp, userName, isMobile, folde
     if (!upFiles.length || !folderId) return;
     rememberFolder();
     run('upload', () => onUpload(upFiles, folderId));
+  };
+  const doQuiz = () => { if (quizUrl.trim()) run('quiz', () => onQuiz(quizUrl.trim())); };
+  const jReady = jType && jText.trim() && (jType !== 'poll' || jOpts.filter(o => o.trim()).length >= 2);
+  const doJoin = () => {
+    if (!jReady) return;
+    const body = jType === 'poll' ? { question: jText.trim(), options: jOpts.map(o => o.trim()).filter(Boolean) } : { prompt: jText.trim() };
+    run('join', () => onLiveExtra(jType, body));
   };
   const doLive = () => run('live', () => onLive([item, ...liveMore]));
   const doShare = () => {
@@ -335,6 +355,57 @@ export default function StartHub({ onUpload, onNewApp, userName, isMobile, folde
 
   /* ───────── Περιεχόμενο της ροής ───────── */
   const flowBody = () => {
+    // Live κουίζ: εφαρμογή-κουίζ (συλλογή ή σύνδεσμος) → κουίζ + σελίδα αποτελεσμάτων στο Live, QR για τους μαθητές
+    if (action === 'quiz') return <>
+      {hint('Διάλεξε το κουίζ. Στους μαθητές εμφανίζεται QR για να απαντήσουν· στην παρουσίαση μπαίνουν το κουίζ και τα αποτελέσματα σε πραγματικό χρόνο.')}
+      <div style={{ display:'grid', gridTemplateColumns:'1fr', gap:8, marginBottom:12 }}>
+        {srcBtn({ icon:I.globe, title: quizName ? quizName : 'Από τις εφαρμογές', sub: quizName ? 'Επιλεγμένο κουίζ — πάτησε για αλλαγή' : 'Συλλογή ΛΕΒΙΑΘΑΝ', on:() => { setAppsSearch(''); setAppsList('quiz'); }, active: !!quizName })}
+      </div>
+      <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 6px' }}>…ή επικόλλησε σύνδεσμο κουίζ</div>
+      <input value={quizUrl} onChange={e => { setQuizUrl(e.target.value); setQuizName(''); }} inputMode="url" placeholder="π.χ. …/tropikotita_egkliseis.html#set=T027,T052,…"
+        style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 13, background:'#fff', marginBottom:6, boxSizing:'border-box', fontFamily:SANS }} />
+      <div style={{ fontSize:11.5, color:C.faint, margin:'0 2px 14px' }}>Με σταθερό σετ (#set=…) όλοι απαντούν τις ίδιες ερωτήσεις.</div>
+      <div style={{ display:'flex', gap:8 }}>{primaryBtn('Έναρξη κουίζ', doQuiz, !!quizUrl.trim(), busy === 'quiz' && 'Έναρξη…')}</div>
+    </>;
+    // Ζωντανή συμμετοχή: ψηφοφορία / νέφος λέξεων / σύντομος λόγος
+    if (action === 'join') {
+      if (!jType) return <>
+        {hint('Οι μαθητές συμμετέχουν από το κινητό τους με QR· τα αποτελέσματα εμφανίζονται ζωντανά στην παρουσίαση.')}
+        <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+          {[
+            { k:'poll', icon:I.poll, title:'Ψηφοφορία', sub:'Ερώτηση με επιλογές' },
+            { k:'cloud', icon:I.cloud2, title:'Νέφος λέξεων', sub:'Λέξεις που γίνονται σύννεφο' },
+            { k:'text', icon:I.pen, title:'Σύντομος λόγος', sub:'Σύντομες γραπτές απαντήσεις' },
+          ].map(o => srcBtn({ ...o, on:() => { setJType(o.k); setJText(''); setJOpts(['', '']); } }))}
+        </div>
+      </>;
+      const lbl = jType === 'poll' ? 'Ερώτηση ψηφοφορίας' : 'Εκφώνηση';
+      const ph = jType === 'poll' ? 'π.χ. Ποιο είναι το κεντρικό θέμα του ποιήματος;' : jType === 'cloud' ? 'π.χ. Ποιες έννοιες συνδέετε με τη μοναξιά;' : 'π.χ. Γράψε τη θεματική πρόταση της παραγράφου';
+      return <>
+        <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 6px' }}>{lbl}</div>
+        <textarea value={jText} onChange={e => setJText(e.target.value)} placeholder={ph} rows={2} autoFocus
+          style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'#fff', marginBottom:12, boxSizing:'border-box', fontFamily:SANS, resize:'vertical' }} />
+        {jType === 'poll' && <>
+          <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 6px' }}>Επιλογές</div>
+          <div style={{ display:'flex', flexDirection:'column', gap:6, marginBottom:8 }}>
+            {jOpts.map((o, i) => (
+              <div key={i} style={{ display:'flex', gap:6 }}>
+                <input value={o} onChange={e => setJOpts(p => p.map((x, j) => j === i ? e.target.value : x))} placeholder={'Επιλογή ' + (i + 1)}
+                  style={{ flex:1, minWidth:0, padding:'9px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'#fff', boxSizing:'border-box', fontFamily:SANS }} />
+                {jOpts.length > 2 && <button onClick={() => setJOpts(p => p.filter((_, j) => j !== i))} title="Αφαίρεση"
+                  style={{ border:'none', background:'none', color:C.faint, cursor:'pointer', fontSize:13, padding:'0 6px' }}>✕</button>}
+              </div>
+            ))}
+          </div>
+          {jOpts.length < 8 && <button onClick={() => setJOpts(p => [...p, ''])}
+            style={{ background:'none', border:'none', color:C.accent, fontSize:13, fontWeight:600, cursor:'pointer', padding:'2px 2px 12px', fontFamily:SANS }}>+ επιλογή</button>}
+        </>}
+        <div style={{ display:'flex', gap:8 }}>
+          {backBtn(() => setJType(null))}
+          {primaryBtn('Έναρξη', doJoin, !!jReady, busy === 'join' && 'Έναρξη…')}
+        </div>
+      </>;
+    }
     // Ανέβασμα: αρχεία συσκευής → φάκελος βιβλιοθήκης
     if (action === 'upload') return <>
       {hint('Αρχεία από τη συσκευή σου — αποθηκεύονται μόνιμα σε φάκελο της βιβλιοθήκης.')}
@@ -484,16 +555,18 @@ export default function StartHub({ onUpload, onNewApp, userName, isMobile, folde
 
       {/* Ενέργειες */}
       <Label>Τι θέλεις να κάνεις;</Label>
-      <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(3, 1fr)', gap: isMobile ? 10 : 12, marginBottom:14 }}>
+      <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : ((onQuiz || onLiveExtra) ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)'), gap: isMobile ? 10 : 12, marginBottom:14 }}>
         <Tile icon={I.upload} title="Ανέβασμα" sub="Αρχεία από τη συσκευή στη βιβλιοθήκη σου" onClick={() => start('upload')} />
         <Tile icon={I.share} title="Κοινοποίηση" sub="Στείλε υλικό σε μαθητές και συνδέσεις" onClick={() => start('share')} />
         <Tile icon={I.live} title="Live παρουσίαση" sub="Παρουσίαση με κωδικό για την τάξη" onClick={() => start('live')} />
         <Tile icon={I.merge} title="Συγχώνευση" sub="Ένωσε αρχεία σε ένα PDF" onClick={() => start('merge')} />
         <Tile icon={I.doc} title="Δημιουργία" sub="Νέο αρχείο — κενό ή από πρότυπο, στο Google Docs" onClick={onNewDoc} tint={C.sageSoft} color={C.sage} />
         <Tile icon={I.appNew} title="Δημιουργία εφαρμογής" sub="Κουίζ και δραστηριότητες από πρότυπα" onClick={onNewApp} tint={C.sageSoft} color={C.sage} />
+        {onQuiz && <Tile icon={I.quiz} title="Live κουίζ" sub="Κουίζ με αποτελέσματα σε πραγματικό χρόνο" onClick={() => start('quiz')} tint="#f3e3f0" color="#8a4a7d" />}
+        {onLiveExtra && <Tile icon={I.poll} title="Ζωντανή συμμετοχή" sub="Ψηφοφορία · Νέφος λέξεων · Σύντομος λόγος" onClick={() => start('join')} tint="#f3e3f0" color="#8a4a7d" />}
       </div>
       <div style={{ display:'flex', flexWrap:'wrap', gap:'4px 18px', justifyContent:'center', marginBottom:24 }}>
-        {onLiveCenter && <LinkRow title="Κέντρο Live (ψηφοφορία, νέφος λέξεων, κουίζ)" onClick={onLiveCenter} />}
+        {onLiveCenter && <LinkRow title="Κέντρο Live" onClick={onLiveCenter} />}
         {onMerge && <LinkRow title="Συγχώνευση με ερωτήσεις" onClick={onMerge} />}
       </div>
 
@@ -534,13 +607,15 @@ export default function StartHub({ onUpload, onNewApp, userName, isMobile, folde
       {/* Επιλογή εφαρμογής / πολυμέσου (πάνω από τη ροή) */}
       {appsList && (() => {
         const q = appsSearch.toLowerCase();
-        const rows = appsList === 'mine'
+        const rows = appsList === 'quiz'
+          ? (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', quiz:a }))
+          : appsList === 'mine'
           ? (myApps || []).map(f => ({ key:f.id, name:f.name, sub:'', it:{ source:'library', file:f, from:'Οι εφαρμογές μου' } }))
           : appsList === 'media'
           ? (mediaItems || []).map(f => ({ key:f.id, name:(f.name || '').replace(/\.url$/i, ''), sub: f.linkUrl ? (() => { try { return new URL(f.linkUrl).hostname.replace(/^www\./, ''); } catch { return 'Σύνδεσμος'; } })() : '', it:{ source:'library', file:f, from:'Πολυμέσα' } }))
           : (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', it:{ source:'gh', app:a, name:a.name, from:'Άλλες εφαρμογές' } }));
         const shown = rows.filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.sub || '').toLowerCase().includes(q));
-        const title = appsList === 'mine' ? 'Οι εφαρμογές μου' : appsList === 'media' ? 'Πολυμέσα' : 'Άλλες εφαρμογές';
+        const title = appsList === 'quiz' ? 'Διάλεξε κουίζ' : appsList === 'mine' ? 'Οι εφαρμογές μου' : appsList === 'media' ? 'Πολυμέσα' : 'Άλλες εφαρμογές';
         const icon = appsList === 'mine' ? I.star : appsList === 'media' ? I.media : I.globe;
         return sheet(title, () => setAppsList(null), <>
           <input type="search" value={appsSearch} onChange={e => setAppsSearch(e.target.value)} placeholder="Αναζήτηση…"
@@ -548,7 +623,7 @@ export default function StartHub({ onUpload, onNewApp, userName, isMobile, folde
           <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
             {shown.length === 0 && <div style={{ padding:16, textAlign:'center', color:C.faint, fontSize:13 }}>Δεν υπάρχει τίποτα εδώ</div>}
             {shown.slice(0, 300).map(r => (
-              <button key={r.key} onClick={() => { setAppsList(null); gotItem(r.it); }}
+              <button key={r.key} onClick={() => { setAppsList(null); if (r.quiz) { setQuizUrl(window.location.origin + '/apps/' + String(r.quiz.path || '').split('/').map(encodeURIComponent).join('/')); setQuizName(r.name); } else gotItem(r.it); }}
                 style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 12px', borderRadius:12, border:`1px solid ${C.line}`, background:C.card, cursor:'pointer', textAlign:'left', fontFamily:SANS }}>
                 <span style={{ color:C.accent, flexShrink:0, display:'flex' }}>{icon}</span>
                 <span style={{ flex:1, minWidth:0 }}>
