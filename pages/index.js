@@ -439,6 +439,8 @@ export default function Home() {
   const [liveItems, setLiveItems] = useState([]); // [{kind:'file'|'app'|'url', id?, name, url?}]
   const [liveUrlInput, setLiveUrlInput] = useState('');
   const [liveUrlName, setLiveUrlName] = useState('');
+  const [liveYtInput, setLiveYtInput] = useState('');
+  const [liveYtName, setLiveYtName] = useState('');
   const [liveCenterCode, setLiveCenterCode] = useState(null);
   const [liveCenterBusy, setLiveCenterBusy] = useState(false);
   // ── Κουίζ + Live αποτελέσματα ──
@@ -1305,6 +1307,16 @@ export default function Home() {
     }
     addLiveItem({ kind:'url', url, name: label });
     setLiveUrlInput(''); setLiveUrlName('');
+  };
+  const addLiveYt = () => {
+    let u = liveYtInput.trim();
+    if (!u) return;
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    let host = '';
+    try { host = new URL(u).hostname.replace(/^www\./, '').replace(/^m\./, ''); } catch {}
+    if (host !== 'youtu.be' && !host.endsWith('youtube.com')) { alert('Ο σύνδεσμος δεν είναι του YouTube.'); return; }
+    addLiveItem({ kind:'url', url:u, name: liveYtName.trim() || '▶️ YouTube' });
+    setLiveYtInput(''); setLiveYtName('');
   };
   const createLiveFromItems = async () => {
     if (!liveItems.length || liveCenterBusy) return;
@@ -3329,30 +3341,21 @@ export default function Home() {
                 </div>
               )}
 
-              {/* Προτεινόμενοι ιστότοποι (chips) */}
+              {/* 📄 Αρχεία από τη συσκευή (PDF / Word) */}
               <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>🌐 Ιστότοποι</div>
-                <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginBottom:12 }}>
-                  {allSuggestedUrls.filter(s => !liveItems.some(it=>it.url===s.url)).map((s) => (
-                    <button key={s.url} onClick={() => addLiveItem({ kind:'url', url:s.url, name:s.name })}
-                      style={{ display:'flex', alignItems:'center', gap:4, padding:'5px 10px', borderRadius:10, border:'1px solid #e0e0e0', background:'#fafafa', cursor:'pointer', fontSize:11, fontWeight:500, color:'#333' }}>
-                      + {s.name}
-                    </button>
-                  ))}
-                </div>
-                {/* Χειροκίνητο URL */}
-                <input value={liveUrlInput} onChange={e=>setLiveUrlInput(e.target.value)} placeholder="…ή επικόλλησε διεύθυνση (YouTube, σετ εφαρμογής, ιστοσελίδα)"
-                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
-                <div style={{ display:'flex', gap:8 }}>
-                  <input value={liveUrlName} onChange={e=>setLiveUrlName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
-                    style={{ flex:1, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
-                  <button onClick={addLiveUrl} disabled={!liveUrlInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveUrlInput.trim()?PALETTE.cream.deep:'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: liveUrlInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
-                </div>
+                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📄 Αρχεία από τη συσκευή</div>
+                <div style={{ fontSize:12, color:'#6b6b80', marginBottom:10 }}>PDF ή Word από iCloud, «Αρχεία», Λήψεις ή φακέλους του υπολογιστή — ανεβαίνουν στο Drive και μπαίνουν στην παρουσίαση.</div>
+                <label style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'10px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, cursor: liveDocBusy ? 'default' : 'pointer', opacity: liveDocBusy ? 0.6 : 1 }}>
+                  {liveDocBusy ? `⏳ Ανέβασμα ${liveDocBusy}…` : '📂 Επιλογή αρχείων (PDF / Word)'}
+                  <input type="file" multiple disabled={!!liveDocBusy}
+                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    onChange={addLiveDocs} style={{ display:'none' }} />
+                </label>
               </div>
 
-              {/* Αρχεία & Εφαρμογές — φάκελοι (όπως στο picker της κάρτας) */}
+              {/* 📁 Φάκελοι βιβλιοθήκης */}
               <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📁 Αρχεία & Εφαρμογές</div>
+                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📁 Φάκελοι βιβλιοθήκης</div>
                 <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
                   {folders.map((fld) => {
                     const cnt = normalFiles.filter(x => x.folderId===fld.id && !liveItems.some(it=>it.id===x.id)).length;
@@ -3369,23 +3372,8 @@ export default function Home() {
                       </button>
                     );
                   })}
-                  {ghAppList.length > 0 && (() => {
-                    const af = ghAppList.filter(x => !liveItems.some(it => it.url === ghUrl(x)));
-                    if (!af.length) return null;
-                    const isOpen = liveCenterSection === 'apps';
-                    return (
-                      <button key="apps" onClick={() => setLiveCenterSection(isOpen ? null : 'apps')}
-                        style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
-                          border:'2px solid '+(isOpen ? '#5c7a3a' : '#e0e0e0'),
-                          background: isOpen ? '#f0f5eb' : '#fafafa',
-                          cursor:'pointer', fontSize:13, fontWeight:600,
-                          color: isOpen ? '#5c7a3a' : '#555' }}>
-                        ⚡ Εφαρμογές <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
-                      </button>
-                    );
-                  })()}
                 </div>
-                {liveCenterSection && (()=> {
+                {liveCenterSection && liveCenterSection !== 'apps' && (()=> {
                   const list = liveCenterSection === 'apps'
                     ? ghAppList.filter(x => !liveItems.some(it => it.url === ghUrl(x)))
                     : normalFiles.filter(x => x.folderId===liveCenterSection && !liveItems.some(it=>it.id===x.id));
@@ -3406,16 +3394,70 @@ export default function Home() {
                 })()}
               </div>
 
-              {/* 🎯 Κουίζ + Live αποτελέσματα (ξεχωριστό — κόκκινο) */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff5f5', border:'2px solid #dc2626', borderRadius:14 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:'#b91c1c', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>🎯 Κουίζ + Ζωντανά αποτελέσματα</div>
-                <div style={{ fontSize:12, color:'#7a1d1d', marginBottom:10, lineHeight:1.5 }}>Επικόλλησε τον σύνδεσμο του κουίζ (κατά προτίμηση με σταθερό σετ <b>#set=…</b> ώστε όλοι να απαντούν τις ίδιες ερωτήσεις). Με το πάτημα ενεργοποιείται η συνεδρία και προστίθενται στην παρουσίαση <b>το κουίζ</b> (με QR για τα παιδιά) και <b>η σελίδα αποτελεσμάτων</b>.</div>
-                <input value={quizLinkInput} onChange={e=>setQuizLinkInput(e.target.value)} placeholder="…σύνδεσμος κουίζ (π.χ. …/tropikotita_egkliseis.html#set=T027,T052,…)"
-                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #f0b4b4', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
-                <button onClick={activateQuizLive} disabled={!quizLinkInput.trim() || quizLiveBusy}
-                  style={{ width:'100%', padding:'12px', borderRadius:10, border:'none', background: (quizLinkInput.trim() && !quizLiveBusy) ? '#dc2626' : '#e0a0a0', color:'#fff', fontSize:14, fontWeight:700, cursor: (quizLinkInput.trim() && !quizLiveBusy) ? 'pointer' : 'default' }}>
-                  {quizLiveBusy ? '⏳ Ενεργοποίηση…' : '🎯 Έναρξη Κουίζ Live'}
-                </button>
+              {/* ⚡ Εφαρμογές */}
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>⚡ Εφαρμογές</div>
+                <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
+                  {ghAppList.length > 0 && (() => {
+                    const af = ghAppList.filter(x => !liveItems.some(it => it.url === ghUrl(x)));
+                    if (!af.length) return null;
+                    const isOpen = liveCenterSection === 'apps';
+                    return (
+                      <button key="apps" onClick={() => setLiveCenterSection(isOpen ? null : 'apps')}
+                        style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
+                          border:'2px solid '+(isOpen ? '#5c7a3a' : '#e0e0e0'),
+                          background: isOpen ? '#f0f5eb' : '#fafafa',
+                          cursor:'pointer', fontSize:13, fontWeight:600,
+                          color: isOpen ? '#5c7a3a' : '#555' }}>
+                        ⚡ Εφαρμογές <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
+                      </button>
+                    );
+                  })()}
+                </div>
+                {liveCenterSection === 'apps' && (()=> {
+                  const list = liveCenterSection === 'apps'
+                    ? ghAppList.filter(x => !liveItems.some(it => it.url === ghUrl(x)))
+                    : normalFiles.filter(x => x.folderId===liveCenterSection && !liveItems.some(it=>it.id===x.id));
+                  if (!list.length) return <div style={{ padding:10, color:'#aeaeb8', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
+                  const kind = liveCenterSection === 'apps' ? 'app' : 'file';
+                  return (
+                    <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
+                      {list.map((af) => (
+                        <div key={af.id || af.path} onClick={() => addLiveItem(kind === 'app' ? { kind:'url', url:ghUrl(af), name:af.name } : { kind, id:af.id, name:af.name })}
+                          style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'#fff', border:'1px solid #e8e0c8' }}>
+                          <span style={{ fontSize:14 }}>{kind==='app'?'⚡':'📄'}</span>
+                          <span style={{ flex:1, fontSize:13, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{af.name}</span>
+                          <span style={{ fontSize:11, color:PALETTE.cream.deep, flexShrink:0 }}>+ Προσθήκη</span>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* ▶️ Σύνδεσμος YouTube */}
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>▶️ Σύνδεσμος YouTube</div>
+                <input value={liveYtInput} onChange={e=>setLiveYtInput(e.target.value)} placeholder="Επικόλλησε σύνδεσμο YouTube (youtube.com/… ή youtu.be/…)"
+                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
+                <div style={{ display:'flex', gap:8 }}>
+                  <input value={liveYtName} onChange={e=>setLiveYtName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
+                    style={{ flex:1, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
+                  <button onClick={addLiveYt} disabled={!liveYtInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveYtInput.trim()?PALETTE.cream.deep:'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: liveYtInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
+                </div>
+              </div>
+
+              {/* 🌐 Διεύθυνση στο διαδίκτυο */}
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>🌐 Διεύθυνση στο διαδίκτυο</div>
+                {/* Χειροκίνητο URL */}
+                <input value={liveUrlInput} onChange={e=>setLiveUrlInput(e.target.value)} placeholder="Επικόλλησε διεύθυνση ιστοσελίδας (https://…)"
+                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
+                <div style={{ display:'flex', gap:8 }}>
+                  <input value={liveUrlName} onChange={e=>setLiveUrlName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
+                    style={{ flex:1, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
+                  <button onClick={addLiveUrl} disabled={!liveUrlInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveUrlInput.trim()?PALETTE.cream.deep:'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: liveUrlInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
+                </div>
               </div>
 
               {/* 💬 Ζωντανά στοιχεία: Ψηφοφορία · Νέφος λέξεων · Σύντομος λόγος */}
@@ -3466,6 +3508,18 @@ export default function Home() {
                     </div>)}
               </div>
 
+              {/* 🎯 Κουίζ + Live αποτελέσματα (ξεχωριστό — κόκκινο) */}
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff5f5', border:'2px solid #dc2626', borderRadius:14 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:'#b91c1c', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>🎯 Κουίζ + Ζωντανά αποτελέσματα</div>
+                <div style={{ fontSize:12, color:'#7a1d1d', marginBottom:10, lineHeight:1.5 }}>Επικόλλησε τον σύνδεσμο του κουίζ (κατά προτίμηση με σταθερό σετ <b>#set=…</b> ώστε όλοι να απαντούν τις ίδιες ερωτήσεις). Με το πάτημα ενεργοποιείται η συνεδρία και προστίθενται στην παρουσίαση <b>το κουίζ</b> (με QR για τα παιδιά) και <b>η σελίδα αποτελεσμάτων</b>.</div>
+                <input value={quizLinkInput} onChange={e=>setQuizLinkInput(e.target.value)} placeholder="…σύνδεσμος κουίζ (π.χ. …/tropikotita_egkliseis.html#set=T027,T052,…)"
+                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #f0b4b4', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
+                <button onClick={activateQuizLive} disabled={!quizLinkInput.trim() || quizLiveBusy}
+                  style={{ width:'100%', padding:'12px', borderRadius:10, border:'none', background: (quizLinkInput.trim() && !quizLiveBusy) ? '#dc2626' : '#e0a0a0', color:'#fff', fontSize:14, fontWeight:700, cursor: (quizLinkInput.trim() && !quizLiveBusy) ? 'pointer' : 'default' }}>
+                  {quizLiveBusy ? '⏳ Ενεργοποίηση…' : '🎯 Έναρξη Κουίζ Live'}
+                </button>
+              </div>
+
               {/* 📷 Φωτογραφίες → ενιαίο PDF για την παρουσίαση */}
               <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📷 Φωτογραφίες</div>
@@ -3497,18 +3551,6 @@ export default function Home() {
                 {livePhotos.length > 0 && (
                   <button onClick={clearLivePhotos} style={{ background:'none', border:'none', color:'#aeaeb8', fontSize:12, cursor:'pointer', marginTop:8, padding:0 }}>Καθαρισμός όλων</button>
                 )}
-              </div>
-
-              {/* 📄 Αρχεία από τη συσκευή (PDF / Word) */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📄 Αρχεία από τη συσκευή</div>
-                <div style={{ fontSize:12, color:'#6b6b80', marginBottom:10 }}>PDF ή Word από iCloud, «Αρχεία», Λήψεις ή φακέλους του υπολογιστή — ανεβαίνουν στο Drive και μπαίνουν στην παρουσίαση.</div>
-                <label style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'10px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, cursor: liveDocBusy ? 'default' : 'pointer', opacity: liveDocBusy ? 0.6 : 1 }}>
-                  {liveDocBusy ? `⏳ Ανέβασμα ${liveDocBusy}…` : '📂 Επιλογή αρχείων (PDF / Word)'}
-                  <input type="file" multiple disabled={!!liveDocBusy}
-                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    onChange={addLiveDocs} style={{ display:'none' }} />
-                </label>
               </div>
 
               {/* Προσθήκη ΝΕΩΝ στοιχείων στο ενεργό Live */}
