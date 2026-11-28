@@ -3468,18 +3468,6 @@ export default function Home() {
                 })()}
               </div>
 
-              {/* ▶️ Σύνδεσμος YouTube */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>▶️ Σύνδεσμος YouTube</div>
-                <input value={liveYtInput} onChange={e=>setLiveYtInput(e.target.value)} placeholder="Επικόλλησε σύνδεσμο YouTube (youtube.com/… ή youtu.be/…)"
-                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
-                <div style={{ display:'flex', gap:8 }}>
-                  <input value={liveYtName} onChange={e=>setLiveYtName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
-                    style={{ flex:1, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
-                  <button onClick={addLiveYt} disabled={!liveYtInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveYtInput.trim()?PALETTE.cream.deep:'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: liveYtInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
-                </div>
-              </div>
-
               {/* 🌐 Διεύθυνση στο διαδίκτυο */}
               <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>🌐 Διεύθυνση στο διαδίκτυο</div>
@@ -3490,6 +3478,18 @@ export default function Home() {
                   <input value={liveUrlName} onChange={e=>setLiveUrlName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
                     style={{ flex:1, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
                   <button onClick={addLiveUrl} disabled={!liveUrlInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveUrlInput.trim()?PALETTE.cream.deep:'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: liveUrlInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
+                </div>
+              </div>
+
+              {/* ▶️ Σύνδεσμος YouTube */}
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>▶️ Σύνδεσμος YouTube</div>
+                <input value={liveYtInput} onChange={e=>setLiveYtInput(e.target.value)} placeholder="Επικόλλησε σύνδεσμο YouTube (youtube.com/… ή youtu.be/…)"
+                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
+                <div style={{ display:'flex', gap:8 }}>
+                  <input value={liveYtName} onChange={e=>setLiveYtName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
+                    style={{ flex:1, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
+                  <button onClick={addLiveYt} disabled={!liveYtInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveYtInput.trim()?PALETTE.cream.deep:'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: liveYtInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
                 </div>
               </div>
 
