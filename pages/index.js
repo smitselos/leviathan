@@ -1908,13 +1908,13 @@ export default function Home() {
 
   // Οριστική διαγραφή αρχείου Drive (μόνο αρχεία που δημιούργησε ο ΛΕΒΙΑΘΑΝ — drive.file)
   const driveDelete = (id) => fetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method:'DELETE', headers:{ Authorization:'Bearer ' + session.accessToken } }).catch(() => {});
-  // Συγχώνευση από την Αρχική: δύο στοιχεία → ένα PDF στον φάκελο που επιλέχθηκε.
+  // Συγχώνευση από την Αρχική: όσα στοιχεία επιλέχθηκαν (με σειρά) → ένα PDF στον φάκελο που επιλέχθηκε.
   // Τα νέα αρχεία-πηγές (συσκευή/φωτογραφίες) ανεβαίνουν προσωρινά και ΔΙΑΓΡΑΦΟΝΤΑΙ αμέσως μετά — μένει μόνο το PDF.
-  const hubMerge = async (a, b, folderId, name) => {
+  const hubMerge = async (list, folderId, name) => {
     const tempIds = [];
     try {
       const items = [];
-      for (const it of [a, b]) {
+      for (const it of list) {
         if (it.source === 'library' || it.source === 'drive') { items.push({ fileId: it.file.id, name: it.file.name, questions: [] }); continue; }
         const doc = await hubUpload(it, await ensureTempFolder());
         tempIds.push(doc.id);
@@ -2379,7 +2379,8 @@ export default function Home() {
           {activeView === 'start' && (
             <StartHub userName={userName} isMobile={isMobile} folders={folders}
               libraryFiles={normalFiles.filter((f) => !isDriveFolder(f))}
-              onShare={hubShare} onLive={hubLive} onMergeTwo={hubMerge} onPickDrive={pickDriveDocs}
+              onShare={hubShare} onLive={hubLive} onMergeMany={hubMerge} onPickDrive={pickDriveDocs}
+              onLiveCenter={() => { setActiveView('liveCenter'); setOpenFolder(null); }}
               onNewDoc={() => { setNewDocFolder(folders[0]?.id || ''); setNewDocTemplate(''); setNewDocForm(true); }}
               onMerge={() => { setCurrentNetwork(null); setActiveView('netBuilder'); setOpenFolder(null); }} />
           )}
