@@ -39,6 +39,13 @@ const tagColor = (tag) => TAG_COLORS[Math.abs([...tag].reduce((a,c)=>a+c.charCod
 
 // Μετατροπή ΛΕΒΙΑΘΑΝ link /api/file/{id} → δημόσιο /api/student-file (κρατά το #set=…).
 // Εξωτερικά URLs (synoxi κ.λπ.) μένουν ως έχουν. Χρησιμοποιείται σε ΟΛΑ τα σημεία που δέχονται URL.
+// Επιστρέφει τον σύνδεσμο αν είναι YouTube (youtube.com / youtu.be), αλλιώς null
+function ytLink(raw) {
+  let u = (raw || '').trim();
+  if (!u) return null;
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { const h = new URL(u).hostname.replace(/^www\./, '').replace(/^m\./, ''); return (h === 'youtu.be' || h.endsWith('youtube.com')) ? u : null; } catch { return null; }
+}
 function toPublicLink(raw) {
   if (!raw) return raw;
   let url = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
@@ -1799,6 +1806,32 @@ export default function Home() {
     setLiveDocBusy('');
   };
 
+  // ── Συνδέσεις κάρτας: αρχεία / φωτογραφίες από τη συσκευή → Drive → σύνδεση στο αρχείο ──
+  const linkFromDevice = async (fileId, fileList, asPhotos) => {
+    const fs = Array.from(fileList || []);
+    if (!fs.length) return;
+    const parent = fileOf(fileId)?.folderId || folders[0]?.id;
+    try {
+      const docs = [];
+      if (asPhotos) {
+        const pdf = await photosToPdfFile(fs);
+        const d = await uploadToDrive(pdf, parent);
+        if (!d.id) throw new Error(d.error?.message || 'Αποτυχία ανεβάσματος');
+        docs.push(d);
+      } else {
+        for (const file of fs) {
+          const d = await uploadToDrive(file, parent);
+          if (!d.id) throw new Error(d.error?.message || ('Αποτυχία: ' + file.name));
+          docs.push(d);
+        }
+      }
+      await registerFiles(docs.map(d => ({ id: d.id, name: d.name, mimeType: d.mimeType, folderId: parent || '' })));
+      const next = [...fileLinks(fileId), ...docs.map(d => ({ type:'file', targetId: d.id, name: d.name }))];
+      setFiles((p) => p.map((x) => x.id === fileId ? { ...x, links: next } : x));
+      patchMeta(fileId, { links: next });
+    } catch (err) { alert('Σφάλμα: ' + (err.message || 'ανεβάσματος')); }
+  };
+
   // Κόκκινο σήμα στο εικονίδιο της εφαρμογής (PWA badge) — κινητό & desktop
   useEffect(() => { try { if ('setAppBadge' in navigator) { const n = unseenTotal; if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch {} }, [unseenTotal]);
 
@@ -2389,7 +2422,7 @@ export default function Home() {
                     style={{ ...btn('mini'), fontSize:11, padding:'5px 10px', color:'#dc2626', borderColor:'#fca5a5' }} title="Διαγραφή φακέλου">✕ Διαγραφή φακέλου</button>
                 </div>
               )}
-              <FileList files={viewFiles} loading={loading} empty="Κανένα αρχείο σε αυτόν τον φάκελο." onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
+              <FileList files={viewFiles} loading={loading} empty="Κανένα αρχείο σε αυτόν τον φάκελο." onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
             </>
           )}
 
@@ -3264,7 +3297,7 @@ export default function Home() {
               </div>
               <FileList files={viewFiles} loading={loading}
                 empty={activeView==='favorites'?'Δεν έχεις αγαπημένα ακόμη. Πάτησε το ☆ σε ένα αρχείο.':'Δεν υπάρχουν αρχεία ακόμη.'}
-                onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
+                onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
             </>
           )}
 
@@ -3310,7 +3343,7 @@ export default function Home() {
               )}
               {(searchTags.length===0 && !searchText)
                 ? <div style={S.empty}>Διάλεξε ετικέτες ή πληκτρολόγησε για αναζήτηση.</div>
-                : <FileList files={searchResults} loading={false} empty="Κανένα αρχείο δεν ταιριάζει." onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />}
+                : <FileList files={searchResults} loading={false} empty="Κανένα αρχείο δεν ταιριάζει." onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />}
             </>
           )}
 
@@ -4278,7 +4311,7 @@ function QuestionsFields({ fileId, raw, onChange, compact, readOnly }) {
 }
 
 // ── Λίστα αρχείων (κοινό component) ──
-function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, onInfo, onQuestions, onAddLink, onRemoveLink, onLive, onPublish, liveSending, allFiles, appFiles, showFolder, folders, compact, userRole, onQr, suggestedUrls, onPrint, networkFileIds, onNetRefresh }) {
+function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, onInfo, onQuestions, onAddLink, onRemoveLink, onLinkUpload, onLive, onPublish, liveSending, allFiles, appFiles, showFolder, folders, compact, userRole, onQr, suggestedUrls, onPrint, networkFileIds, onNetRefresh }) {
   const isTeacherRole = userRole === 'teacher';
   const [expanded, setExpanded] = useState(null);
   const [commentOpen, setCommentOpen] = useState(null);
@@ -4289,6 +4322,9 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
   const [printOpen, setPrintOpen] = useState(null); // fileId αν ενεργή η επεξεργασία (μόνο mobile)
   const [mLinkUrl, setMLinkUrl] = useState('');
   const [mLinkName, setMLinkName] = useState('');
+  const [mYtUrl, setMYtUrl] = useState('');
+  const [mYtName, setMYtName] = useState('');
+  const [linkUpBusy, setLinkUpBusy] = useState('');
   const [pickerSection, setPickerSection] = useState(null);
   if (loading) return <div style={S.empty}>Φόρτωση…</div>;
   if (!files || files.length === 0) return <div style={{ ...S.empty, background:PALETTE.cream.bgSoft, borderRadius:14, border:`1px dashed ${PALETTE.cream.accent}` }}>{empty}</div>;
@@ -4483,36 +4519,16 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
                       </div>
                     )}
 
-                    {/* URL — πάντα ορατό */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>Διεύθυνση URL</div>
-                    <div style={{ display:'flex', flexDirection: compact?'column':'row', gap:6, marginBottom:12 }}>
-                      <input value={mLinkUrl} onChange={(e)=>setMLinkUrl(e.target.value)}
-                        onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mLinkUrl.trim(); if(u && onAddLink){ onAddLink(f.id, {type:'url', url: toPublicLink(u), name:mLinkName.trim()||u}); setMLinkUrl(''); setMLinkName(''); }}}}
-                        placeholder="https://…" onClick={e=>e.stopPropagation()}
-                        style={{ flex:compact?undefined:2, width:compact?'100%':undefined, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box' }} />
-                      <div style={{ display:'flex', gap:6 }}>
-                        <input value={mLinkName} onChange={(e)=>setMLinkName(e.target.value)}
-                          onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mLinkUrl.trim(); if(u && onAddLink){ onAddLink(f.id, {type:'url', url: toPublicLink(u), name:mLinkName.trim()||u}); setMLinkUrl(''); setMLinkName(''); }}}}
-                          placeholder="Τίτλος…" onClick={e=>e.stopPropagation()}
-                          style={{ flex:1, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box', minWidth:0 }} />
-                        <button onClick={(e) => { e.stopPropagation(); const u=mLinkUrl.trim(); if (u && onAddLink) { onAddLink(f.id, { type:'url', url: toPublicLink(u), name:mLinkName.trim()||u }); setMLinkUrl(''); setMLinkName(''); } }}
-                          style={{ ...btn('solid'), padding:'8px 14px', flexShrink:0, fontSize:13 }}>+</button>
-                      </div>
-                    </div>
+                    {/* 📄 Αρχεία από τη συσκευή */}
+                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📄 Αρχεία από τη συσκευή</div>
+                    <label onClick={e=>e.stopPropagation()} style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'9px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, marginBottom:12, cursor: linkUpBusy ? 'default' : 'pointer', opacity: linkUpBusy ? 0.6 : 1 }}>
+                      {linkUpBusy === 'docs' ? '⏳ Ανέβασμα…' : '📂 Επιλογή αρχείων (PDF / Word)'}
+                      <input type="file" multiple disabled={!!linkUpBusy} accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        onChange={async (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (!fl.length || !onLinkUpload) return; setLinkUpBusy('docs'); await onLinkUpload(f.id, fl, false); setLinkUpBusy(''); }} style={{ display:'none' }} />
+                    </label>
 
-                    {/* Γρήγορες επιλογές */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>Ιστότοποι</div>
-                    <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginBottom:12 }}>
-                      {(suggestedUrls||SUGGESTED_URLS).filter(s => !fLinks.some(l=>l.url===s.url)).map((s) => (
-                        <button key={s.url} onClick={() => { if (onAddLink) onAddLink(f.id, { type:'url', url:s.url, name:s.name }); }}
-                          style={{ display:'flex', alignItems:'center', gap:4, padding:'5px 10px', borderRadius:10, border:'1px solid #e0e0e0', background:'#fafafa', cursor:'pointer', fontSize:11, fontWeight:500, color:'#333' }}>
-                          + {s.name}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Accordion φακέλων */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>Αρχεία & Εφαρμογές</div>
+                    {/* 📁 Φάκελοι βιβλιοθήκης */}
+                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📁 Φάκελοι βιβλιοθήκης</div>
                     <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
                       {(folders||[]).map((fld) => {
                         const cnt = (allFiles||[]).filter(x => x.folderId===fld.id && x.id!==f.id && !fLinks.some(l=>l.targetId===x.id)).length;
@@ -4529,25 +4545,10 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
                           </button>
                         );
                       })}
-                      {(appFiles||[]).length > 0 && (() => {
-                        const availApps = (appFiles||[]).filter(x => x.id!==f.id && !fLinks.some(l=>l.targetId===x.id));
-                        if (!availApps.length) return null;
-                        const isOpen = pickerSection === 'apps';
-                        return (
-                          <button key="apps" onClick={() => setPickerSection(isOpen ? null : 'apps')}
-                            style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
-                              border:'2px solid '+(isOpen ? '#5c7a3a' : '#e0e0e0'),
-                              background: isOpen ? '#f0f5eb' : '#fafafa',
-                              cursor:'pointer', fontSize:compact?12:13, fontWeight:600,
-                              color: isOpen ? '#5c7a3a' : '#555' }}>
-                            ⚡ Εφαρμογές <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
-                          </button>
-                        );
-                      })()}
                     </div>
 
-                    {/* Αρχεία ανοιχτού φακέλου ή εφαρμογές */}
-                    {pickerSection && (()=> {
+                    {/* Αρχεία ανοιχτού φακέλου */}
+                    {pickerSection && pickerSection !== 'apps' && (()=> {
                       const fldFiles = pickerSection === 'apps'
                         ? (appFiles||[]).filter(x => x.id!==f.id && !fLinks.some(l=>l.targetId===x.id))
                         : (allFiles||[]).filter(x => x.folderId===pickerSection && x.id!==f.id && !fLinks.some(l=>l.targetId===x.id));
@@ -4565,6 +4566,87 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
                         </div>
                       );
                     })()}
+
+                    {/* 📷 Φωτογραφίες → ένα PDF */}
+                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📷 Φωτογραφίες</div>
+                    <label onClick={e=>e.stopPropagation()} style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'9px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, marginBottom:12, cursor: linkUpBusy ? 'default' : 'pointer', opacity: linkUpBusy ? 0.6 : 1 }}>
+                      {linkUpBusy === 'photos' ? '⏳ Δημιουργία PDF…' : '📷 Λήψη / επιλογή φωτογραφιών (→ ένα PDF)'}
+                      <input type="file" multiple accept="image/*" disabled={!!linkUpBusy}
+                        onChange={async (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (!fl.length || !onLinkUpload) return; setLinkUpBusy('photos'); await onLinkUpload(f.id, fl, true); setLinkUpBusy(''); }} style={{ display:'none' }} />
+                    </label>
+
+                    {/* ⚡ Εφαρμογές */}
+                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>⚡ Εφαρμογές</div>
+                    <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
+                      {(appFiles||[]).length > 0 && (() => {
+                        const availApps = (appFiles||[]).filter(x => x.id!==f.id && !fLinks.some(l=>l.targetId===x.id));
+                        if (!availApps.length) return null;
+                        const isOpen = pickerSection === 'apps';
+                        return (
+                          <button key="apps" onClick={() => setPickerSection(isOpen ? null : 'apps')}
+                            style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
+                              border:'2px solid '+(isOpen ? '#5c7a3a' : '#e0e0e0'),
+                              background: isOpen ? '#f0f5eb' : '#fafafa',
+                              cursor:'pointer', fontSize:compact?12:13, fontWeight:600,
+                              color: isOpen ? '#5c7a3a' : '#555' }}>
+                            ⚡ Εφαρμογές <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
+                          </button>
+                        );
+                      })()}
+                    </div>
+                    {/* Λίστα εφαρμογών */}
+                    {pickerSection === 'apps' && (()=> {
+                      const fldFiles = pickerSection === 'apps'
+                        ? (appFiles||[]).filter(x => x.id!==f.id && !fLinks.some(l=>l.targetId===x.id))
+                        : (allFiles||[]).filter(x => x.folderId===pickerSection && x.id!==f.id && !fLinks.some(l=>l.targetId===x.id));
+                      if (!fldFiles.length) return <div style={{ padding:10, color:'#aeaeb8', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
+                      return (
+                        <div style={{ display:'flex', flexDirection:'column', gap:3, marginBottom:6 }}>
+                          {fldFiles.map((af) => (
+                            <div key={af.id} onClick={() => { if (onAddLink) onAddLink(f.id, af._ghUrl ? { type:'url', url:af._ghUrl, name:af.name } : { type:'file', targetId:af.id, name:af.name }); }}
+                              style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'rgba(255,255,255,0.6)', border:'1px solid #e8e0c8' }}>
+                              <span style={{ fontSize:14 }}>{pickerSection === 'apps' ? '⚡' : '📄'}</span>
+                              <span style={{ flex:1, fontSize:12, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{af.name}</span>
+                              <span style={{ fontSize:11, color:PALETTE.cream.deep, flexShrink:0 }}>+ Σύνδεση</span>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
+
+                    {/* 🌐 Διεύθυνση στο διαδίκτυο */}
+                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>🌐 Διεύθυνση στο διαδίκτυο</div>
+                    <div style={{ display:'flex', flexDirection: compact?'column':'row', gap:6, marginBottom:12 }}>
+                      <input value={mLinkUrl} onChange={(e)=>setMLinkUrl(e.target.value)}
+                        onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mLinkUrl.trim(); if(u && onAddLink){ onAddLink(f.id, {type:'url', url: toPublicLink(u), name:mLinkName.trim()||u}); setMLinkUrl(''); setMLinkName(''); }}}}
+                        placeholder="https://…" onClick={e=>e.stopPropagation()}
+                        style={{ flex:compact?undefined:2, width:compact?'100%':undefined, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box' }} />
+                      <div style={{ display:'flex', gap:6 }}>
+                        <input value={mLinkName} onChange={(e)=>setMLinkName(e.target.value)}
+                          onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mLinkUrl.trim(); if(u && onAddLink){ onAddLink(f.id, {type:'url', url: toPublicLink(u), name:mLinkName.trim()||u}); setMLinkUrl(''); setMLinkName(''); }}}}
+                          placeholder="Τίτλος…" onClick={e=>e.stopPropagation()}
+                          style={{ flex:1, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box', minWidth:0 }} />
+                        <button onClick={(e) => { e.stopPropagation(); const u=mLinkUrl.trim(); if (u && onAddLink) { onAddLink(f.id, { type:'url', url: toPublicLink(u), name:mLinkName.trim()||u }); setMLinkUrl(''); setMLinkName(''); } }}
+                          style={{ ...btn('solid'), padding:'8px 14px', flexShrink:0, fontSize:13 }}>+</button>
+                      </div>
+                    </div>
+
+                    {/* ▶️ Σύνδεσμος YouTube */}
+                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>▶️ Σύνδεσμος YouTube</div>
+                    <div style={{ display:'flex', flexDirection: compact?'column':'row', gap:6, marginBottom:12 }}>
+                      <input value={mYtUrl} onChange={(e)=>setMYtUrl(e.target.value)}
+                        onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mYtUrl.trim(); if(u && onAddLink){ const yu = ytLink(u); if(!yu){ alert('Ο σύνδεσμος δεν είναι του YouTube.'); return; } onAddLink(f.id, {type:'url', url: yu, name:mYtName.trim()||'▶️ YouTube'}); setMYtUrl(''); setMYtName(''); } }}}
+                        placeholder="youtube.com/… ή youtu.be/…" onClick={e=>e.stopPropagation()}
+                        style={{ flex:compact?undefined:2, width:compact?'100%':undefined, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box' }} />
+                      <div style={{ display:'flex', gap:6 }}>
+                        <input value={mYtName} onChange={(e)=>setMYtName(e.target.value)}
+                          onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mYtUrl.trim(); if(u && onAddLink){ const yu = ytLink(u); if(!yu){ alert('Ο σύνδεσμος δεν είναι του YouTube.'); return; } onAddLink(f.id, {type:'url', url: yu, name:mYtName.trim()||'▶️ YouTube'}); setMYtUrl(''); setMYtName(''); } }}}
+                          placeholder="Τίτλος…" onClick={e=>e.stopPropagation()}
+                          style={{ flex:1, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box', minWidth:0 }} />
+                        <button onClick={(e) => { e.stopPropagation(); const u=mYtUrl.trim(); if(u && onAddLink){ const yu = ytLink(u); if(!yu){ alert('Ο σύνδεσμος δεν είναι του YouTube.'); return; } onAddLink(f.id, {type:'url', url: yu, name:mYtName.trim()||'▶️ YouTube'}); setMYtUrl(''); setMYtName(''); } }}
+                          style={{ ...btn('solid'), padding:'8px 14px', flexShrink:0, fontSize:13 }}>+</button>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
