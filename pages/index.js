@@ -2400,7 +2400,9 @@ export default function Home() {
 
           {/* ΑΡΧΙΚΗ — «Τι θα ετοιμάσουμε σήμερα;» */}
           {activeView === 'start' && (
-            <StartHub userName={userName} isMobile={isMobile} folders={folders}
+            <StartHub onUpload={async (list, fid) => { await uploadFilesTo(list, fid); const fl = folders.find((f) => f.id === fid); if (fl) openFolderView(fl); }}
+              onNewApp={() => router.push('/creator')}
+              userName={userName} isMobile={isMobile} folders={folders}
               libraryFiles={normalFiles.filter((f) => !isDriveFolder(f))}
               myApps={allAppFiles} otherApps={ghAppList} mediaItems={mediaFiles}
               onShare={hubShare} onLive={hubLive} onMergeMany={hubMerge} onPickDrive={pickDriveDocs}

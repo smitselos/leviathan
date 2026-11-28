@@ -1,8 +1,10 @@
 // components/StartHub.js — Αρχική σελίδα «Τι θα ετοιμάσουμε σήμερα;»
 // Πρώτα η ΕΝΕΡΓΕΙΑ, μετά το ΑΡΧΕΙΟ:
+//   Ανέβασμα:         αρχεία από τη συσκευή → ΜΟΝΙΜΑ σε φάκελο της βιβλιοθήκης (μόνο αποθήκευση).
 //   Κοινοποίηση:      νέο υλικό αποθηκεύεται ΜΟΝΙΜΑ σε φάκελο της βιβλιοθήκης (με ερώτηση φακέλου).
 //   Live παρουσίαση:  νέο υλικό ανεβαίνει στα «Προσωρινά» (διαγράφεται μετά από 1 ημέρα).
 //   Συγχώνευση:       όσα αρχεία θέλεις, από οποιαδήποτε πηγή, με σειρά → μένει ΜΟΝΟ το PDF, σε φάκελο.
+//   Δημιουργία (Google Doc) · Δημιουργία εφαρμογής (Δημιουργός εφαρμογών).
 //   Υλικό που ήδη ανήκει στη βιβλιοθήκη μένει όπου είναι.
 // Πηγές: συσκευή · βιβλιοθήκη · φωτογραφία · Google Drive · εφαρμογές (δικές μου / άλλες / πολυμέσα — όχι στη συγχώνευση).
 // Η λογική (ανέβασμα / μητρώο / live / κοινοποίηση / συγχώνευση) βρίσκεται στο pages/index.js — εδώ μόνο UI.
@@ -50,10 +52,13 @@ const I = {
   globe: svg(<><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" /></>),
   link: svg(<><path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1.2 1.2" /><path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1.2-1.2" /></>),
   media: svg(<><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M10 9.5v5l4.5-2.5z" /></>),
+  upload: svg(<><path d="M12 15.5V4M7.5 8.5L12 4l4.5 4.5" /><path d="M4.5 15v3a2.5 2.5 0 002.5 2.5h10a2.5 2.5 0 002.5-2.5v-3" /></>),
+  appNew: svg(<><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" /><path d="M17 14v6M14 17h6" /></>),
   folder: svg(<path d="M3.5 7a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z" />, 18),
 };
 
 const ACTIONS = {
+  upload: { title: 'Ανέβασμα', icon: I.upload },
   share: { title: 'Κοινοποίηση', icon: I.share },
   live:  { title: 'Live παρουσίαση', icon: I.live },
   merge: { title: 'Συγχώνευση', icon: I.merge },
@@ -75,11 +80,12 @@ const itemSource = (it) => it.from ? it.from : it.source === 'device' ? 'Από 
   : it.source === 'photo' ? 'Φωτογραφίες → ένα PDF' : it.source === 'drive' ? 'Από το Google Drive' : 'Από τη βιβλιοθήκη';
 const baseName = (it) => it.source === 'photo' ? 'Φωτογραφίες' : itemName(it).replace(/\.[^.]+$/, '');
 
-export default function StartHub({ userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
+export default function StartHub({ onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
   const [action, setAction] = useState(null);     // share | live | merge
   const [step, setStep] = useState('source');     // source | ready | folder | merge-list | merge-save
   const [item, setItem] = useState(null);         // { source, files? , file? }  (κοινοποίηση / live)
   const [mItems, setMItems] = useState([]);       // στοιχεία συγχώνευσης (με σειρά)
+  const [upFiles, setUpFiles] = useState([]);     // αρχεία για «Ανέβασμα»
   const [liveMore, setLiveMore] = useState([]);   // επιπλέον αρχεία της Live παρουσίασης (καρτέλες)
   const [adding, setAdding] = useState(false);    // «+ Προσθήκη» άλλου αρχείου στη Live παρουσίαση
   const [mAdding, setMAdding] = useState(false);  // ανοιχτή η επιλογή πηγής για προσθήκη στη συγχώνευση
@@ -96,7 +102,7 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
   const [urlForm, setUrlForm] = useState(null);     // null | web — «Διεύθυνση» (μόνο στη Live παρουσίαση)
   const [urlVal, setUrlVal] = useState('');
   const [urlName, setUrlName] = useState('');
-  const devRef = useRef(null), camRef = useRef(null), galRef = useRef(null);
+  const devRef = useRef(null), camRef = useRef(null), galRef = useRef(null), upRef = useRef(null);
 
   // Προεπιλογή φακέλου: ο τελευταίος που χρησιμοποιήθηκε, αλλιώς ο πρώτος
   const defaultFolder = () => {
@@ -105,6 +111,8 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
     return folders.some(f => f.id === last) ? last : (folders[0]?.id || '');
   };
   const start = (a) => {
+    setUpFiles([]);
+    if (a === 'upload') { setAction('upload'); setStep('upload'); setBusy(''); setFolderId(defaultFolder()); upRef.current?.click(); return; }
     setLiveMore([]); setAdding(false);
     setPhotoPick(false); setAppsPick(false); setUrlForm(null);
     setAction(a); setItem(null); setMItems([]); setMName(''); setBusy('');
@@ -157,6 +165,15 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
     setBusy('');
   };
   const rememberFolder = () => { try { if (folderId) localStorage.setItem(LS_FOLDER, folderId); } catch {} };
+  const pickUpload = (e) => {
+    const fl = Array.from(e.target.files || []); e.target.value = '';
+    if (fl.length) setUpFiles(p => [...p, ...fl]);
+  };
+  const doUpload = () => {
+    if (!upFiles.length || !folderId) return;
+    rememberFolder();
+    run('upload', () => onUpload(upFiles, folderId));
+  };
   const doLive = () => run('live', () => onLive([item, ...liveMore]));
   const doShare = () => {
     if (isNewItem(item) && step !== 'folder') { setStep('folder'); return; }
@@ -318,6 +335,29 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
 
   /* ───────── Περιεχόμενο της ροής ───────── */
   const flowBody = () => {
+    // Ανέβασμα: αρχεία συσκευής → φάκελος βιβλιοθήκης
+    if (action === 'upload') return <>
+      {hint('Αρχεία από τη συσκευή σου — αποθηκεύονται μόνιμα σε φάκελο της βιβλιοθήκης.')}
+      {upFiles.length > 0 && (
+        <div style={{ display:'flex', flexDirection:'column', gap:6, marginBottom:10 }}>
+          {upFiles.map((f, i) => itemRow({ source:'device', files:[f] }, (
+            <button onClick={() => setUpFiles(p => p.filter((_, j) => j !== i))} disabled={!!busy} title="Αφαίρεση"
+              style={{ border:'none', background:'none', color:C.faint, cursor:'pointer', padding:3, fontSize:13, flexShrink:0 }}>✕</button>
+          ), 'u' + i))}
+        </div>
+      )}
+      <button onClick={() => upRef.current?.click()} disabled={!!busy}
+        style={{ width:'100%', padding:'12px', borderRadius:14, border:`1.5px dashed ${C.lineHi}`, background:'transparent', color:C.accent, fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:SANS, marginBottom:14 }}>
+        {upFiles.length ? '+ Κι άλλα αρχεία' : 'Επιλογή αρχείων από τη συσκευή'}
+      </button>
+      {upFiles.length > 0 && <>
+        <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 8px' }}>Σε ποιον φάκελο;</div>
+        {folderPicker()}
+        <div style={{ display:'flex', gap:8 }}>
+          {primaryBtn(`Ανέβασμα ${upFiles.length === 1 ? 'αρχείου' : upFiles.length + ' αρχείων'}`, doUpload, !!folderId, busy === 'upload' && 'Ανέβασμα…')}
+        </div>
+      </>}
+    </>;
     // Κοινοποίηση / Live
     if (action === 'share' || action === 'live') {
       if (step === 'source' && adding) return <>
@@ -444,17 +484,20 @@ export default function StartHub({ userName, isMobile, folders, libraryFiles, my
 
       {/* Ενέργειες */}
       <Label>Τι θέλεις να κάνεις;</Label>
-      <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap: isMobile ? 10 : 12, marginBottom:14 }}>
+      <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(3, 1fr)', gap: isMobile ? 10 : 12, marginBottom:14 }}>
+        <Tile icon={I.upload} title="Ανέβασμα" sub="Αρχεία από τη συσκευή στη βιβλιοθήκη σου" onClick={() => start('upload')} />
         <Tile icon={I.share} title="Κοινοποίηση" sub="Στείλε υλικό σε μαθητές και συνδέσεις" onClick={() => start('share')} />
         <Tile icon={I.live} title="Live παρουσίαση" sub="Παρουσίαση με κωδικό για την τάξη" onClick={() => start('live')} />
         <Tile icon={I.merge} title="Συγχώνευση" sub="Ένωσε αρχεία σε ένα PDF" onClick={() => start('merge')} />
         <Tile icon={I.doc} title="Δημιουργία" sub="Νέο αρχείο — κενό ή από πρότυπο, στο Google Docs" onClick={onNewDoc} tint={C.sageSoft} color={C.sage} />
+        <Tile icon={I.appNew} title="Δημιουργία εφαρμογής" sub="Κουίζ και δραστηριότητες από πρότυπα" onClick={onNewApp} tint={C.sageSoft} color={C.sage} />
       </div>
       <div style={{ display:'flex', flexWrap:'wrap', gap:'4px 18px', justifyContent:'center', marginBottom:24 }}>
         {onLiveCenter && <LinkRow title="Κέντρο Live (ψηφοφορία, νέφος λέξεων, κουίζ)" onClick={onLiveCenter} />}
         {onMerge && <LinkRow title="Συγχώνευση με ερωτήσεις" onClick={onMerge} />}
       </div>
 
+      <input ref={upRef} type="file" multiple style={{ display:'none' }} onChange={pickUpload} />
       <input ref={devRef} type="file" accept={DOC_ACCEPT} style={{ display:'none' }} onChange={e => pickFiles(e, 'device')} />
       <input ref={camRef} type="file" accept="image/*" capture="environment" style={{ display:'none' }} onChange={e => pickFiles(e, 'photo')} />
       <input ref={galRef} type="file" accept="image/*" multiple style={{ display:'none' }} onChange={e => pickFiles(e, 'photo')} />
