@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSession, signOut } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { toEmbedUrl } from '../lib/embed';
+import StartHub from '../components/StartHub';
 
 // ── Energy Insights palette (από το παλιό ΛΕΒΙΑΘΑΝ) ──
 const PALETTE = {
@@ -379,7 +380,7 @@ export default function Home() {
   const [isMobile, setIsMobile] = useState(false);
   const [walletActive, setWalletActive] = useState(null);
   const [statActive, setStatActive] = useState(null);
-  const [activeView, setActiveView] = useState('home'); // home | folder | favorites | newFiles | tagSearch | netBuilder
+  const [activeView, setActiveView] = useState('start'); // start (Αρχική) | home (Βιβλιοθήκη) | folder | favorites | newFiles | tagSearch | netBuilder
   const [openFolder, setOpenFolder] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [mobileZoom, setMobileZoom] = useState(1);
@@ -1832,6 +1833,125 @@ export default function Home() {
     } catch (err) { alert('Σφάλμα: ' + (err.message || 'ανεβάσματος')); }
   };
 
+  // ── Αρχική: φάκελος «Προσωρινά» για υλικό που πάει ΜΟΝΟ σε Live (διαγράφεται μετά από 1 ημέρα) ──
+  const TEMP_FOLDER_NAME = 'ΛΕΒΙΑΘΑΝ · Προσωρινά (Live)';
+  const tempFolderRef = useRef(null);
+  const ensureTempFolder = async () => {
+    if (tempFolderRef.current) return tempFolderRef.current;
+    const auth = { Authorization: 'Bearer ' + session.accessToken };
+    const q = encodeURIComponent(`name='${TEMP_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&spaces=drive`, { headers: auth });
+    const d = await r.json();
+    let id = d.files?.[0]?.id;
+    if (!id) {
+      const c = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', { method:'POST', headers:{ ...auth, 'Content-Type':'application/json' },
+        body: JSON.stringify({ name: TEMP_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' }) });
+      id = (await c.json()).id;
+    }
+    if (!id) throw new Error('Δεν δημιουργήθηκε ο φάκελος «Προσωρινά»');
+    tempFolderRef.current = id;
+    return id;
+  };
+  // Επιλογή ΕΝΟΣ αρχείου από το Google Drive (χωρίς καταχώριση) — για την Αρχική
+  const pickDriveDocs = async () => {
+    await loadPickerApi();
+    const MIMES = 'application/pdf,application/vnd.google-apps.document,application/vnd.google-apps.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/html';
+    return new Promise((resolve) => {
+      const folderView = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
+        .setParent('root').setIncludeFolders(true).setSelectFolderEnabled(false)
+        .setMimeTypes('application/vnd.google-apps.folder,' + MIMES).setLabel('Το Drive μου');
+      const view = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS).setIncludeFolders(false)
+        .setMimeTypes(MIMES).setLabel('Όλα τα αρχεία');
+      const picker = new window.google.picker.PickerBuilder().addView(folderView).addView(view)
+        .setOAuthToken(session.accessToken)
+        .setDeveloperKey(process.env.NEXT_PUBLIC_GOOGLE_API_KEY)
+        .setAppId(process.env.NEXT_PUBLIC_GOOGLE_APP_ID)
+        .setCallback((data) => {
+          if (data.action === window.google.picker.Action.PICKED) resolve((data.docs || []).map((x) => ({ id:x.id, name:x.name, mimeType:x.mimeType })));
+          else if (data.action === window.google.picker.Action.CANCEL) resolve([]);
+        }).build();
+      picker.setVisible(true);
+    });
+  };
+  // Ανέβασμα υλικού της Αρχικής (συσκευή / φωτογραφίες) σε φάκελο Drive
+  const hubUpload = async (item, parent) => {
+    const file = item.source === 'photo' ? await photosToPdfFile(item.files) : item.files[0];
+    const doc = await uploadToDrive(file, parent);
+    if (!doc.id) throw new Error(doc.error?.message || 'Αποτυχία ανεβάσματος');
+    return doc;
+  };
+  // Κοινοποίηση: νέο υλικό → ΜΟΝΙΜΑ στον φάκελο που επιλέχθηκε· υλικό βιβλιοθήκης → μένει όπου είναι
+  const hubShare = async (item, folderId) => {
+    if (item.source === 'library') { togglePublish(item.file.id); return; }
+    let doc;
+    if (item.source === 'drive') doc = item.file;
+    else doc = await hubUpload(item, folderId);
+    await registerFiles([{ id: doc.id, name: doc.name, mimeType: doc.mimeType, folderId }]);
+    if (/\.(docx?|pptx?|xlsx?)$/i.test(doc.name || '')) {
+      fetch('/api/pdf-copy', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: doc.id, name: doc.name }) })
+        .then((r) => r.json())
+        .then((d) => { if (d.pdfId) setFiles((p) => p.map((x) => x.id === doc.id ? { ...x, pdfId: d.pdfId } : x)); })
+        .catch(() => {});
+    }
+    togglePublish(doc.id);
+  };
+  // Live: νέο υλικό συσκευής/φωτογραφιών → «Προσωρινά»· βιβλιοθήκη / Drive → ως έχει
+  const hubLive = async (item) => {
+    if (item.source === 'library' || item.source === 'drive') {
+      await openLive({ id: item.file.id, name: item.file.name, tags: item.file.tags || [], questions: item.file.questions || '' });
+      return;
+    }
+    const tmp = await ensureTempFolder();
+    const doc = await hubUpload(item, tmp);
+    await openLive({ id: doc.id, name: doc.name, tags: [], questions: '' });
+  };
+
+  // Οριστική διαγραφή αρχείου Drive (μόνο αρχεία που δημιούργησε ο ΛΕΒΙΑΘΑΝ — drive.file)
+  const driveDelete = (id) => fetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method:'DELETE', headers:{ Authorization:'Bearer ' + session.accessToken } }).catch(() => {});
+  // Συγχώνευση από την Αρχική: δύο στοιχεία → ένα PDF στον φάκελο που επιλέχθηκε.
+  // Τα νέα αρχεία-πηγές (συσκευή/φωτογραφίες) ανεβαίνουν προσωρινά και ΔΙΑΓΡΑΦΟΝΤΑΙ αμέσως μετά — μένει μόνο το PDF.
+  const hubMerge = async (a, b, folderId, name) => {
+    const tempIds = [];
+    try {
+      const items = [];
+      for (const it of [a, b]) {
+        if (it.source === 'library' || it.source === 'drive') { items.push({ fileId: it.file.id, name: it.file.name, questions: [] }); continue; }
+        const doc = await hubUpload(it, await ensureTempFolder());
+        tempIds.push(doc.id);
+        items.push({ fileId: doc.id, name: doc.name, questions: [] });
+      }
+      const r = await fetch('/api/networks/merge', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ network: { id: 'hub-' + Date.now(), name, folderId, items } }) });
+      const d = await r.json();
+      if (!r.ok || !d.pdfFileId) throw new Error(d.error || 'Αποτυχία συγχώνευσης');
+      await loadAll();
+      const fl = folders.find((f) => f.id === folderId);
+      if (fl) openFolderView(fl);
+    } finally {
+      tempIds.forEach(driveDelete);
+    }
+  };
+  // Καθαρισμός «Προσωρινών»: ό,τι είναι παλαιότερο από 1 ημέρα διαγράφεται ΟΡΙΣΤΙΚΑ (μία φορά ανά άνοιγμα)
+  const tempCleanupDone = useRef(false);
+  useEffect(() => {
+    if (!session?.accessToken || tempCleanupDone.current) return;
+    tempCleanupDone.current = true;
+    (async () => {
+      try {
+        const auth = { Authorization: 'Bearer ' + session.accessToken };
+        const qf = encodeURIComponent(`name='${TEMP_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+        const fd = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${qf}&fields=files(id)&spaces=drive`, { headers: auth })).json();
+        const tid = fd.files?.[0]?.id;
+        if (!tid) return;
+        tempFolderRef.current = tid;
+        const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+        const q = encodeURIComponent(`'${tid}' in parents and createdTime < '${cutoff}'`);
+        const ld = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&pageSize=200&spaces=drive`, { headers: auth })).json();
+        for (const f of (ld.files || [])) await driveDelete(f.id);
+      } catch {}
+    })();
+  }, [session?.accessToken]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Κόκκινο σήμα στο εικονίδιο της εφαρμογής (PWA badge) — κινητό & desktop
   useEffect(() => { try { if ('setAppBadge' in navigator) { const n = unseenTotal; if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch {} }, [unseenTotal]);
 
@@ -2176,9 +2296,8 @@ export default function Home() {
           </button>
         </div>
         <nav style={S.nav}>
+          <NavItem icon={Icon.home} label="Αρχική" active={activeView==='start'} onClick={() => { setActiveView('start'); setOpenFolder(null); }} />
           <NavItem icon={Icon.book} label="Βιβλιοθήκη" active={activeView==='home'} onClick={goHome} />
-          <NavItem icon={Icon.filePdf} label="Δημιουργία αρχείου" active={activeView==='netBuilder'}
-            onClick={() => { setCreateMenuFolder(''); setCreateMenu(true); }} />
           <div style={S.navDiv} />
           <NavItem icon={Icon.net} label="Δίκτυο" active={activeView==='network'} onClick={openNetwork}
             badge={(networkData.received?.length||0) + unseenTotal} />
@@ -2220,6 +2339,9 @@ export default function Home() {
       {/* ── Bottom Bar (mobile only) ── */}
       {isMobile && (
         <nav style={{ position:'fixed', bottom:0, left:0, right:0, height:58, background:'#1a1a1a', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid rgba(255,255,255,0.08)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
+          <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'#ececec':'#8e8ea0' }}>
+            {Icon.home}<span style={{ fontSize:10 }}>Αρχική</span>
+          </button>
           <button className="btm-item" onClick={goHome} style={{ color: activeView==='home'?'#ececec':'#8e8ea0' }}>
             {Icon.book}<span style={{ fontSize:10 }}>Βιβλιοθήκη</span>
           </button>
@@ -2252,6 +2374,15 @@ export default function Home() {
       {/* ── Main ── */}
       <main style={{ ...S.main, marginLeft: isMobile ? 0 : (sidebarCollapsed ? 70 : 260), paddingBottom: isMobile ? 68 : 0 }}>
         <div style={{ ...S.container, padding: isMobile ? '16px 12px' : '24px 16px' }}>
+
+          {/* ΑΡΧΙΚΗ — «Τι θα ετοιμάσουμε σήμερα;» */}
+          {activeView === 'start' && (
+            <StartHub userName={userName} isMobile={isMobile} folders={folders}
+              libraryFiles={normalFiles.filter((f) => !isDriveFolder(f))}
+              onShare={hubShare} onLive={hubLive} onMergeTwo={hubMerge} onPickDrive={pickDriveDocs}
+              onNewDoc={() => { setNewDocFolder(folders[0]?.id || ''); setNewDocTemplate(''); setNewDocForm(true); }}
+              onMerge={() => { setCurrentNetwork(null); setActiveView('netBuilder'); setOpenFolder(null); }} />
+          )}
 
           {/* HOME */}
           {activeView === 'home' && (
@@ -2551,7 +2682,7 @@ export default function Home() {
                                   <button onClick={() => addLiveItem(link ? { kind:'url', url:f.linkUrl, name:mediaDisplayName(f) } : { kind:'file', id:f.id, name:f.name })} style={{ ...btn('mini'), color:'#5c7a3a' }}>➕ Live</button>
                                   <button onClick={() => link ? togglePublishLink(f) : togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
-                                    title="Μοίρασμα σε μαθητές/συνδέσεις">{lbl || '👤 Μοίρασμα'}</button>
+                                    title="Κοινοποίηση σε μαθητές/συνδέσεις">{lbl || '👤 Κοινοποίηση'}</button>
                                   <button onClick={() => removeMediaItem(f)} className="del-h" style={{ ...btn('mini'), color:'#999' }} title="Αφαίρεση">✕</button>
                                 </div>
                               </div>
@@ -2608,7 +2739,7 @@ export default function Home() {
                                   <button onClick={() => addLiveItem({ kind:'file', id:f.id, name:f.name })} style={{ ...btn('mini'), color:'#5c7a3a' }}>➕ Live</button>
                                   <button onClick={() => togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
-                                    title="Μοίρασμα σε μαθητές/συνδέσεις">{lbl || '👤 Μοίρασμα'}</button>
+                                    title="Κοινοποίηση σε μαθητές/συνδέσεις">{lbl || '👤 Κοινοποίηση'}</button>
                                 </div>
                               </div>
                             );
@@ -2638,7 +2769,7 @@ export default function Home() {
                                 return (
                                   <button onClick={() => togglePublishApp({ id:'gh:' + a.path, name:a.name, _ghUrl:ghUrl(a) })}
                                     style={{ ...btn('mini'), color: av && av !== 'none' ? '#fff' : PALETTE.peach.deep, background: av && av !== 'none' ? '#16a34a' : undefined }}
-                                    title="Μοίρασμα σε μαθητές/συνδέσεις">{lbl || '👤 Μοίρασμα'}</button>
+                                    title="Κοινοποίηση σε μαθητές/συνδέσεις">{lbl || '👤 Κοινοποίηση'}</button>
                                 );
                               })()}
                             </div>
@@ -3797,9 +3928,9 @@ export default function Home() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 <span>Πληροφ.</span>
               </button>
-              <button style={{ ...S.mobileAction, opacity:0.35 }} disabled title="Μοίρασμα">
+              <button style={{ ...S.mobileAction, opacity:0.35 }} disabled title="Κοινοποίηση">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-                <span>Μοίρασμα</span>
+                <span>Κοινοποίηση</span>
               </button>
               <button style={{ ...S.mobileAction, opacity:0.35 }} disabled title="Live">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49m-8.48-.01a6 6 0 010-8.49m11.31-2.82a10 10 0 010 14.14m-14.14 0a10 10 0 010-14.14"/></svg>
@@ -4451,7 +4582,7 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
                   <button style={{ ...actionBtn, color: isPublished ? '#fff' : PALETTE.peach.deep, background: isPublished ? '#16a34a' : 'none' }}
                     onClick={(e) => { e.stopPropagation(); if (onPublish) onPublish(f.id); }}>
                     <svg width={compact?17:18} height={compact?17:18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-                    <span style={{ fontSize: compact?11:undefined }}>{visIcon || 'Μοίρασμα'}</span>
+                    <span style={{ fontSize: compact?11:undefined }}>{visIcon || 'Κοινοποίηση'}</span>
                   </button>
                   <button style={{ ...actionBtn, color: PALETTE.peach.deep }}
                     onClick={(e) => { e.stopPropagation(); if (onLive) onLive(f); }}
