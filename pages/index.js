@@ -1882,6 +1882,8 @@ export default function Home() {
   };
   // Κοινοποίηση: νέο υλικό → ΜΟΝΙΜΑ στον φάκελο που επιλέχθηκε· υλικό βιβλιοθήκης → μένει όπου είναι
   const hubShare = async (item, folderId) => {
+    if (item.source === 'gh') { togglePublishApp({ id: 'gh:' + item.app.path, name: item.app.name, _ghUrl: ghUrl(item.app) }); return; }
+    if (item.source === 'library' && item.file.linkUrl) { togglePublishLink(item.file); return; }
     if (item.source === 'library') { togglePublish(item.file.id); return; }
     let doc;
     if (item.source === 'drive') doc = item.file;
@@ -1897,6 +1899,21 @@ export default function Home() {
   };
   // Live: νέο υλικό συσκευής/φωτογραφιών → «Προσωρινά»· βιβλιοθήκη / Drive → ως έχει
   const hubLive = async (item) => {
+    // Εφαρμογή GitHub ή σύνδεσμος πολυμέσων → Live με διεύθυνση (URL)
+    const liveUrl = item.source === 'gh' ? ghUrl(item.app) : (item.source === 'library' && item.file.linkUrl) ? item.file.linkUrl : null;
+    if (liveUrl) {
+      const name = item.source === 'gh' ? item.name : (item.file.name || '').replace(/\.url$/i, '');
+      const its = [{ kind:'url', url: liveUrl, name }];
+      const r = await fetch('/api/live', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items: its, title: name }) });
+      const d = await r.json();
+      if (!d.code) throw new Error(d.error || 'Αποτυχία έναρξης Live');
+      const url = `${window.location.origin}/live?code=${d.code}`;
+      try { await navigator.clipboard.writeText(url); } catch (e) {}
+      setLiveToast({ code: d.code, url });
+      setTimeout(() => setLiveToast(null), 8000);
+      setLiveCenterCode(d.code); setLiveSentItems(its); setLiveItems(its);
+      return;
+    }
     if (item.source === 'library' || item.source === 'drive') {
       await openLive({ id: item.file.id, name: item.file.name, tags: item.file.tags || [], questions: item.file.questions || '' });
       return;
@@ -2379,6 +2396,7 @@ export default function Home() {
           {activeView === 'start' && (
             <StartHub userName={userName} isMobile={isMobile} folders={folders}
               libraryFiles={normalFiles.filter((f) => !isDriveFolder(f))}
+              myApps={allAppFiles} otherApps={ghAppList} mediaItems={mediaFiles}
               onShare={hubShare} onLive={hubLive} onMergeMany={hubMerge} onPickDrive={pickDriveDocs}
               onLiveCenter={() => { setActiveView('liveCenter'); setOpenFolder(null); }}
               onNewDoc={() => { setNewDocFolder(folders[0]?.id || ''); setNewDocTemplate(''); setNewDocForm(true); }}
