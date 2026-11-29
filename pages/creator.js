@@ -2096,7 +2096,7 @@ function SaveDialog({ data, problems, editing, drive, status, token, onClose, on
       }
       // Εγγραφή στο μητρώο του ΛΕΒΙΑΘΑΝ → εμφανίζεται στις Εφαρμογές / στον φάκελο
       const rr = await fetch('/api/registry', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ files: [{ id: doc.id, name: doc.name, mimeType: doc.mimeType || 'text/html', folderId: fid }] }) });
+        body: JSON.stringify({ files: [{ id: doc.id, name: doc.name, mimeType: doc.mimeType || 'text/html', folderId: fid, creator: String(data?.template || 'yes') }] }) });
       if (!rr.ok) throw new Error('το αρχείο ανέβηκε, αλλά δεν καταχωρίστηκε στον ΛΕΒΙΑΘΑΝ');
       const ed = { id: doc.id, name: doc.name, folderId: fid };
       onSaved(ed); setDone(ed); setMode('overwrite');

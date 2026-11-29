@@ -50,6 +50,8 @@ export default async function handler(req, res) {
           linkUrl: typeof f.linkUrl === 'string' ? f.linkUrl : (prev.linkUrl || null),
           ghUrl: f.ghUrl || prev.ghUrl || null,
           isApp: typeof f.isApp === 'boolean' ? f.isApp : (prev.isApp || false),
+          // Εφαρμογή του Δημιουργού (πρότυπο) → κουμπί «Επεξεργασία» στις Εφαρμογές· '' = ελέγχθηκε, δεν είναι
+          ...(typeof f.creator === 'string' ? { creator: f.creator } : (typeof prev.creator === 'string' ? { creator: prev.creator } : {})),
           openCount: prev.openCount || 0,
           openedAt: prev.openedAt || null,
           addedAt: prev.addedAt || Date.now(),
@@ -64,7 +66,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ folders: reg.folders, files: reg.files });
     }
     if (req.method === 'PATCH') {
-      const { id, tags, comment, info, questions, links, visibility, favorite, recordOpen, networkId, _isNetwork } = req.body || {};
+      const { id, tags, comment, info, questions, links, visibility, favorite, recordOpen, networkId, _isNetwork, creator } = req.body || {};
       if (!id) return res.status(400).json({ error: 'Missing id' });
       const reg = await loadRegistry(drive);
       const idx = reg.files.findIndex((f) => f.id === id);
@@ -79,6 +81,7 @@ export default async function handler(req, res) {
       if (Array.isArray(links)) reg.files[idx].links = links;
       if (typeof visibility === 'string') reg.files[idx].visibility = visibility;
       if (typeof favorite === 'boolean') reg.files[idx].favorite = favorite;
+      if (typeof creator === 'string') reg.files[idx].creator = creator;
       if (recordOpen) {
         reg.files[idx].openCount = (reg.files[idx].openCount || 0) + 1;
         reg.files[idx].openedAt = Date.now();

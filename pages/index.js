@@ -1615,6 +1615,51 @@ export default function Home() {
     setViewing(f); setShowMetaPanel(false); setTagInput(''); setMobileZoom(1);
   };
 
+  // ── Εφαρμογές του Δημιουργού: αναγνώριση όσων αποθηκεύτηκαν πριν υπάρξει το σημάδι «creator» ──
+  const creatorChecked = useRef(new Set());
+  useEffect(() => {
+    if (activeView !== 'apps' || !session?.accessToken) return;
+    // εφαρμογές του χρήστη: στον φάκελο «Εφαρμογές» ή σε υποφάκελό του (υπολογίζεται εδώ από τα files)
+    const subs = new Set(files.filter((x) => appsFolderId && x.folderId === appsFolderId && x.mimeType === 'application/vnd.google-apps.folder').map((x) => x.id));
+    const todo = files.filter((f) => (f.folderId === appsFolderId || subs.has(f.folderId)) && typeof f.creator !== 'string' && /\.html?$/i.test(f.name || '') && !creatorChecked.current.has(f.id));
+    if (!todo.length) return;
+    todo.forEach((f) => creatorChecked.current.add(f.id));
+    (async () => {
+      for (const f of todo) {
+        try {
+          const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.id)}?alt=media`, { headers: { Authorization: 'Bearer ' + session.accessToken } });
+          if (!r.ok) continue;
+          const mark = (await r.text()).includes('/*QUIZ_DATA_START*/') ? 'yes' : '';
+          setFiles((p) => p.map((x) => x.id === f.id ? { ...x, creator: mark } : x));
+          fetch('/api/registry', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: f.id, creator: mark }) }).catch(() => {});
+        } catch {}
+      }
+    })();
+  }, [activeView, files.length, appsFolderId, session?.accessToken]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Κάρτα αρχείου: «Άνοιγμα» = πλήρης σελίδα · «Επεξεργασία» = Καρτέλα αρχείου ──
+  const openFullPage = (f) => {
+    const isHtml = /\.html?$/i.test(f.name || '');
+    if (isMobile && !isHtml) { openViewer(f); return; } // στο κινητό η προβολή ανοίγει ήδη σε πλήρη σελίδα
+    setFiles((p) => p.map((x) => x.id === f.id ? { ...x, openCount:(x.openCount||0)+1, openedAt: Date.now() } : x));
+    fetch('/api/registry', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: f.id, recordOpen: true }) }).catch(()=>{});
+    const url = '/api/file/' + encodeURIComponent(f.id);
+    if (isMobile) openExternal(window.location.origin + url); else window.open(url, '_blank');
+  };
+  // Καρτέλα αρχείου: στον υπολογιστή το παράθυρο με το πλαϊνό πάνελ (ετικέτες, σχόλια, ερωτήσεις, συνδέσεις)·
+  // στο κινητό η κάρτα του αρχείου ανοίγει στη λίστα του φακέλου, σε λειτουργία επεξεργασίας
+  const [cardEditId, setCardEditId] = useState(null);
+  const openCard = (f) => {
+    if (isMobile) {
+      const full = fileOf(f.id);
+      const fl = folders.find((x) => x.id === (full.folderId || f.folderId));
+      setCardEditId(f.id);
+      if (fl) openFolderView(fl);
+      return;
+    }
+    openViewer(f); setShowMetaPanel(true);
+  };
+
   // ── Ομάδες χρηστών (hybrid: server /api/user-groups + localStorage) ──
   const GROUPS_LSKEY = () => 'lev_groups_' + (session?.user?.email || '');
   useEffect(() => {
@@ -1981,8 +2026,8 @@ export default function Home() {
     return { id: doc.id, name: doc.name, mimeType: doc.mimeType, folderId };
   };
   // Καρτέλα αρχείου: άνοιγμα του αρχείου με ετικέτες / σχόλια / ερωτήσεις / συνδέσεις
-  const hubOpenCard = async (f) => { openViewer(fileOf(f.id)?.id ? { ...f, ...fileOf(f.id) } : f); };
-  const hubSaveOpen = async (item, folderId) => { const doc = await hubSaveToFolder(item, folderId); openViewer(doc); };
+  const hubOpenCard = async (f) => { openCard(fileOf(f.id)?.id ? { ...f, ...fileOf(f.id) } : f); };
+  const hubSaveOpen = async (item, folderId) => { const doc = await hubSaveToFolder(item, folderId); openCard(doc); };
   // Συγχώνευση με σελίδα ερωτήσεων: νέο δίκτυο κειμένων με τα επιλεγμένα αρχεία → σελίδα Συγχώνευσης
   const hubMergeQuestions = async (list, folderId, name) => {
     const items = [];
@@ -2669,7 +2714,7 @@ export default function Home() {
                     style={{ ...btn('mini'), fontSize:11, padding:'5px 10px', color:'#dc2626', borderColor:'#fca5a5' }} title="Διαγραφή φακέλου">✕ Διαγραφή φακέλου</button>
                 </div>
               )}
-              <FileList files={viewFiles} loading={loading} empty="Κανένα αρχείο σε αυτόν τον φάκελο." onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
+              <FileList files={viewFiles} loading={loading} empty="Κανένα αρχείο σε αυτόν τον φάκελο." onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
             </>
           )}
 
@@ -2881,7 +2926,7 @@ export default function Home() {
                                     fetch('/api/registry', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: f.id, recordOpen: true }) }).catch(()=>{});
                                     window.open('/api/file/' + encodeURIComponent(f.id), '_blank');
                                   }} style={{ ...btn('mini'), color:PALETTE.mustard.deep }}>Άνοιγμα ↗</button>
-                                  <button onClick={() => router.push('/creator?edit=' + encodeURIComponent(f.id))} style={{ ...btn('mini'), color:'#555' }} title="Επεξεργασία στον Δημιουργό">✎ Επεξεργασία</button>
+                                  {f.creator && <button onClick={() => router.push('/creator?edit=' + encodeURIComponent(f.id))} style={{ ...btn('mini'), background:'#eef2ff', color:'#4338ca', borderColor:'#c7d2fe' }} title="Επεξεργασία στον Δημιουργό εφαρμογών">✎ Επεξεργασία</button>}
                                   <button onClick={() => addLiveItem({ kind:'file', id:f.id, name:f.name })} style={{ ...btn('mini'), color:'#5c7a3a' }}>➕ Live</button>
                                   <button onClick={() => togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
@@ -3574,7 +3619,7 @@ export default function Home() {
               </div>
               <FileList files={viewFiles} loading={loading}
                 empty={activeView==='favorites'?'Δεν έχεις αγαπημένα ακόμη. Πάτησε το ☆ σε ένα αρχείο.':'Δεν υπάρχουν αρχεία ακόμη.'}
-                onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
+                onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
             </>
           )}
 
@@ -3620,7 +3665,7 @@ export default function Home() {
               )}
               {(searchTags.length===0 && !searchText)
                 ? <div style={S.empty}>Διάλεξε ετικέτες ή πληκτρολόγησε για αναζήτηση.</div>
-                : <FileList files={searchResults} loading={false} empty="Κανένα αρχείο δεν ταιριάζει." onOpen={openViewer} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />}
+                : <FileList files={searchResults} loading={false} empty="Κανένα αρχείο δεν ταιριάζει." onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />}
             </>
           )}
 
@@ -4588,7 +4633,7 @@ function QuestionsFields({ fileId, raw, onChange, compact, readOnly }) {
 }
 
 // ── Λίστα αρχείων (κοινό component) ──
-function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, onInfo, onQuestions, onAddLink, onRemoveLink, onLinkUpload, onLive, onPublish, liveSending, allFiles, appFiles, showFolder, folders, compact, userRole, onQr, suggestedUrls, onPrint, networkFileIds, onNetRefresh }) {
+function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, onOpen, onRemove, onFav, onComment, onInfo, onQuestions, onAddLink, onRemoveLink, onLinkUpload, onLive, onPublish, liveSending, allFiles, appFiles, showFolder, folders, compact, userRole, onQr, suggestedUrls, onPrint, networkFileIds, onNetRefresh }) {
   const isTeacherRole = userRole === 'teacher';
   const [expanded, setExpanded] = useState(null);
   const [commentOpen, setCommentOpen] = useState(null);
@@ -4603,6 +4648,13 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
   const [mYtName, setMYtName] = useState('');
   const [linkUpBusy, setLinkUpBusy] = useState('');
   const [pickerSection, setPickerSection] = useState(null);
+  // Άνοιγμα κάρτας σε λειτουργία επεξεργασίας (π.χ. από την «Επεξεργασία» στο κινητό)
+  useEffect(() => {
+    if (!autoEditId || !(files || []).some((x) => x.id === autoEditId)) return;
+    setExpanded(autoEditId); setEditMode(autoEditId);
+    setTimeout(() => { try { document.getElementById('fc-' + autoEditId)?.scrollIntoView({ behavior:'smooth', block:'center' }); } catch {} }, 150);
+    onAutoEditDone && onAutoEditDone();
+  }, [autoEditId, files]); // eslint-disable-line react-hooks/exhaustive-deps
   if (loading) return <div style={S.empty}>Φόρτωση…</div>;
   if (!files || files.length === 0) return <div style={{ ...S.empty, background:PALETTE.cream.bgSoft, borderRadius:14, border:`1px dashed ${PALETTE.cream.accent}` }}>{empty}</div>;
   const folderName = (id) => folders?.find((f)=>f.id===id)?.name;
@@ -4625,7 +4677,7 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
         const isQuestionsOpen = isExp && questionsOpen === f.id;
         const isLinksOpen = isExp && linksOpen === f.id;
         return (
-          <div key={f.id} style={{
+          <div key={f.id} id={'fc-' + f.id} style={{
             background: isExp ? PALETTE.peach.bgSoft : '#fff',
             border: isExp ? `1.5px solid ${PALETTE.peach.accent}` : '1px solid #ebebeb',
             borderRadius: isExp ? 18 : (compact ? 10 : 12),
@@ -4663,7 +4715,10 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
                   </div>
                 )}
               </div>
-              <button onClick={(e)=>{e.stopPropagation();onOpen(f);}} style={{ ...btn('mini'), padding: compact ? '4px 8px' : '5px 10px', fontSize: compact ? 11 : 12 }}>{compact ? 'Άνοιγμα' : 'Άνοιγμα / Επεξεργασία'}</button>
+              <button onClick={(e)=>{e.stopPropagation();onOpen(f);}} style={{ ...btn('mini'), padding: compact ? '4px 8px' : '5px 10px', fontSize: compact ? 11 : 12 }} title="Άνοιγμα σε πλήρη σελίδα">Άνοιγμα{compact ? '' : ' ↗'}</button>
+              <button onClick={(e)=>{ e.stopPropagation(); if (compact) { setExpanded(f.id); setEditMode(f.id); setCommentOpen(null); setInfoOpen(null); setQuestionsOpen(null); setLinksOpen(null); setPrintOpen(null); } else if (onEdit) onEdit(f); }}
+                style={{ ...btn('mini'), padding: compact ? '4px 8px' : '5px 10px', fontSize: compact ? 11 : 12, background:'#eef2ff', color:'#4338ca', borderColor:'#c7d2fe' }}
+                title="Καρτέλα αρχείου: ετικέτες, σχόλια, ερωτήσεις, συνδέσεις">✎{compact ? '' : ' Επεξεργασία'}</button>
               {isNet && onNetRefresh && (
                 <button onClick={(e)=>{e.stopPropagation(); onNetRefresh(f);}}
                   style={{ ...btn('mini'), padding: compact ? '4px 7px' : '5px 9px', fontSize: compact ? 11 : 12, color:'#15803d' }}
