@@ -3,6 +3,7 @@
 //   Ανέβασμα:         αρχεία από τη συσκευή → ΜΟΝΙΜΑ σε φάκελο της βιβλιοθήκης (μόνο αποθήκευση).
 //   Διαμοιρασμός:     νέο υλικό αποθηκεύεται ΜΟΝΙΜΑ σε φάκελο της βιβλιοθήκης (με ερώτηση φακέλου).
 //   Live παρουσίαση:  νέο υλικό ανεβαίνει στα «Προσωρινά» (διαγράφεται μετά από 1 ημέρα).
+//   Επεξεργασία:      Καρτέλα αρχείου (ετικέτες, σχόλια, ερωτήσεις, συνδέσεις) · Συγχώνευση.
 //   Συγχώνευση:       όσα αρχεία θέλεις, από οποιαδήποτε πηγή, με σειρά → μένει ΜΟΝΟ το PDF, σε φάκελο.
 //   Δημιουργία (Google Doc) · Δημιουργία εφαρμογής (Δημιουργός εφαρμογών).
 //   Live κουίζ · Ζωντανή συμμετοχή (ψηφοφορία / νέφος λέξεων / σύντομος λόγος) — μόνο όπου δίνονται onQuiz / onLiveExtra.
@@ -68,7 +69,9 @@ const ACTIONS = {
   upload: { title: 'Ανέβασμα', icon: I.upload },
   share: { title: 'Διαμοιρασμός', icon: I.share },
   live:  { title: 'Live παρουσίαση', icon: I.live },
-  merge: { title: 'Συγχώνευση', icon: I.merge },
+  merge: { title: 'Συγχώνευση αρχείων', icon: I.merge },
+  edit:  { title: 'Επεξεργασία', icon: I.pen },
+  card:  { title: 'Καρτέλα αρχείου', icon: I.pen },
   quiz:  { title: 'Live κουίζ', icon: I.quiz },
   join:  { title: 'Ζωντανή συμμετοχή', icon: I.poll },
 };
@@ -89,12 +92,13 @@ const itemSource = (it) => it.from ? it.from : it.source === 'device' ? 'Από 
   : it.source === 'photo' ? 'Φωτογραφίες → ένα PDF' : it.source === 'drive' ? 'Από το Google Drive' : 'Από τη βιβλιοθήκη';
 const baseName = (it) => it.source === 'photo' ? 'Φωτογραφίες' : itemName(it).replace(/\.[^.]+$/, '');
 
-export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onLiveExtra, onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, extItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
+export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, activeLive, onLiveStop, onLiveQr, onQuiz, onLiveExtra, onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, extItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
   const [action, setAction] = useState(null);     // share | live | merge
   const [step, setStep] = useState('source');     // source | ready | folder | merge-list | merge-save
   const [item, setItem] = useState(null);         // { source, files? , file? }  (διαμοιρασμός / live)
   const [mItems, setMItems] = useState([]);       // στοιχεία συγχώνευσης (με σειρά)
   const [upFiles, setUpFiles] = useState([]);     // αρχεία για «Ανέβασμα»
+  const [mQ, setMQ] = useState(false);            // συγχώνευση «με σελίδα ερωτήσεων»
   const [pendingMode, setPendingMode] = useState(null); // { kind, fn } — αναμονή επιλογής «Προσθήκη / Νέο Live»
   const [livePill, setLivePill] = useState(false);       // ανοιχτές οι επιλογές του ενεργού Live
   const [hist, setHist] = useState(null);                // { type, items } — ιστορικό αποτελεσμάτων
@@ -130,6 +134,9 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
     return folders.some(f => f.id === last) ? last : (folders[0]?.id || '');
   };
   const start = (a) => {
+    setMQ(false);
+    if (a === 'edit') { setAction('edit'); setStep('edit'); setBusy(''); setItem(null); setFolderId(defaultFolder()); return; }
+    if (a === 'card') { setAction(a); setStep('source'); setBusy(''); setItem(null); setFolderId(defaultFolder()); return; }
     setPendingMode(null); setHist(null);
     setUpFiles([]); setQuizUrl(''); setQuizName(''); setJType(null); setJText(''); setJOpts(['', '']);
     if (a === 'quiz' || a === 'join') { setAction(a); setStep(a); setBusy(''); return; }
@@ -154,6 +161,10 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
 
   // Ό,τι επιλέχθηκε (από οποιαδήποτε πηγή) → στη ροή της τρέχουσας ενέργειας
   const gotItem = (it) => {
+    if (action === 'card') {
+      if (it.source === 'library') { run('card', () => onOpenCard(it.file)); return; }
+      setItem(it); setStep('card-folder'); return;
+    }
     if (action === 'live' && adding && item) { setLiveMore(p => [...p, it]); setAdding(false); setStep('ready'); return; }
     if (action === 'merge') { setMItems(p => [...p, it]); setMAdding(false); return; }
     if (it.source === 'photo' && item?.source === 'photo') setItem({ ...item, files: [...item.files, ...it.files] });
@@ -246,7 +257,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
   const doMerge = () => {
     if (mItems.length < 2 || !folderId || !mName.trim()) return;
     rememberFolder();
-    run('merge', () => onMergeMany(mItems, folderId, mName.trim()));
+    run('merge', () => (mQ && onMergeQuestions) ? onMergeQuestions(mItems, folderId, mName.trim()) : onMergeMany(mItems, folderId, mName.trim()));
   };
   const moveM = (i, d) => setMItems(p => { const a = [...p]; const j = i + d; if (j < 0 || j >= a.length) return p; [a[i], a[j]] = [a[j], a[i]]; return a; });
   const toMergeSave = () => {
@@ -313,7 +324,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
           { icon:I.device, title:'Συσκευή', sub:'PDF, Word, PowerPoint', on:() => { setPhotoPick(false); setAppsPick(false); setUrlForm(null); devRef.current?.click(); } },
           { icon:I.library, title:'Βιβλιοθήκη', sub:'Οι φάκελοί σου', on:() => { setPhotoPick(false); setAppsPick(false); setUrlForm(null); setLibFolder(null); setLibSearch(''); setLibOpen(true); } },
           { icon:I.photo, title:'Φωτογραφία', sub:'Λήψη ή από τις φωτογραφίες', on:() => { setAppsPick(false); setUrlForm(null); setPhotoPick(v => !v); }, active: photoPick },
-          ...(action === 'merge' ? [] : [{ icon:I.apps, title:'Εφαρμογές', sub:'Δικές μου, άλλες, πολυμέσα', on:() => { setPhotoPick(false); setUrlForm(null); setAppsPick(v => !v); }, active: appsPick }]),
+          ...((action === 'merge' || action === 'card') ? [] : [{ icon:I.apps, title:'Εφαρμογές', sub:'Δικές μου, άλλες, πολυμέσα', on:() => { setPhotoPick(false); setUrlForm(null); setAppsPick(v => !v); }, active: appsPick }]),
           { icon:I.drive, title:'Google Drive', sub:'Αρχεία του Drive', on:() => { setPhotoPick(false); setAppsPick(false); setUrlForm(null); pickDrive(); } },
           ...(action === 'live' ? [{ icon:I.link, title:'Διεύθυνση', sub:'Ιστοσελίδα στο διαδίκτυο', on:() => { setPhotoPick(false); setAppsPick(false); setUrlVal(''); setUrlName(''); setUrlForm(f => f ? null : 'web'); }, active: !!urlForm }] : []),
         ].map(srcBtn)}
@@ -473,6 +484,31 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
         </div>
       </>;
     }
+    // Επεξεργασία: μενού τριών επιλογών
+    if (action === 'edit') return <>
+      {hint('Δουλειά πάνω σε αρχείο: τα στοιχεία του ή ένωση με άλλα.')}
+      <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+        {srcBtn({ icon:I.pen, title:'Καρτέλα αρχείου', sub:'Ετικέτες, σχόλια, ερωτήσεις, συνδέσεις', on:() => start('card') })}
+        {srcBtn({ icon:I.merge, title:'Συγχώνευση αρχείων', sub:'Ένωση δύο ή περισσότερων σε ένα PDF', on:() => start('merge') })}
+      </div>
+    </>;
+    // Καρτέλα αρχείου
+    if (action === 'card') {
+      if (step === 'card-folder' && item) return <>
+        {itemRow(item)}
+        <div style={{ fontSize:12, color:C.muted, margin:'12px 2px 8px', lineHeight:1.5 }}>Τα σχόλια και οι ερωτήσεις αποθηκεύονται σε αρχεία της βιβλιοθήκης — σε ποιον φάκελο να μπει;</div>
+        {folderPicker()}
+        <div style={{ display:'flex', gap:8 }}>
+          {backBtn(() => { setItem(null); setStep('source'); })}
+          {primaryBtn('Αποθήκευση & άνοιγμα', () => { rememberFolder(); run('card', () => onSaveOpen(item, folderId)); }, !!folderId, busy === 'card' && 'Αποθήκευση…')}
+        </div>
+      </>;
+      return <>
+        {hint('Ποιο αρχείο; Ανοίγει η Καρτέλα αρχείου με ετικέτες, σχόλια, ερωτήσεις και συνδέσεις.')}
+        {sources()}
+        <div style={{ marginTop:14 }}>{backBtn(() => start('edit'))}</div>
+      </>;
+    }
     // Ανέβασμα: αρχεία συσκευής → φάκελος βιβλιοθήκης
     if (action === 'upload') return <>
       {hint('Αρχεία από τη συσκευή σου — αποθηκεύονται μόνιμα σε φάκελο της βιβλιοθήκης.')}
@@ -578,6 +614,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
           : <button onClick={() => setMAdding(true)}
               style={{ width:'100%', padding:'12px', borderRadius:14, border:`1.5px dashed ${C.lineHi}`, background:'transparent', color:C.accent, fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:SANS, marginBottom:14 }}>+ Προσθήκη αρχείου</button>}
         <div style={{ display:'flex', gap:8 }}>
+          {backBtn(() => start('edit'))}
           {primaryBtn(mItems.length < 2 ? 'Χρειάζονται τουλάχιστον 2 αρχεία' : 'Συνέχεια', toMergeSave, mItems.length >= 2, '')}
         </div>
       </>;
@@ -587,9 +624,18 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
           style={{ width:'100%', padding:'10px 14px', border:`1px solid ${C.line}`, borderRadius:12, fontSize: isMobile ? 16 : 14, background:C.card, marginBottom:14, boxSizing:'border-box', fontFamily:SANS }} />
         <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 6px' }}>Φάκελος</div>
         {folderPicker()}
+        {onMergeQuestions && (
+          <label style={{ display:'flex', alignItems:'flex-start', gap:10, padding:'10px 12px', background:C.card, border:`1px solid ${mQ ? C.accent : C.line}`, borderRadius:12, marginBottom:14, cursor:'pointer' }}>
+            <input type="checkbox" checked={mQ} onChange={e => setMQ(e.target.checked)} style={{ marginTop:3, accentColor:C.accent }} />
+            <span>
+              <span style={{ display:'block', fontSize:14, fontWeight:600, color:C.ink }}>Με σελίδα ερωτήσεων</span>
+              <span style={{ display:'block', fontSize:12, color:C.muted, marginTop:2 }}>Συνεχίζει στη Συγχώνευση με ερωτήσεις (Δίκτυα κειμένων). Τα νέα αρχεία αποθηκεύονται στον φάκελο.</span>
+            </span>
+          </label>
+        )}
         <div style={{ display:'flex', gap:8 }}>
           {backBtn(() => setStep('merge-list'))}
-          {primaryBtn(`Συγχώνευση ${mItems.length} αρχείων`, doMerge, !!folderId && !!mName.trim(), busy === 'merge' && 'Συγχώνευση…')}
+          {primaryBtn(mQ ? 'Συνέχεια στις ερωτήσεις' : `Συγχώνευση ${mItems.length} αρχείων`, doMerge, !!folderId && !!mName.trim(), busy === 'merge' && 'Συγχώνευση…')}
         </div>
       </>;
     }
@@ -661,7 +707,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
         <Tile icon={I.upload} title="Ανέβασμα" sub="Αρχεία από τη συσκευή στη βιβλιοθήκη σου" onClick={() => start('upload')} />
         <Tile icon={I.share} title="Διαμοιρασμός" sub="Στείλε υλικό σε μαθητές και συνδέσεις" onClick={() => start('share')} />
         <Tile icon={I.live} title="Live παρουσίαση" sub="Παρουσίαση με κωδικό για την τάξη" onClick={() => start('live')} />
-        <Tile icon={I.merge} title="Συγχώνευση" sub="Ένωσε αρχεία σε ένα PDF" onClick={() => start('merge')} />
+        <Tile icon={I.pen} title="Επεξεργασία" sub="Καρτέλα αρχείου · Συγχώνευση" onClick={() => start('edit')} />
         <Tile icon={I.doc} title="Δημιουργία" sub="Νέο αρχείο — κενό ή από πρότυπο, στο Google Docs" onClick={onNewDoc} tint={C.sageSoft} color={C.sage} />
         <Tile icon={I.appNew} title="Δημιουργία εφαρμογής" sub="Κουίζ και δραστηριότητες από πρότυπα" onClick={onNewApp} tint={C.sageSoft} color={C.sage} />
         {onQuiz && <Tile icon={I.quiz} title="Live κουίζ" sub="Κουίζ με αποτελέσματα σε πραγματικό χρόνο" onClick={() => start('quiz')} tint="#f3e3f0" color="#8a4a7d" />}

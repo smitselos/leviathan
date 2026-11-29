@@ -1973,6 +1973,39 @@ export default function Home() {
     setQrFile({ id: `${type}live:${d.code}`, name: `${label} — κωδικός ${d.code}`, _ghUrl: joinUrl });
   };
 
+  // ── Επεξεργασία από την Αρχική ──
+  // Μόνιμη αποθήκευση νέου υλικού (συσκευή / φωτογραφίες / Drive) σε φάκελο της βιβλιοθήκης
+  const hubSaveToFolder = async (item, folderId) => {
+    const doc = item.source === 'drive' ? item.file : await hubUpload(item, folderId);
+    await registerFiles([{ id: doc.id, name: doc.name, mimeType: doc.mimeType, folderId }]);
+    return { id: doc.id, name: doc.name, mimeType: doc.mimeType, folderId };
+  };
+  // Καρτέλα αρχείου: άνοιγμα του αρχείου με ετικέτες / σχόλια / ερωτήσεις / συνδέσεις
+  const hubOpenCard = async (f) => { openViewer(fileOf(f.id)?.id ? { ...f, ...fileOf(f.id) } : f); };
+  const hubSaveOpen = async (item, folderId) => { const doc = await hubSaveToFolder(item, folderId); openViewer(doc); };
+  // Συγχώνευση με σελίδα ερωτήσεων: νέο δίκτυο κειμένων με τα επιλεγμένα αρχεία → σελίδα Συγχώνευσης
+  const hubMergeQuestions = async (list, folderId, name) => {
+    const items = [];
+    for (const it of list) {
+      let f;
+      if (it.source === 'library') f = it.file;
+      else f = await hubSaveToFolder(it, folderId);
+      let qs = [];
+      try {
+        const parsed = JSON.parse(fileQuestions(f.id));
+        if (Array.isArray(parsed)) qs = parsed.filter((q) => q.text?.trim()).map((q) => ({ id: newQid(), code: q.code || '', text: q.text, selected: false }));
+      } catch {}
+      items.push({ fileId: f.id, name: f.name, questions: qs });
+    }
+    const net = { id: Date.now().toString(), name, folderId, items, tags: [], comment: '', info: '', pdfFileId: null, driveFileId: null };
+    const driveFileId = await saveNetworkData(net);
+    if (!driveFileId) throw new Error('Αποτυχία δημιουργίας της συγχώνευσης');
+    const newNet = { ...net, driveFileId };
+    setNetworks((prev) => [newNet, ...prev]);
+    setCurrentNetwork(newNet);
+    setActiveView('netBuilder'); setOpenFolder(null);
+  };
+
   // Οριστική διαγραφή αρχείου Drive (μόνο αρχεία που δημιούργησε ο ΛΕΒΙΑΘΑΝ — drive.file)
   const driveDelete = (id) => fetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method:'DELETE', headers:{ Authorization:'Bearer ' + session.accessToken } }).catch(() => {});
   // Συγχώνευση από την Αρχική: όσα στοιχεία επιλέχθηκαν (με σειρά) → ένα PDF στον φάκελο που επιλέχθηκε.
@@ -2464,7 +2497,7 @@ export default function Home() {
               onLiveStop={stopLive}
               onLiveQr={() => setQrFile({ id: 'live:' + liveCenterCode, name: 'Live — κωδικός ' + liveCenterCode, _ghUrl: `${window.location.origin}/live?code=${liveCenterCode}` })}
               onNewDoc={() => { setNewDocFolder(folders[0]?.id || ''); setNewDocTemplate(''); setNewDocForm(true); }}
-              onMerge={() => { setCurrentNetwork(null); setActiveView('netBuilder'); setOpenFolder(null); }} />
+              onOpenCard={hubOpenCard} onSaveOpen={hubSaveOpen} onMergeQuestions={hubMergeQuestions} />
           )}
 
           {/* HOME */}
