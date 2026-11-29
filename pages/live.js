@@ -92,7 +92,13 @@ export default function LivePage() {
   // Έξοδος από το live: αν υπάρχει ιστορικό (ήρθες από την εφαρμογή) γύρνα πίσω·
   // αλλιώς (π.χ. άνοιξες απευθείας σύνδεσμο ?code=) πήγαινε στην οθόνη κωδικού.
   const goBack = () => {
-    if (typeof window !== 'undefined' && window.history.length > 1) { window.history.back(); return; }
+    // Επιστροφή με ΠΛΗΡΗ φόρτωση της προηγούμενης σελίδας του ΙΔΙΟΥ site (όχι επαναφορά από τη μνήμη
+    // του browser — αλλιώς μπορεί να εμφανιστεί παλαιότερη έκδοση της εφαρμογής).
+    if (typeof window !== 'undefined') {
+      const ref = document.referrer || '';
+      if (ref.startsWith(window.location.origin + '/') && !ref.startsWith(window.location.origin + '/live')) { window.location.href = ref; return; }
+      if (window.history.length > 1) { window.history.back(); return; }
+    }
     setSession(null); setEntered(false); setError(null); setCode('');
     router.replace('/live', undefined, { shallow: true });
   };
