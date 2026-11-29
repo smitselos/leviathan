@@ -1618,7 +1618,7 @@ export default function Home() {
   // ── Εφαρμογές του Δημιουργού: αναγνώριση όσων αποθηκεύτηκαν πριν υπάρξει το σημάδι «creator» ──
   const creatorChecked = useRef(new Set());
   useEffect(() => {
-    if (activeView !== 'apps' || !session?.accessToken) return;
+    if ((activeView !== 'apps' && activeView !== 'start') || !session?.accessToken) return;
     // εφαρμογές του χρήστη: στον φάκελο «Εφαρμογές» ή σε υποφάκελό του (υπολογίζεται εδώ από τα files)
     const subs = new Set(files.filter((x) => appsFolderId && x.folderId === appsFolderId && x.mimeType === 'application/vnd.google-apps.folder').map((x) => x.id));
     const todo = files.filter((f) => (f.folderId === appsFolderId || subs.has(f.folderId)) && typeof f.creator !== 'string' && /\.html?$/i.test(f.name || '') && !creatorChecked.current.has(f.id));
@@ -2536,7 +2536,8 @@ export default function Home() {
               onQuiz={hubQuiz} onLiveExtra={hubLiveExtra}
               userName={userName} isMobile={isMobile} folders={folders}
               libraryFiles={normalFiles.filter((f) => !isDriveFolder(f))}
-              myApps={allAppFiles} otherApps={ghAppList} mediaItems={mediaFiles} extItems={extFiles}
+              myApps={allAppFiles} appFolders={files.filter((f) => appSubfolderIds.has(f.id)).map((f) => ({ id: f.id, name: f.name }))} appsRootId={appsFolderId}
+              onEditApp={(f) => router.push('/creator?edit=' + encodeURIComponent(f.id))} otherApps={ghAppList} mediaItems={mediaFiles} extItems={extFiles}
               onShare={hubShare} onLive={hubLive} onMergeMany={hubMerge} onPickDrive={pickDriveDocs}
               activeLive={liveCenterCode ? { code: liveCenterCode, count: liveSentItems.length, expiresAt: liveExpiresAt } : null}
               onLiveStop={stopLive}

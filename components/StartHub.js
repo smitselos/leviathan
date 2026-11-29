@@ -92,7 +92,7 @@ const itemSource = (it) => it.from ? it.from : it.source === 'device' ? 'Από 
   : it.source === 'photo' ? 'Φωτογραφίες → ένα PDF' : it.source === 'drive' ? 'Από το Google Drive' : 'Από τη βιβλιοθήκη';
 const baseName = (it) => it.source === 'photo' ? 'Φωτογραφίες' : itemName(it).replace(/\.[^.]+$/, '');
 
-export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, activeLive, onLiveStop, onLiveQr, onQuiz, onLiveExtra, onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, extItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
+export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, activeLive, onLiveStop, onLiveQr, onQuiz, onLiveExtra, onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, appFolders, appsRootId, onEditApp, otherApps, mediaItems, extItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
   const [action, setAction] = useState(null);     // share | live | merge
   const [step, setStep] = useState('source');     // source | ready | folder | merge-list | merge-save
   const [item, setItem] = useState(null);         // { source, files? , file? }  (διαμοιρασμός / live)
@@ -122,6 +122,7 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
   const [appsPick, setAppsPick] = useState(false);   // «Εφαρμογές» → δικές μου / άλλες / πολυμέσα
   const [appsList, setAppsList] = useState(null);    // null | mine | other | media (ανοιχτή λίστα)
   const [appsSearch, setAppsSearch] = useState('');
+  const [appsSub, setAppsSub] = useState(null);      // ανοιχτός υποφάκελος στη λίστα εφαρμογών { key, name }
   const [urlForm, setUrlForm] = useState(null);     // null | web — «Διεύθυνση» (μόνο στη Live παρουσίαση)
   const [urlVal, setUrlVal] = useState('');
   const [urlName, setUrlName] = useState('');
@@ -340,10 +341,10 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
       {appsPick && action !== 'merge' && (
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginTop:8 }}>
           {[
-            { icon:I.star, title:'Οι εφαρμογές μου', sub:'Στο Drive σου', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('mine'); } },
-            { icon:I.globe, title:'Συλλογή ΛΕΒΙΑΘΑΝ', sub:'Εφαρμογές της πλατφόρμας', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('other'); } },
-            ...(extItems ? [{ icon:I.apps, title:'Ξένες εφαρμογές', sub:'HTML και διευθύνσεις τρίτων', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('ext'); } }] : []),
-            { icon:I.media, title:'Πολυμέσα', sub:'Βίντεο, ήχος, σύνδεσμοι', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('media'); } },
+            { icon:I.star, title:'Οι εφαρμογές μου', sub:'Στο Drive σου', on:() => { setAppsPick(false); setAppsSearch(''); setAppsSub(null); setAppsList('mine'); } },
+            { icon:I.globe, title:'Συλλογή ΛΕΒΙΑΘΑΝ', sub:'Εφαρμογές της πλατφόρμας', on:() => { setAppsPick(false); setAppsSearch(''); setAppsSub(null); setAppsList('other'); } },
+            ...(extItems ? [{ icon:I.apps, title:'Ξένες εφαρμογές', sub:'HTML και διευθύνσεις τρίτων', on:() => { setAppsPick(false); setAppsSearch(''); setAppsSub(null); setAppsList('ext'); } }] : []),
+            { icon:I.media, title:'Πολυμέσα', sub:'Βίντεο, ήχος, σύνδεσμοι', on:() => { setAppsPick(false); setAppsSearch(''); setAppsSub(null); setAppsList('media'); } },
           ].map(srcBtn)}
         </div>
       )}
@@ -435,7 +436,7 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
     if (action === 'quiz') return <>
       {hint('Διάλεξε το κουίζ. Στους μαθητές εμφανίζεται QR για να απαντήσουν· στην παρουσίαση μπαίνουν το κουίζ και τα αποτελέσματα σε πραγματικό χρόνο.')}
       <div style={{ display:'grid', gridTemplateColumns:'1fr', gap:8, marginBottom:12 }}>
-        {srcBtn({ icon:I.globe, title: quizName ? quizName : 'Από τις εφαρμογές', sub: quizName ? 'Επιλεγμένο κουίζ — πάτησε για αλλαγή' : 'Συλλογή ΛΕΒΙΑΘΑΝ', on:() => { setAppsSearch(''); setAppsList('quiz'); }, active: !!quizName })}
+        {srcBtn({ icon:I.globe, title: quizName ? quizName : 'Από τις εφαρμογές', sub: quizName ? 'Επιλεγμένο κουίζ — πάτησε για αλλαγή' : 'Συλλογή ΛΕΒΙΑΘΑΝ', on:() => { setAppsSearch(''); setAppsSub(null); setAppsList('quiz'); }, active: !!quizName })}
       </div>
       <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 6px' }}>…ή επικόλλησε σύνδεσμο κουίζ</div>
       <input value={quizUrl} onChange={e => { setQuizUrl(e.target.value); setQuizName(''); }} inputMode="url" placeholder="π.χ. …/tropikotita_egkliseis.html#set=T027,T052,…"
@@ -490,6 +491,7 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
       <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
         {srcBtn({ icon:I.pen, title:'Καρτέλα αρχείου', sub:'Ετικέτες, σχόλια, ερωτήσεις, συνδέσεις', on:() => start('card') })}
         {srcBtn({ icon:I.merge, title:'Συγχώνευση αρχείων', sub:'Ένωση δύο ή περισσότερων σε ένα PDF', on:() => start('merge') })}
+        {onEditApp && srcBtn({ icon:I.appNew, title:'Επεξεργασία εφαρμογής', sub:'Εφαρμογές του Δημιουργού — αλλαγές σε ερωτήσεις και ενότητες', on:() => { setAppsSearch(''); setAppsSub(null); setAppsList('mineEdit'); } })}
       </div>
     </>;
     // Καρτέλα αρχείου
@@ -707,7 +709,7 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
         <Tile icon={I.upload} title="Ανέβασμα" sub="Αρχεία από τη συσκευή στη βιβλιοθήκη σου" onClick={() => start('upload')} />
         <Tile icon={I.share} title="Διαμοιρασμός" sub="Στείλε υλικό σε μαθητές και συνδέσεις" onClick={() => start('share')} />
         <Tile icon={I.live} title="Live παρουσίαση" sub="Παρουσίαση με κωδικό για την τάξη" onClick={() => start('live')} />
-        <Tile icon={I.pen} title="Επεξεργασία" sub="Καρτέλα αρχείου · Συγχώνευση" onClick={() => start('edit')} />
+        <Tile icon={I.pen} title="Επεξεργασία" sub="Καρτέλα αρχείου · Συγχώνευση · Εφαρμογή" onClick={() => start('edit')} />
         <Tile icon={I.doc} title="Δημιουργία" sub="Νέο αρχείο — κενό ή από πρότυπο, στο Google Docs" onClick={onNewDoc} tint={C.sageSoft} color={C.sage} />
         <Tile icon={I.appNew} title="Δημιουργία εφαρμογής" sub="Κουίζ και δραστηριότητες από πρότυπα" onClick={onNewApp} tint={C.sageSoft} color={C.sage} />
         {onQuiz && <Tile icon={I.quiz} title="Live κουίζ" sub="Κουίζ με αποτελέσματα σε πραγματικό χρόνο" onClick={() => start('quiz')} tint="#f3e3f0" color="#8a4a7d" />}
@@ -756,24 +758,49 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
       {appsList && (() => {
         const q = appsSearch.toLowerCase();
         const rows = appsList === 'quiz'
-          ? (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', quiz:a }))
-          : appsList === 'mine'
-          ? (myApps || []).map(f => ({ key:f.id, name:f.name, sub:'', it:{ source:'library', file:f, from:'Οι εφαρμογές μου' } }))
+          ? (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', group:a.folder || '', quiz:a }))
+          : (appsList === 'mine' || appsList === 'mineEdit')
+          ? (myApps || []).filter(f => appsList !== 'mineEdit' || f.creator).map(f => {
+              const g = f.folderId && f.folderId !== appsRootId ? f.folderId : '';
+              const gName = g ? ((appFolders || []).find(x => x.id === g)?.name || '') : '';
+              return { key:f.id, name:(f.name || '').replace(/\.html?$/i, ''), sub:gName, group:g, groupName:gName, edit: appsList === 'mineEdit' ? f : null, it:{ source:'library', file:f, from:'Οι εφαρμογές μου' } };
+            })
           : appsList === 'ext'
           ? (extItems || []).map(f => ({ key:f.id, name:(f.name || '').replace(/\.(url|html?)$/i, ''), sub: f.linkUrl ? (() => { try { return new URL(f.linkUrl).hostname.replace(/^www\./, ''); } catch { return 'Διεύθυνση'; } })() : 'Αρχείο HTML', it:{ source:'library', file:f, from:'Ξένες εφαρμογές' } }))
           : appsList === 'media'
           ? (mediaItems || []).map(f => ({ key:f.id, name:(f.name || '').replace(/\.url$/i, ''), sub: f.linkUrl ? (() => { try { return new URL(f.linkUrl).hostname.replace(/^www\./, ''); } catch { return 'Σύνδεσμος'; } })() : '', it:{ source:'library', file:f, from:'Πολυμέσα' } }))
-          : (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', it:{ source:'gh', app:a, name:a.name, from:'Συλλογή ΛΕΒΙΑΘΑΝ' } }));
-        const shown = rows.filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.sub || '').toLowerCase().includes(q));
-        const title = appsList === 'quiz' ? 'Διάλεξε κουίζ' : appsList === 'ext' ? 'Ξένες εφαρμογές' : appsList === 'mine' ? 'Οι εφαρμογές μου' : appsList === 'media' ? 'Πολυμέσα' : 'Συλλογή ΛΕΒΙΑΘΑΝ';
-        const icon = appsList === 'ext' ? I.apps : appsList === 'mine' ? I.star : appsList === 'media' ? I.media : I.globe;
-        return sheet(title, () => setAppsList(null), <>
+          : (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', group:a.folder || '', it:{ source:'gh', app:a, name:a.name, from:'Συλλογή ΛΕΒΙΑΘΑΝ' } }));
+        // Υποφάκελοι: χωρίς αναζήτηση → πρώτα οι φάκελοι, μετά οι εφαρμογές της ρίζας· μέσα σε φάκελο → μόνο οι δικές του
+        const grouped = rows.some(r => r.group);
+        const groups = [];
+        if (grouped) rows.forEach(r => { if (r.group && !groups.some(g => g.key === r.group)) groups.push({ key: r.group, name: r.groupName || r.group, n: rows.filter(x => x.group === r.group).length }); });
+        groups.sort((a, b) => a.name.localeCompare(b.name, 'el'));
+        const shown = q ? rows.filter(r => (r.name || '').toLowerCase().includes(q) || (r.sub || '').toLowerCase().includes(q))
+          : !grouped ? rows
+          : appsSub ? rows.filter(r => r.group === appsSub.key).map(r => ({ ...r, sub:'' }))
+          : rows.filter(r => !r.group);
+        const showGroups = grouped && !q && !appsSub;
+        const title = appsSub ? appsSub.name : appsList === 'mineEdit' ? 'Επεξεργασία εφαρμογής' : appsList === 'quiz' ? 'Διάλεξε κουίζ' : appsList === 'ext' ? 'Ξένες εφαρμογές' : appsList === 'mine' ? 'Οι εφαρμογές μου' : appsList === 'media' ? 'Πολυμέσα' : 'Συλλογή ΛΕΒΙΑΘΑΝ';
+        const icon = appsList === 'mineEdit' ? I.appNew : appsList === 'ext' ? I.apps : appsList === 'mine' ? I.star : appsList === 'media' ? I.media : I.globe;
+        return sheet(title, () => { setAppsList(null); setAppsSub(null); }, <>
+          {appsSub && !q && (
+            <button onClick={() => setAppsSub(null)}
+              style={{ display:'inline-flex', alignItems:'center', gap:4, background:'none', border:'none', color:C.muted, fontSize:13, cursor:'pointer', padding:'0 2px 10px', fontFamily:SANS }}>{I.back} Όλοι οι φάκελοι</button>
+          )}
           <input type="search" value={appsSearch} onChange={e => setAppsSearch(e.target.value)} placeholder="Αναζήτηση…"
             style={{ width:'100%', padding:'10px 14px', border:`1px solid ${C.line}`, borderRadius:12, fontSize: isMobile ? 16 : 14, background:C.card, marginBottom:12, boxSizing:'border-box', fontFamily:SANS }} />
           <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
-            {shown.length === 0 && <div style={{ padding:16, textAlign:'center', color:C.faint, fontSize:13 }}>Δεν υπάρχει τίποτα εδώ</div>}
+            {showGroups && groups.map(g => (
+              <button key={'g:' + g.key} onClick={() => setAppsSub({ key: g.key, name: g.name })}
+                style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 12px', borderRadius:12, border:`1px solid ${C.lineHi}`, background:'#fbf8ef', cursor:'pointer', textAlign:'left', fontFamily:SANS }}>
+                <span style={{ color:'#8a7d4a', flexShrink:0, display:'flex' }}>{I.folder}</span>
+                <span style={{ flex:1, minWidth:0, fontSize:13.5, fontWeight:600, color:C.ink, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{g.name}</span>
+                <span style={{ fontSize:11.5, color:C.faint, flexShrink:0 }}>{g.n} ›</span>
+              </button>
+            ))}
+            {shown.length === 0 && !(showGroups && groups.length) && <div style={{ padding:16, textAlign:'center', color:C.faint, fontSize:13 }}>{appsList === 'mineEdit' ? 'Δεν υπάρχουν εφαρμογές του Δημιουργού εδώ' : 'Δεν υπάρχει τίποτα εδώ'}</div>}
             {shown.slice(0, 300).map(r => (
-              <button key={r.key} onClick={() => { setAppsList(null); if (r.quiz) { setQuizUrl(window.location.origin + '/apps/' + String(r.quiz.path || '').split('/').map(encodeURIComponent).join('/')); setQuizName(r.name); } else gotItem(r.it); }}
+              <button key={r.key} onClick={() => { setAppsList(null); setAppsSub(null); if (r.edit) { onEditApp(r.edit); return; } if (r.quiz) { setQuizUrl(window.location.origin + '/apps/' + String(r.quiz.path || '').split('/').map(encodeURIComponent).join('/')); setQuizName(r.name); } else gotItem(r.it); }}
                 style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 12px', borderRadius:12, border:`1px solid ${C.line}`, background:C.card, cursor:'pointer', textAlign:'left', fontFamily:SANS }}>
                 <span style={{ color:C.accent, flexShrink:0, display:'flex' }}>{icon}</span>
                 <span style={{ flex:1, minWidth:0 }}>
