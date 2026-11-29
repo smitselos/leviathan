@@ -213,7 +213,7 @@ const getShareUrl = (f) => {
   }
   return getFileUrl(f);
 };
-// Σύντομη ένδειξη κατάστασης κοινοποίησης (visibility)
+// Σύντομη ένδειξη κατάστασης διαμοιρασμού (visibility)
 const shareLabel = (v) => !v || v === 'none' ? null
   : v === 'public' ? '🌍 Δημόσιο'
   : v === 'connections' ? '👥 Συνδέσεις'
@@ -1883,7 +1883,7 @@ export default function Home() {
     if (!doc.id) throw new Error(doc.error?.message || 'Αποτυχία ανεβάσματος');
     return doc;
   };
-  // Κοινοποίηση: νέο υλικό → ΜΟΝΙΜΑ στον φάκελο που επιλέχθηκε· υλικό βιβλιοθήκης → μένει όπου είναι
+  // Διαμοιρασμός: νέο υλικό → ΜΟΝΙΜΑ στον φάκελο που επιλέχθηκε· υλικό βιβλιοθήκης → μένει όπου είναι
   const hubShare = async (item, folderId) => {
     if (item.source === 'gh') { togglePublishApp({ id: 'gh:' + item.app.path, name: item.app.name, _ghUrl: ghUrl(item.app) }); return; }
     if (item.source === 'library' && item.file.linkUrl) { togglePublishLink(item.file); return; }
@@ -2190,7 +2190,7 @@ export default function Home() {
                 <div style={{ fontSize:16, fontWeight:item.fw||700, color:p.text, marginBottom:2, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{item.name}</div>
                 <div style={{ fontSize:12, color:p.text, opacity:0.6 }}>{item.desc}</div>
               </div>
-              {/* Μικρά εικονίδια ενεργειών πάνω στην κάρτα (π.χ. Κοινοποίηση/QR εφαρμογής) — πάντα ορατά */}
+              {/* Μικρά εικονίδια ενεργειών πάνω στην κάρτα (π.χ. Διαμοιρασμός/QR εφαρμογής) — πάντα ορατά */}
               {item.actions && (
                 <div style={{ display:'flex', gap:5, flexShrink:0 }} onClick={(e)=>e.stopPropagation()}>
                   {item.actions.map((a, ai) => (
@@ -2751,7 +2751,7 @@ export default function Home() {
                                   <button onClick={() => addLiveItem(link ? { kind:'url', url:f.linkUrl, name:mediaDisplayName(f) } : { kind:'file', id:f.id, name:f.name })} style={{ ...btn('mini'), color:'#5c7a3a' }}>➕ Live</button>
                                   <button onClick={() => link ? togglePublishLink(f) : togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
-                                    title="Κοινοποίηση σε μαθητές/συνδέσεις">{lbl || '👤 Κοινοποίηση'}</button>
+                                    title="Διαμοιρασμός σε μαθητές/συνδέσεις">{lbl || '👤 Διαμοιρασμός'}</button>
                                   <button onClick={() => removeMediaItem(f)} className="del-h" style={{ ...btn('mini'), color:'#999' }} title="Αφαίρεση">✕</button>
                                 </div>
                               </div>
@@ -2808,7 +2808,7 @@ export default function Home() {
                                   <button onClick={() => addLiveItem({ kind:'file', id:f.id, name:f.name })} style={{ ...btn('mini'), color:'#5c7a3a' }}>➕ Live</button>
                                   <button onClick={() => togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
-                                    title="Κοινοποίηση σε μαθητές/συνδέσεις">{lbl || '👤 Κοινοποίηση'}</button>
+                                    title="Διαμοιρασμός σε μαθητές/συνδέσεις">{lbl || '👤 Διαμοιρασμός'}</button>
                                 </div>
                               </div>
                             );
@@ -2838,7 +2838,7 @@ export default function Home() {
                                 return (
                                   <button onClick={() => togglePublishApp({ id:'gh:' + a.path, name:a.name, _ghUrl:ghUrl(a) })}
                                     style={{ ...btn('mini'), color: av && av !== 'none' ? '#fff' : PALETTE.peach.deep, background: av && av !== 'none' ? '#16a34a' : undefined }}
-                                    title="Κοινοποίηση σε μαθητές/συνδέσεις">{lbl || '👤 Κοινοποίηση'}</button>
+                                    title="Διαμοιρασμός σε μαθητές/συνδέσεις">{lbl || '👤 Διαμοιρασμός'}</button>
                                 );
                               })()}
                             </div>
@@ -3997,9 +3997,9 @@ export default function Home() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 <span>Πληροφ.</span>
               </button>
-              <button style={{ ...S.mobileAction, opacity:0.35 }} disabled title="Κοινοποίηση">
+              <button style={{ ...S.mobileAction, opacity:0.35 }} disabled title="Διαμοιρασμός">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-                <span>Κοινοποίηση</span>
+                <span>Διαμοιρασμός</span>
               </button>
               <button style={{ ...S.mobileAction, opacity:0.35 }} disabled title="Live">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49m-8.48-.01a6 6 0 010-8.49m11.31-2.82a10 10 0 010 14.14m-14.14 0a10 10 0 010-14.14"/></svg>
@@ -4651,7 +4651,7 @@ function FileList({ files, loading, empty, onOpen, onRemove, onFav, onComment, o
                   <button style={{ ...actionBtn, color: isPublished ? '#fff' : PALETTE.peach.deep, background: isPublished ? '#16a34a' : 'none' }}
                     onClick={(e) => { e.stopPropagation(); if (onPublish) onPublish(f.id); }}>
                     <svg width={compact?17:18} height={compact?17:18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-                    <span style={{ fontSize: compact?11:undefined }}>{visIcon || 'Κοινοποίηση'}</span>
+                    <span style={{ fontSize: compact?11:undefined }}>{visIcon || 'Διαμοιρασμός'}</span>
                   </button>
                   <button style={{ ...actionBtn, color: PALETTE.peach.deep }}
                     onClick={(e) => { e.stopPropagation(); if (onLive) onLive(f); }}

@@ -1,7 +1,7 @@
 // components/StartHub.js — Αρχική σελίδα «Τι θα ετοιμάσουμε σήμερα;»
 // Πρώτα η ΕΝΕΡΓΕΙΑ, μετά το ΑΡΧΕΙΟ:
 //   Ανέβασμα:         αρχεία από τη συσκευή → ΜΟΝΙΜΑ σε φάκελο της βιβλιοθήκης (μόνο αποθήκευση).
-//   Κοινοποίηση:      νέο υλικό αποθηκεύεται ΜΟΝΙΜΑ σε φάκελο της βιβλιοθήκης (με ερώτηση φακέλου).
+//   Διαμοιρασμός:     νέο υλικό αποθηκεύεται ΜΟΝΙΜΑ σε φάκελο της βιβλιοθήκης (με ερώτηση φακέλου).
 //   Live παρουσίαση:  νέο υλικό ανεβαίνει στα «Προσωρινά» (διαγράφεται μετά από 1 ημέρα).
 //   Συγχώνευση:       όσα αρχεία θέλεις, από οποιαδήποτε πηγή, με σειρά → μένει ΜΟΝΟ το PDF, σε φάκελο.
 //   Δημιουργία (Google Doc) · Δημιουργία εφαρμογής (Δημιουργός εφαρμογών).
@@ -10,7 +10,7 @@
 //   κάθε νέα ζωντανή ενέργεια ρωτά «Προσθήκη στο ενεργό Live ή Νέο Live;».
 //   Υλικό που ήδη ανήκει στη βιβλιοθήκη μένει όπου είναι.
 // Πηγές: συσκευή · βιβλιοθήκη · φωτογραφία · Google Drive · εφαρμογές (δικές μου / άλλες / πολυμέσα — όχι στη συγχώνευση).
-// Η λογική (ανέβασμα / μητρώο / live / κοινοποίηση / συγχώνευση) βρίσκεται στο pages/index.js — εδώ μόνο UI.
+// Η λογική (ανέβασμα / μητρώο / live / διαμοιρασμός / συγχώνευση) βρίσκεται στο pages/index.js — εδώ μόνο UI.
 import { useState, useRef, useEffect } from 'react';
 
 // ── Χρώματα: ζεστό, ήρεμο ύφος (κρεμ φόντο, σερίφ τίτλοι, τερακότα έμφαση) ──
@@ -66,7 +66,7 @@ const I = {
 
 const ACTIONS = {
   upload: { title: 'Ανέβασμα', icon: I.upload },
-  share: { title: 'Κοινοποίηση', icon: I.share },
+  share: { title: 'Διαμοιρασμός', icon: I.share },
   live:  { title: 'Live παρουσίαση', icon: I.live },
   merge: { title: 'Συγχώνευση', icon: I.merge },
   quiz:  { title: 'Live κουίζ', icon: I.quiz },
@@ -92,7 +92,7 @@ const baseName = (it) => it.source === 'photo' ? 'Φωτογραφίες' : item
 export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onLiveExtra, onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
   const [action, setAction] = useState(null);     // share | live | merge
   const [step, setStep] = useState('source');     // source | ready | folder | merge-list | merge-save
-  const [item, setItem] = useState(null);         // { source, files? , file? }  (κοινοποίηση / live)
+  const [item, setItem] = useState(null);         // { source, files? , file? }  (διαμοιρασμός / live)
   const [mItems, setMItems] = useState([]);       // στοιχεία συγχώνευσης (με σειρά)
   const [upFiles, setUpFiles] = useState([]);     // αρχεία για «Ανέβασμα»
   const [pendingMode, setPendingMode] = useState(null); // { kind, fn } — αναμονή επιλογής «Προσθήκη / Νέο Live»
@@ -143,7 +143,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
   };
   const close = () => { if (busy) return; setPendingMode(null); setHist(null); setAction(null); setItem(null); setMItems([]); setLibOpen(false); setAppsList(null); };
 
-  // Μικρογραφίες φωτογραφιών (κοινοποίηση / live)
+  // Μικρογραφίες φωτογραφιών (διαμοιρασμός / live)
   const [thumbs, setThumbs] = useState([]);
   useEffect(() => {
     if (item?.source !== 'photo') { setThumbs([]); return; }
@@ -495,7 +495,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
         </div>
       </>}
     </>;
-    // Κοινοποίηση / Live
+    // Διαμοιρασμός / Live
     if (action === 'share' || action === 'live') {
       if (step === 'source' && adding) return <>
         {hint('Πρόσθεσε κι άλλο αρχείο στην παρουσίαση — θα εμφανιστεί ως επιπλέον καρτέλα.')}
@@ -543,7 +543,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
           )}
           {action === 'live'
             ? primaryBtn(liveMore.length ? `Έναρξη Live (${liveMore.length + 1})` : 'Έναρξη Live', doLive, !(item.source === 'photo' && !item.files.length), busy === 'live' && 'Έναρξη Live…')
-            : primaryBtn(isNewItem(item) ? 'Συνέχεια' : 'Κοινοποίηση', doShare, true, busy === 'share' && 'Κοινοποίηση…')}
+            : primaryBtn(isNewItem(item) ? 'Συνέχεια' : 'Διαμοιρασμός', doShare, true, busy === 'share' && 'Διαμοιρασμός…')}
         </div>
       </>;
       if (step === 'folder' && item) return <>
@@ -552,7 +552,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
         {folderPicker()}
         <div style={{ display:'flex', gap:8 }}>
           {backBtn(() => setStep('ready'))}
-          {primaryBtn('Αποθήκευση & κοινοποίηση', doShare, !!folderId, busy === 'share' && 'Αποθήκευση…')}
+          {primaryBtn('Αποθήκευση & διαμοιρασμός', doShare, !!folderId, busy === 'share' && 'Αποθήκευση…')}
         </div>
       </>;
     }
@@ -658,7 +658,7 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
       <Label>Τι θέλεις να κάνεις;</Label>
       <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : ((onQuiz || onLiveExtra) ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)'), gap: isMobile ? 10 : 12, marginBottom:14 }}>
         <Tile icon={I.upload} title="Ανέβασμα" sub="Αρχεία από τη συσκευή στη βιβλιοθήκη σου" onClick={() => start('upload')} />
-        <Tile icon={I.share} title="Κοινοποίηση" sub="Στείλε υλικό σε μαθητές και συνδέσεις" onClick={() => start('share')} />
+        <Tile icon={I.share} title="Διαμοιρασμός" sub="Στείλε υλικό σε μαθητές και συνδέσεις" onClick={() => start('share')} />
         <Tile icon={I.live} title="Live παρουσίαση" sub="Παρουσίαση με κωδικό για την τάξη" onClick={() => start('live')} />
         <Tile icon={I.merge} title="Συγχώνευση" sub="Ένωσε αρχεία σε ένα PDF" onClick={() => start('merge')} />
         <Tile icon={I.doc} title="Δημιουργία" sub="Νέο αρχείο — κενό ή από πρότυπο, στο Google Docs" onClick={onNewDoc} tint={C.sageSoft} color={C.sage} />
