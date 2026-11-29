@@ -4753,7 +4753,13 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
             {isExp && (
               <div style={{ padding: compact ? '0 10px 14px' : '0 14px 14px', borderTop: compact ? 'none' : '1px solid #f0f0f0', background: compact ? 'transparent' : PALETTE.cream.bgSoft, maxWidth:'100%', overflow:'hidden', boxSizing:'border-box' }}>
                 {compact && (
-                  <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:6, paddingTop:4 }}>
+                  <div style={{ display:'flex', justifyContent:'flex-end', gap:6, marginBottom:6, paddingTop:4 }}>
+                    {/* Google Doc / Word / Παρουσίαση: άνοιγμα του κειμένου για αλλαγές στο Drive */}
+                    {getEditUrl(f) && (
+                      <button onClick={(e) => { e.stopPropagation(); openExternal(getEditUrl(f)); }}
+                        style={{ display:'inline-flex', alignItems:'center', gap:4, padding:'4px 12px', borderRadius:8, border:'1px solid #c6dafc', background:'#eef4ff', color:'#1a73e8', fontSize:11, fontWeight:600, cursor:'pointer' }}
+                        title="Άνοιγμα του κειμένου για αλλαγές στο Google Drive">📝 Αλλαγές στο κείμενο</button>
+                    )}
                     <button onClick={(e) => { e.stopPropagation(); setEditMode(isEditing ? null : f.id); }}
                       style={{ display:'inline-flex', alignItems:'center', gap:4, padding:'4px 12px', borderRadius:8,
                         border: isEditing ? '1.5px solid '+PALETTE.peach.deep : '1px solid #d0d0d0',
