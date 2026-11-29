@@ -450,6 +450,7 @@ export default function Home() {
   const [liveYtInput, setLiveYtInput] = useState('');
   const [liveYtName, setLiveYtName] = useState('');
   const [liveCenterCode, setLiveCenterCode] = useState(null);
+  const [liveExpiresAt, setLiveExpiresAt] = useState(null); // πότε λήγει το ενεργό Live (2 ώρες από την έναρξη)
   const [liveCenterBusy, setLiveCenterBusy] = useState(false);
   // ── Κουίζ + Live αποτελέσματα ──
   const [quizLinkInput, setQuizLinkInput] = useState('');
@@ -730,6 +731,7 @@ export default function Home() {
         const d = await r.json();
         if (!d.code) return;
         setLiveCenterCode(d.code);
+        setLiveExpiresAt(d.data?.expiresAt || null);
         // Ανασύσταση των στοιχείων του live → σήμανση «σε live» + αποφυγή διπλοεγγραφών
         if (d.data) {
           const sent = [];
@@ -1289,7 +1291,7 @@ export default function Home() {
         setTimeout(() => setLiveToast(null), 8000);
         // Συγχρονισμός πίνακα ελέγχου: αυτό είναι πλέον το ενεργό live
         const its = [{ kind:'file', id:f.id, name:f.name }, ...linksToItems(fLinks)];
-        setLiveCenterCode(d.code);
+        setLiveCenterCode(d.code); setLiveExpiresAt(Date.now() + 2 * 3600 * 1000);
         setLiveSentItems(its);
         setLiveItems(its);
       }
@@ -1332,7 +1334,7 @@ export default function Home() {
     try {
       const r = await fetch('/api/live', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items: liveItems, title: liveItems[0].name }) });
       const d = await r.json();
-      if (d.code) { setLiveCenterCode(d.code); setLiveSentItems([...liveItems]); }
+      if (d.code) { setLiveCenterCode(d.code); setLiveExpiresAt(Date.now() + 2 * 3600 * 1000); setLiveSentItems([...liveItems]); }
     } catch(e) {}
     setLiveCenterBusy(false);
   };
@@ -1363,7 +1365,8 @@ export default function Home() {
     if (!confirm('Να τερματιστεί το ενεργό Live; Οι θεατές θα χάσουν την πρόσβαση.')) return;
     try { await fetch('/api/live', { method:'DELETE' }); } catch(e) {}
     setLiveCenterCode(null);
-    setLiveSentItems([]);
+    setLiveExpiresAt(null);
+    setLiveSentItems([]); setLiveItems([]);
   };
   // Ίδια λογική με τον server (publish.js): ημερομηνία αποστολής ανά παραλήπτη
   const visRecipients = (v) => {
@@ -1899,14 +1902,8 @@ export default function Home() {
   };
   // Live: νέο υλικό συσκευής/φωτογραφιών → «Προσωρινά»· βιβλιοθήκη / Drive → ως έχει
   // Δέχεται ένα στοιχείο ή λίστα (κύριο + επιπλέον αρχεία ως καρτέλες).
-  const hubLive = async (input) => {
+  const hubLive = async (input, mode) => {
     const list = Array.isArray(input) ? input : [input];
-    // Ένα μόνο αρχείο βιβλιοθήκης / Drive → όπως το Live της κάρτας (μαζί με τις συνδέσεις του)
-    if (list.length === 1 && (list[0].source === 'library' || list[0].source === 'drive') && !list[0].file.linkUrl) {
-      const it = list[0];
-      await openLive({ id: it.file.id, name: it.file.name, tags: it.file.tags || [], questions: it.file.questions || '' });
-      return;
-    }
     const its = [];
     for (const it of list) {
       if (it.source === 'url') { its.push({ kind:'url', url: toPublicLink(it.url), name: it.name }); continue; }
@@ -1914,24 +1911,18 @@ export default function Home() {
       if (it.source === 'library' && it.file.linkUrl) { its.push({ kind:'url', url: it.file.linkUrl, name: (it.file.name || '').replace(/\.url$/i, '') }); continue; }
       if (it.source === 'library' || it.source === 'drive') {
         its.push({ kind:'file', id: it.file.id, name: it.file.name });
-        if (it.source === 'library') its.push(...linksToItems(fileLinks(it.file.id)));
+        if (it.source === 'library') its.push(...linksToItems(fileLinks(it.file.id)));  // μαζί με τις συνδέσεις του
         continue;
       }
       const doc = await hubUpload(it, await ensureTempFolder());
       its.push({ kind:'file', id: doc.id, name: doc.name });
     }
-    const r = await fetch('/api/live', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items: its, title: its[0].name }) });
-    const d = await r.json();
-    if (!d.code) throw new Error(d.error || 'Αποτυχία έναρξης Live');
-    const url = `${window.location.origin}/live?code=${d.code}`;
-    try { await navigator.clipboard.writeText(url); } catch (e) {}
-    setLiveToast({ code: d.code, url });
-    setTimeout(() => setLiveToast(null), 8000);
-    setLiveCenterCode(d.code); setLiveSentItems(its); setLiveItems(its);
+    await hubPushLive(its, mode);
   };
+
   // Αποστολή στοιχείων στο Live: αν υπάρχει ενεργό Live → προστίθενται εκεί (ίδιος κωδικός)· αλλιώς νέο Live
-  const hubPushLive = async (its) => {
-    if (liveCenterCode) {
+  const hubPushLive = async (its, mode) => {
+    if (mode !== 'new' && liveCenterCode) {
       let ok = true;
       for (const it of its) {
         const r = await fetch('/api/live', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ item: it, code: liveCenterCode }) });
@@ -1949,10 +1940,10 @@ export default function Home() {
     if (!d.code) throw new Error(d.error || 'Αποτυχία έναρξης Live');
     setLiveToast({ code: d.code, url: `${window.location.origin}/live?code=${d.code}` });
     setTimeout(() => setLiveToast(null), 8000);
-    setLiveCenterCode(d.code); setLiveSentItems(its); setLiveItems(its);
+    setLiveCenterCode(d.code); setLiveExpiresAt(Date.now() + 2 * 3600 * 1000); setLiveSentItems(its); setLiveItems(its);
   };
   // Live κουίζ από την Αρχική (ίδια λογική με το Κέντρο Live: συνεδρία κουίζ + σελίδα αποτελεσμάτων + QR)
-  const hubQuiz = async (raw) => {
+  const hubQuiz = async (raw, mode) => {
     let quizName = 'Κουίζ';
     try { const u = new URL(raw, window.location.origin); quizName = decodeURIComponent((u.pathname.split('/').pop() || '').replace(/\.html?$/i, '')) || 'Κουίζ'; } catch (e) {}
     const r = await fetch('/api/quiz-results?start', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ quizName }) });
@@ -1962,11 +1953,11 @@ export default function Home() {
     const sep = hasHash ? (/[#&]$/.test(raw) ? '' : '&') : '#';
     const quizUrl = raw + sep + 'session=' + d.code;
     const resultsUrl = window.location.origin + '/results?code=' + d.code;
-    await hubPushLive([{ kind:'url', url: quizUrl, name: quizName }, { kind:'url', url: resultsUrl, name: '📊 Αποτελέσματα · ' + d.code }]);
+    await hubPushLive([{ kind:'url', url: quizUrl, name: quizName }, { kind:'url', url: resultsUrl, name: '📊 Αποτελέσματα · ' + d.code }], mode);
     setQrFile({ id: 'quizlive:' + d.code, name: 'Κουίζ ' + quizName + ' — κωδικός ' + d.code, _ghUrl: quizUrl });
   };
   // Ζωντανή συμμετοχή από την Αρχική: ψηφοφορία / νέφος λέξεων / σύντομος λόγος (+ QR για τους μαθητές)
-  const hubLiveExtra = async (type, body) => {
+  const hubLiveExtra = async (type, body, mode) => {
     const META = { poll: ['poll-view', '🗳️ Ψηφοφορία'], cloud: ['cloud-view', '☁️ Νέφος λέξεων'], text: ['text-view', '✍️ Σύντομες απαντήσεις'] };
     const [viewPath, label] = META[type];
     const r = await fetch(`/api/live-${type}?start`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) });
@@ -1975,7 +1966,7 @@ export default function Home() {
     const origin = window.location.origin;
     const joinUrl = `${origin}/join?type=${type}&code=${d.code}`;
     const viewUrl = `${origin}/${viewPath}?code=${d.code}` + (type === 'text' ? '&host=1' : '');
-    await hubPushLive([{ kind:'url', url: viewUrl, name: `${label} · ${d.code}` }]);
+    await hubPushLive([{ kind:'url', url: viewUrl, name: `${label} · ${d.code}` }], mode);
     setQrFile({ id: `${type}live:${d.code}`, name: `${label} — κωδικός ${d.code}`, _ghUrl: joinUrl });
   };
 
@@ -2329,13 +2320,14 @@ export default function Home() {
   const suggested = SUGGESTED_TAGS.filter((t) => !vTags.includes(t));
 
   // Disabled sidebar item
-  const NavItem = ({ icon, label, active, disabled, onClick, badge }) => (
+  const NavItem = ({ icon, label, active, disabled, onClick, badge, liveDot }) => (
     <button onClick={disabled ? undefined : onClick} className={disabled ? '' : 'nav-h'}
       style={{ ...S.navItem, ...(active ? S.navActive : {}), ...(disabled ? { opacity:0.32, cursor:'default' } : {}), position:'relative' }}
       title={disabled ? 'Σύντομα' : label}>
       <span style={S.navIcon}>{icon}</span>
       {!sidebarCollapsed && <span style={{ flex:1, textAlign:'left' }}>{label}</span>}
       {!sidebarCollapsed && disabled && <span style={{ fontSize:9, opacity:0.7 }}>σύντομα</span>}
+      {liveDot && <span title="Ενεργό Live" style={{ position:'absolute', top:8, right:sidebarCollapsed?6:10, width:8, height:8, borderRadius:'50%', background:'#16a34a', animation:'pulse-live 1.5s infinite' }} />}
       {badge > 0 && <span style={{ position:'absolute', top:4, right:sidebarCollapsed?4:8, background:'#dc2626', color:'#fff', borderRadius:'50%', minWidth:16, height:16, fontSize:10, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 3px' }}>{badge}</span>}
     </button>
   );
@@ -2369,7 +2361,7 @@ export default function Home() {
           </button>
         </div>
         <nav style={S.nav}>
-          <NavItem icon={Icon.home} label="Αρχική" active={activeView==='start'} onClick={() => { setActiveView('start'); setOpenFolder(null); }} />
+          <NavItem icon={Icon.home} label="Αρχική" liveDot={!!liveCenterCode} active={activeView==='start'} onClick={() => { setActiveView('start'); setOpenFolder(null); }} />
           <NavItem icon={Icon.book} label="Βιβλιοθήκη" active={activeView==='home'} onClick={goHome} />
           <div style={S.navDiv} />
           <NavItem icon={Icon.net} label="Δίκτυο" active={activeView==='network'} onClick={openNetwork}
@@ -2380,7 +2372,6 @@ export default function Home() {
           <div style={S.navDiv} />
           <NavItem icon={Icon.send} label="Εισερχ./Απεστ." active={activeView==='messages'} onClick={openMessages}
             badge={unseenTotal} />
-          <NavItem icon={Icon.live} label="Live" active={activeView==='liveCenter'} onClick={() => { setActiveView('liveCenter'); setOpenFolder(null); }} />
           <NavItem icon={Icon.globe} label="Ανοιχτή πρόσβαση" onClick={() => window.open('/class?teacher=' + encodeURIComponent(session.user?.email || ''), '_blank')} />
           {liveFile && (
             <>
@@ -2412,14 +2403,12 @@ export default function Home() {
       {/* ── Bottom Bar (mobile only) ── */}
       {isMobile && (
         <nav style={{ position:'fixed', bottom:0, left:0, right:0, height:58, background:'#1a1a1a', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid rgba(255,255,255,0.08)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
-          <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'#ececec':'#8e8ea0' }}>
+          <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'#ececec':'#8e8ea0', position:'relative' }}>
             {Icon.home}<span style={{ fontSize:10 }}>Αρχική</span>
+            {liveCenterCode && <span style={{ position:'absolute', top:2, right:'30%', width:8, height:8, borderRadius:'50%', background:'#16a34a', animation:'pulse-live 1.5s infinite' }} />}
           </button>
           <button className="btm-item" onClick={goHome} style={{ color: activeView==='home'?'#ececec':'#8e8ea0' }}>
             {Icon.book}<span style={{ fontSize:10 }}>Βιβλιοθήκη</span>
-          </button>
-          <button className="btm-item" onClick={() => { setActiveView('liveCenter'); setOpenFolder(null); }} style={{ color: activeView==='liveCenter'?'#ececec':'#8e8ea0' }}>
-            {Icon.live}<span style={{ fontSize:10 }}>Live</span>
           </button>
           <button className="btm-item" onClick={openNetwork} style={{ color: activeView==='network'?'#ececec':'#8e8ea0', position:'relative' }}>
             {Icon.net}<span style={{ fontSize:10 }}>Δίκτυο</span>
@@ -2457,7 +2446,9 @@ export default function Home() {
               libraryFiles={normalFiles.filter((f) => !isDriveFolder(f))}
               myApps={allAppFiles} otherApps={ghAppList} mediaItems={mediaFiles}
               onShare={hubShare} onLive={hubLive} onMergeMany={hubMerge} onPickDrive={pickDriveDocs}
-              onLiveCenter={() => { setActiveView('liveCenter'); setOpenFolder(null); }}
+              activeLive={liveCenterCode ? { code: liveCenterCode, count: liveSentItems.length, expiresAt: liveExpiresAt } : null}
+              onLiveStop={stopLive}
+              onLiveQr={() => setQrFile({ id: 'live:' + liveCenterCode, name: 'Live — κωδικός ' + liveCenterCode, _ghUrl: `${window.location.origin}/live?code=${liveCenterCode}` })}
               onNewDoc={() => { setNewDocFolder(folders[0]?.id || ''); setNewDocTemplate(''); setNewDocForm(true); }}
               onMerge={() => { setCurrentNetwork(null); setActiveView('netBuilder'); setOpenFolder(null); }} />
           )}

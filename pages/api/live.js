@@ -9,7 +9,7 @@ import { authOptions } from './auth/[...nextauth]';
 import { getDrive, ensurePdfCopy, isOfficeFile } from '../../lib/drive';
 import { createClient } from '@vercel/kv';
 
-const LIVE_TTL = 86400; // 24 ώρες
+const LIVE_TTL = 7200; // 2 ώρες το πολύ από την έναρξη (οι προσθήκες ΔΕΝ το παρατείνουν)
 
 function getKV() {
   return createClient({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN });
@@ -148,6 +148,7 @@ export default async function handler(req, res) {
         links: resolvedLinks,
         teacher: session.user?.name || session.user?.email || 'Εκπαιδευτικός',
         updatedAt: Date.now(),
+        expiresAt: Date.now() + LIVE_TTL * 1000,
       };
 
       await kv.set(`live:${code}`, liveData, { ex: LIVE_TTL });
@@ -194,8 +195,10 @@ export default async function handler(req, res) {
       if (!dup) {
         data.links = [...(data.links || []), link];
         data.updatedAt = Date.now(); // → οι θεατές το βλέπουν στο επόμενο poll (≤5s)
-        await kv.set(`live:${activeCode}`, data, { ex: LIVE_TTL });
-        await kv.set(`live_active:${email}`, activeCode, { ex: LIVE_TTL }); // ανανέωση TTL
+        // Κρατά τον ΑΡΧΙΚΟ χρόνο λήξης (2 ώρες από την έναρξη) — η προσθήκη δεν παρατείνει
+        const left = data.expiresAt ? Math.max(1, Math.ceil((data.expiresAt - Date.now()) / 1000)) : LIVE_TTL;
+        await kv.set(`live:${activeCode}`, data, { ex: left });
+        await kv.set(`live_active:${email}`, activeCode, { ex: left });
       }
 
       return res.status(200).json({ ok: true, code: activeCode, added: !dup, links: data.links });
