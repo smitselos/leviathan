@@ -89,7 +89,7 @@ const itemSource = (it) => it.from ? it.from : it.source === 'device' ? 'Από 
   : it.source === 'photo' ? 'Φωτογραφίες → ένα PDF' : it.source === 'drive' ? 'Από το Google Drive' : 'Από τη βιβλιοθήκη';
 const baseName = (it) => it.source === 'photo' ? 'Φωτογραφίες' : itemName(it).replace(/\.[^.]+$/, '');
 
-export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onLiveExtra, onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
+export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onLiveExtra, onUpload, onNewApp, userName, isMobile, folders, libraryFiles, myApps, otherApps, mediaItems, extItems, onShare, onLive, onMergeMany, onPickDrive, onNewDoc, onMerge, onLiveCenter }) {
   const [action, setAction] = useState(null);     // share | live | merge
   const [step, setStep] = useState('source');     // source | ready | folder | merge-list | merge-save
   const [item, setItem] = useState(null);         // { source, files? , file? }  (διαμοιρασμός / live)
@@ -330,7 +330,8 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginTop:8 }}>
           {[
             { icon:I.star, title:'Οι εφαρμογές μου', sub:'Στο Drive σου', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('mine'); } },
-            { icon:I.globe, title:'Άλλες εφαρμογές', sub:'Συλλογή ΛΕΒΙΑΘΑΝ', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('other'); } },
+            { icon:I.globe, title:'Συλλογή ΛΕΒΙΑΘΑΝ', sub:'Εφαρμογές της πλατφόρμας', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('other'); } },
+            ...(extItems ? [{ icon:I.apps, title:'Ξένες εφαρμογές', sub:'HTML και διευθύνσεις τρίτων', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('ext'); } }] : []),
             { icon:I.media, title:'Πολυμέσα', sub:'Βίντεο, ήχος, σύνδεσμοι', on:() => { setAppsPick(false); setAppsSearch(''); setAppsList('media'); } },
           ].map(srcBtn)}
         </div>
@@ -712,12 +713,14 @@ export default function StartHub({ activeLive, onLiveStop, onLiveQr, onQuiz, onL
           ? (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', quiz:a }))
           : appsList === 'mine'
           ? (myApps || []).map(f => ({ key:f.id, name:f.name, sub:'', it:{ source:'library', file:f, from:'Οι εφαρμογές μου' } }))
+          : appsList === 'ext'
+          ? (extItems || []).map(f => ({ key:f.id, name:(f.name || '').replace(/\.(url|html?)$/i, ''), sub: f.linkUrl ? (() => { try { return new URL(f.linkUrl).hostname.replace(/^www\./, ''); } catch { return 'Διεύθυνση'; } })() : 'Αρχείο HTML', it:{ source:'library', file:f, from:'Ξένες εφαρμογές' } }))
           : appsList === 'media'
           ? (mediaItems || []).map(f => ({ key:f.id, name:(f.name || '').replace(/\.url$/i, ''), sub: f.linkUrl ? (() => { try { return new URL(f.linkUrl).hostname.replace(/^www\./, ''); } catch { return 'Σύνδεσμος'; } })() : '', it:{ source:'library', file:f, from:'Πολυμέσα' } }))
-          : (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', it:{ source:'gh', app:a, name:a.name, from:'Άλλες εφαρμογές' } }));
+          : (otherApps || []).map(a => ({ key:a.path, name:a.name, sub:a.folder || '', it:{ source:'gh', app:a, name:a.name, from:'Συλλογή ΛΕΒΙΑΘΑΝ' } }));
         const shown = rows.filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.sub || '').toLowerCase().includes(q));
-        const title = appsList === 'quiz' ? 'Διάλεξε κουίζ' : appsList === 'mine' ? 'Οι εφαρμογές μου' : appsList === 'media' ? 'Πολυμέσα' : 'Άλλες εφαρμογές';
-        const icon = appsList === 'mine' ? I.star : appsList === 'media' ? I.media : I.globe;
+        const title = appsList === 'quiz' ? 'Διάλεξε κουίζ' : appsList === 'ext' ? 'Ξένες εφαρμογές' : appsList === 'mine' ? 'Οι εφαρμογές μου' : appsList === 'media' ? 'Πολυμέσα' : 'Συλλογή ΛΕΒΙΑΘΑΝ';
+        const icon = appsList === 'ext' ? I.apps : appsList === 'mine' ? I.star : appsList === 'media' ? I.media : I.globe;
         return sheet(title, () => setAppsList(null), <>
           <input type="search" value={appsSearch} onChange={e => setAppsSearch(e.target.value)} placeholder="Αναζήτηση…"
             style={{ width:'100%', padding:'10px 14px', border:`1px solid ${C.line}`, borderRadius:12, fontSize: isMobile ? 16 : 14, background:C.card, marginBottom:12, boxSizing:'border-box', fontFamily:SANS }} />

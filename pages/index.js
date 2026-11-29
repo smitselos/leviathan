@@ -373,6 +373,8 @@ export default function Home() {
   // «Πολυμέσα»: ειδικός φάκελος μέσα στον «Εφαρμογές» (δημιουργείται αυτόματα από το /api/folders)
   const [mediaFolderId, setMediaFolderId] = useState(null);
   const mediaUploadRef = useRef(null);
+  const [extFolderId, setExtFolderId] = useState(null); // «Εφαρμογές / Ξένες εφαρμογές»
+  const extUploadRef = useRef(null);
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
@@ -635,6 +637,7 @@ export default function Home() {
       setFolders(Array.isArray(df.folders) ? df.folders : []);
       setAppsFolderId(df.appsFolderId || null);
       setMediaFolderId(df.mediaFolderId || null);
+      setExtFolderId(df.extFolderId || null);
       const allFiles = Array.isArray(dr.files) ? dr.files : [];
       setFiles(allFiles);
       // Ανασύσταση κατάστασης μοιράσματος εφαρμογών GitHub (entries με id 'gh:…')
@@ -2062,9 +2065,12 @@ export default function Home() {
   // Μοίρασμα / QR / Live χρησιμοποιούν ΑΠΕΥΘΕΙΑΣ το linkUrl — χωρίς Drive, χωρίς σύνδεση Google.
   const isMediaLink = (f) => !!f?.linkUrl;
   const mediaDisplayName = (f) => (f?.name || '').replace(/\.url$/i, '');
-  const addMediaLink = async () => {
-    if (!mediaFolderId || !session?.accessToken) { alert('Ο φάκελος «Πολυμέσα» δεν είναι ακόμα έτοιμος — ανανέωσε τη σελίδα.'); return; }
-    let url = (prompt('Σύνδεσμος (YouTube, Vimeo ή ιστότοπος):') || '').trim();
+  // target: φάκελος προορισμού — «Πολυμέσα» (προεπιλογή) ή «Ξένες εφαρμογές»
+  const addMediaLink = async (target) => {
+    const ext = typeof target === 'string' && target === extFolderId;
+    const destId = ext ? extFolderId : mediaFolderId;
+    if (!destId || !session?.accessToken) { alert('Ο φάκελος «' + (ext ? 'Ξένες εφαρμογές' : 'Πολυμέσα') + '» δεν είναι ακόμα έτοιμος — ανανέωσε τη σελίδα.'); return; }
+    let url = (prompt(ext ? 'Διεύθυνση της εφαρμογής (https://…):' : 'Σύνδεσμος (YouTube, Vimeo ή ιστότοπος):') || '').trim();
     if (!url) return;
     if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
     let host = '';
@@ -2074,7 +2080,7 @@ export default function Home() {
     const fileName = name.replace(/[\\/:*?"<>|]/g, '-') + '.url';
     setBusy('mediaLink');
     try {
-      const metadata = { name: fileName, mimeType: 'application/internet-shortcut', parents: [mediaFolderId] };
+      const metadata = { name: fileName, mimeType: 'application/internet-shortcut', parents: [destId] };
       const form = new FormData();
       form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
       form.append('file', new Blob(['[InternetShortcut]\r\nURL=' + url + '\r\n'], { type: 'application/internet-shortcut' }));
@@ -2082,7 +2088,7 @@ export default function Home() {
         { method:'POST', headers:{ Authorization:'Bearer ' + session.accessToken }, body: form });
       const doc = await res.json();
       // Στο μητρώο ο ΤΙΤΛΟΣ (χωρίς .url) — έτσι εμφανίζεται και στη σελίδα τάξης
-      if (doc.id) await registerFiles([{ id: doc.id, name, mimeType: doc.mimeType, folderId: mediaFolderId, linkUrl: url, tags: ['Σύνδεσμος'] }]);
+      if (doc.id) await registerFiles([{ id: doc.id, name, mimeType: doc.mimeType, folderId: destId, linkUrl: url, tags: [ext ? 'Εφαρμογή' : 'Σύνδεσμος'] }]);
       else alert('Σφάλμα αποθήκευσης συνδέσμου' + (doc.error?.message ? ': ' + doc.error.message : ''));
     } catch (e) { alert('Σφάλμα αποθήκευσης συνδέσμου: ' + e.message); }
     setBusy('');
@@ -2103,6 +2109,12 @@ export default function Home() {
     const list = Array.from(e.target.files || []); e.target.value = '';
     if (!list.length || !mediaFolderId) return;
     await uploadFilesTo(list, mediaFolderId);
+  };
+  // «Ξένες εφαρμογές»: ανέβασμα αρχείων HTML
+  const onExtUpload = async (e) => {
+    const list = Array.from(e.target.files || []); e.target.value = '';
+    if (!list.length || !extFolderId) return;
+    await uploadFilesTo(list, extFolderId);
   };
   // Μοίρασμα συνδέσμου: ίδιο modal ορατότητας με τις εφαρμογές GitHub — ο server
   // αποθηκεύει το linkUrl ως ghUrl και παρακάμπτει το Drive (η σελίδα τάξης ανοίγει το ghUrl).
@@ -2226,10 +2238,12 @@ export default function Home() {
 
   // Αρχεία εκτός του φακέλου «Εφαρμογές» (για τις κανονικές λίστες) — εξαιρούνται και όσα βρίσκονται σε υποφακέλους εφαρμογών
   // (ο «Πολυμέσα» εξαιρείται: έχει δική του κάρτα, δεν είναι υποφάκελος εφαρμογών)
-  const appSubfolderIds = new Set(files.filter((f) => appsFolderId && f.folderId === appsFolderId && isDriveFolder(f) && f.id !== mediaFolderId).map((f) => f.id));
-  const normalFiles = files.filter((f) => (!appsFolderId || f.folderId !== appsFolderId) && !appSubfolderIds.has(f.folderId) && (!mediaFolderId || f.folderId !== mediaFolderId));
+  const appSubfolderIds = new Set(files.filter((f) => appsFolderId && f.folderId === appsFolderId && isDriveFolder(f) && f.id !== mediaFolderId && f.id !== extFolderId).map((f) => f.id));
+  const normalFiles = files.filter((f) => (!appsFolderId || f.folderId !== appsFolderId) && !appSubfolderIds.has(f.folderId) && (!mediaFolderId || f.folderId !== mediaFolderId) && (!extFolderId || f.folderId !== extFolderId));
   // Περιεχόμενο «Πολυμέσων»: σύνδεσμοι (linkUrl) + ανεβασμένα αρχεία
   const mediaFiles = mediaFolderId ? files.filter((f) => f.folderId === mediaFolderId && !isDriveFolder(f)) : [];
+  // «Ξένες εφαρμογές»: σύνδεσμοι (linkUrl) + ανεβασμένα HTML
+  const extFiles = extFolderId ? files.filter((f) => f.folderId === extFolderId && !isDriveFolder(f)) : [];
   // Φάκελος «Πρότυπα» (με βάση το όνομα) + τα Google Docs μέσα του
   const templatesFolder = folders.find(f => f.name === 'Πρότυπα');
   const templateFiles = templatesFolder
@@ -2444,7 +2458,7 @@ export default function Home() {
               onQuiz={hubQuiz} onLiveExtra={hubLiveExtra}
               userName={userName} isMobile={isMobile} folders={folders}
               libraryFiles={normalFiles.filter((f) => !isDriveFolder(f))}
-              myApps={allAppFiles} otherApps={ghAppList} mediaItems={mediaFiles}
+              myApps={allAppFiles} otherApps={ghAppList} mediaItems={mediaFiles} extItems={extFiles}
               onShare={hubShare} onLive={hubLive} onMergeMany={hubMerge} onPickDrive={pickDriveDocs}
               activeLive={liveCenterCode ? { code: liveCenterCode, count: liveSentItems.length, expiresAt: liveExpiresAt } : null}
               onLiveStop={stopLive}
@@ -2634,16 +2648,21 @@ export default function Home() {
             // «Οι εφαρμογές μου» — εφαρμογές του χρήστη στον φάκελο «Εφαρμογές» του Drive (ρίζα + υποφάκελοι)
             const MY_APPS = '__mine__';
             const MEDIA = '__media__'; // «Πολυμέσα» (Drive: Εφαρμογές / Πολυμέσα)
+            const EXT = '__ext__';     // «Ξένες εφαρμογές» (Drive: Εφαρμογές / Ξένες εφαρμογές)
+            const isExt = ghOpenFolder === EXT;
+            const extScope = [...extFiles]
+              .filter((f) => !q || mediaDisplayName(f).toLowerCase().includes(q) || (f.linkUrl || '').toLowerCase().includes(q))
+              .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
             const mediaScope = [...mediaFiles]
               .filter((f) => !q || mediaDisplayName(f).toLowerCase().includes(q) || (f.linkUrl || '').toLowerCase().includes(q))
               .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
             const myApps = [...allAppFiles].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
-            const mySubs = files.filter((f) => appsFolderId && f.folderId === appsFolderId && isDriveFolder(f) && f.id !== mediaFolderId)
+            const mySubs = files.filter((f) => appsFolderId && f.folderId === appsFolderId && isDriveFolder(f) && f.id !== mediaFolderId && f.id !== extFolderId)
               .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'el'));
             const myScope = q ? myApps.filter((f) => (f.name || '').toLowerCase().includes(q))
               : myAppsSub ? myApps.filter((f) => f.folderId === myAppsSub.id)
               : myApps.filter((f) => f.folderId === appsFolderId);
-            const scope = (ghOpenFolder === MY_APPS || ghOpenFolder === MEDIA) ? []
+            const scope = (ghOpenFolder === MY_APPS || ghOpenFolder === MEDIA || isExt) ? []
               : q
               ? ghAppList.filter(a => (a.name || '').toLowerCase().includes(q) || (a.folder || '').toLowerCase().includes(q) || (a.path || '').toLowerCase().includes(q))
               : inFolder ? (inFolder.apps || []).map(a => ({ ...a, folder: inFolder.name }))
@@ -2654,27 +2673,35 @@ export default function Home() {
             <>
               <div style={{ ...S.pageHeader, gap: isMobile ? 8 : 14 }}>
                 <button onClick={ghOpenFolder === MY_APPS && myAppsSub ? () => { setMyAppsSub(null); setGhSearch(''); } : ghOpenFolder ? () => { setGhOpenFolder(null); setGhSearch(''); } : goHome} style={{ ...S.backBtn, padding: isMobile ? '6px 10px' : '8px 16px', fontSize: isMobile ? 12 : 13 }}>← Πίσω</button>
-                <h1 style={{ ...S.pageTitle, fontSize: isMobile ? 17 : 22 }}>{ghOpenFolder === MEDIA ? '🎬 Πολυμέσα' : ghOpenFolder === MY_APPS ? (myAppsSub ? <>📂 {trunc(myAppsSub.name, isMobile ? 14 : 30)}</> : '⭐ Οι εφαρμογές μου') : ghOpenFolder ? <>📂 {trunc(ghOpenFolder, isMobile ? 14 : 30)}</> : 'Εφαρμογές'}</h1>
+                <h1 style={{ ...S.pageTitle, fontSize: isMobile ? 17 : 22 }}>{ghOpenFolder === MEDIA ? '🎬 Πολυμέσα' : isExt ? '🌍 Ξένες εφαρμογές' : ghOpenFolder === MY_APPS ? (myAppsSub ? <>📂 {trunc(myAppsSub.name, isMobile ? 14 : 30)}</> : '⭐ Οι εφαρμογές μου') : ghOpenFolder ? <>📂 {trunc(ghOpenFolder, isMobile ? 14 : 30)}</> : 'Εφαρμογές'}</h1>
                 <div style={{ flex:1 }} />
-                {ghOpenFolder === MEDIA ? (
+                {isExt ? (
                   <>
-                    <button onClick={addMediaLink} disabled={!!busy} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap' }} title="Σύνδεσμος βίντεο (YouTube, Vimeo) ή ιστοτόπου">{busy === 'mediaLink' ? '…' : (isMobile ? '＋ 🔗' : '＋ Σύνδεσμος')}</button>
+                    <button onClick={() => extUploadRef.current?.click()} disabled={!!busy} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap' }} title="Ανέβασμα αρχείου HTML">{busy === 'upload' ? '…' : (isMobile ? '⬆️' : '⬆️ Ανέβασμα HTML')}</button>
+                    <button onClick={() => addMediaLink(extFolderId)} disabled={!!busy} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap' }} title="Διεύθυνση εφαρμογής στο διαδίκτυο">{busy === 'mediaLink' ? '…' : (isMobile ? '＋ 🔗' : '＋ Διεύθυνση')}</button>
+                    <input ref={extUploadRef} type="file" multiple accept=".html,.htm,text/html" onChange={onExtUpload} style={{ display:'none' }} />
+                  </>
+                ) : ghOpenFolder === MEDIA ? (
+                  <>
+                    <button onClick={() => addMediaLink()} disabled={!!busy} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap' }} title="Σύνδεσμος βίντεο (YouTube, Vimeo) ή ιστοτόπου">{busy === 'mediaLink' ? '…' : (isMobile ? '＋ 🔗' : '＋ Σύνδεσμος')}</button>
                     <button onClick={() => mediaUploadRef.current?.click()} disabled={!!busy} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap', opacity:0.8 }} title="Ανέβασμα βίντεο, ήχου ή εικόνας">{busy === 'upload' ? '…' : (isMobile ? '⬆️' : '＋ Ανέβασμα')}</button>
                     <input ref={mediaUploadRef} type="file" multiple accept="video/*,audio/*,image/*" onChange={onMediaUpload} style={{ display:'none' }} />
                   </>
                 ) : (
                 <button onClick={() => router.push(ghOpenFolder === MY_APPS && myAppsSub ? '/creator?folder=' + encodeURIComponent(myAppsSub.id) : '/creator')} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap' }} title="Δημιουργία εφαρμογής από πρότυπο">＋ Νέα εφαρμογή</button>
                 )}
-                {!(isMobile && ghOpenFolder === MEDIA) && <span style={{ fontSize:11, fontWeight:700, color:'#8a7d4a', background:'#efe9d5', padding:'4px 10px', borderRadius:999, whiteSpace:'nowrap' }}>{(ghOpenFolder === MY_APPS || ghOpenFolder === MEDIA) ? '⭐ Drive' : '⚡ GitHub'}</span>}
+                {!(isMobile && (ghOpenFolder === MEDIA || isExt)) && <span style={{ fontSize:11, fontWeight:700, color:'#8a7d4a', background:'#efe9d5', padding:'4px 10px', borderRadius:999, whiteSpace:'nowrap' }}>{(ghOpenFolder === MY_APPS || ghOpenFolder === MEDIA || isExt) ? '⭐ Drive' : '⚡ GitHub'}</span>}
               </div>
               <p style={{ fontSize:13, color:'#6b6b80', marginTop:-8, marginBottom:14 }}>
-                {ghOpenFolder === MEDIA
+                {isExt
+                  ? 'Εφαρμογές άλλων δημιουργών: ανέβασε ένα αρχείο HTML ή πρόσθεσε τη διεύθυνσή τους. Βρίσκονται στον φάκελο «Εφαρμογές / Ξένες εφαρμογές» του Google Drive.'
+                  : ghOpenFolder === MEDIA
                   ? 'Σύνδεσμοι βίντεο (YouTube, Vimeo) και ιστοτόπων, καθώς και αρχεία βίντεο, ήχου και εικόνας. Βρίσκονται στον φάκελο «Εφαρμογές / Πολυμέσα» του Google Drive.'
                   : ghOpenFolder === MY_APPS
                   ? 'Οι εφαρμογές σου στον φάκελο «Εφαρμογές» του Google Drive — όσες φτιάχνεις με το «＋ Νέα εφαρμογή» μπαίνουν εδώ.'
                   : 'Οι εφαρμογές φορτώνονται αυτόματα από το GitHub (φάκελος public/apps). Ανέβασε ένα .html σε υποφάκελο και, μετά το deploy, εμφανίζεται εδώ.'}
               </p>
-              <input type="search" placeholder={ghOpenFolder === MEDIA ? 'Αναζήτηση στα πολυμέσα…' : 'Αναζήτηση εφαρμογής…'} value={ghSearch} onChange={(e) => setGhSearch(e.target.value)}
+              <input type="search" placeholder={ghOpenFolder === MEDIA ? 'Αναζήτηση στα πολυμέσα…' : isExt ? 'Αναζήτηση στις ξένες εφαρμογές…' : 'Αναζήτηση εφαρμογής…'} value={ghSearch} onChange={(e) => setGhSearch(e.target.value)}
                 style={{ width:'100%', padding:'10px 14px', border:'1px solid #ebebeb', borderRadius:12, fontSize: isMobile ? 16 : 13, background:'#fff', marginBottom:20 }} />
               {ghApps === null ? <div style={S.empty}>Φόρτωση…</div> : (
                 <>
@@ -2711,6 +2738,20 @@ export default function Home() {
                           </div>
                         </div>
                       )}
+                      {/* Τρίτη κάρτα: «Ξένες εφαρμογές» (Drive: Εφαρμογές / Ξένες εφαρμογές) */}
+                      {extFolderId && (
+                        <div className="ch" onClick={() => { setGhOpenFolder(EXT); setGhSearch(''); }}
+                          style={{ ...S.folderCard, background:'#eef4f6', border:'1.5px solid #c3d8df' }}>
+                          <div style={S.folderTop}>
+                            <div style={{ ...S.folderIcon, background:'#dbe9ee', color:'#3d6b7a', fontSize:18 }}>🌍</div>
+                          </div>
+                          <h3 style={{ ...S.folderTitle, color:'#3d3a2e' }}>Ξένες εφαρμογές</h3>
+                          <p style={{ ...S.folderDesc, color:'#3d3a2e', opacity:0.6 }}>HTML · διευθύνσεις · {extFiles.length} {extFiles.length === 1 ? 'εφαρμογή' : 'εφαρμογές'}</p>
+                          <div style={{ ...S.folderFoot, borderTopColor:'#c3d8df' }}>
+                            <button style={{ ...S.linkBtn, color:'#3d6b7a' }}>Άνοιγμα φακέλου →</button>
+                          </div>
+                        </div>
+                      )}
                       {ghFolders.map((fl) => (
                         <div key={fl.name} className="ch" onClick={() => setGhOpenFolder(fl.name)}
                           style={{ ...S.folderCard, background:'#fbfaf4', border:'1.5px dashed #c9bd93' }}>
@@ -2726,23 +2767,26 @@ export default function Home() {
                       ))}
                     </div>
                   )}
-                  {ghOpenFolder === MEDIA ? (
-                    mediaScope.length === 0
-                      ? <div style={S.empty}>{q ? 'Κανένα στοιχείο δεν ταιριάζει στην αναζήτηση.' : <>Ο φάκελος είναι άδειος. <button onClick={addMediaLink} style={{ ...S.linkBtn, color:PALETTE.peach.deep }}>＋ Σύνδεσμος</button></>}</div>
+                  {(ghOpenFolder === MEDIA || isExt) ? (
+                    (isExt ? extScope : mediaScope).length === 0
+                      ? <div style={S.empty}>{q ? 'Κανένα στοιχείο δεν ταιριάζει στην αναζήτηση.' : isExt
+                          ? <>Ο φάκελος είναι άδειος. <button onClick={() => extUploadRef.current?.click()} style={{ ...S.linkBtn, color:'#3d6b7a' }}>⬆️ Ανέβασμα HTML</button> · <button onClick={() => addMediaLink(extFolderId)} style={{ ...S.linkBtn, color:'#3d6b7a' }}>＋ Διεύθυνση</button></>
+                          : <>Ο φάκελος είναι άδειος. <button onClick={() => addMediaLink()} style={{ ...S.linkBtn, color:PALETTE.peach.deep }}>＋ Σύνδεσμος</button></>}</div>
                       : <div style={S.cardsGrid}>
-                          {mediaScope.map((f) => {
+                          {(isExt ? extScope : mediaScope).map((f) => {
                             const link = isMediaLink(f);
                             const lbl = shareLabel(f.visibility);
-                            const openUrl = link ? f.linkUrl : `https://drive.google.com/file/d/${f.id}/view`;
+                            // Ξένη εφαρμογή HTML: άνοιγμα σε ξεχωριστή σελίδα μέσω /api/file (όπως «Οι εφαρμογές μου»)
+                            const openUrl = link ? f.linkUrl : isExt ? '/api/file/' + f.id : `https://drive.google.com/file/d/${f.id}/view`;
                             return (
                               <div key={f.id} className="ch" style={{ ...S.folderCard, background:'#fff' }}>
                                 <div style={S.folderTop}>
-                                  <div style={{ ...S.folderIcon, background:PALETTE.peach.bg, color:PALETTE.peach.deep, fontSize:18 }}>{mediaIcon(f)}</div>
+                                  <div style={{ ...S.folderIcon, background: isExt ? '#dbe9ee' : PALETTE.peach.bg, color: isExt ? '#3d6b7a' : PALETTE.peach.deep, fontSize:18 }}>{isExt ? (link ? '🌐' : '⚡') : mediaIcon(f)}</div>
                                   <button onClick={(e) => { e.stopPropagation(); setQrFile(link ? { id: f.id, name: mediaDisplayName(f), _ghUrl: f.linkUrl } : f); }} title="QR"
                                     style={{ background:'transparent', border:'none', cursor:'pointer', color:'#8a7d4a', padding:2 }}>{QrIcon}</button>
                                 </div>
                                 <h3 style={S.folderTitle}>{trunc(mediaDisplayName(f), 42)}</h3>
-                                <p style={{ ...S.folderDesc, opacity:0.55, fontSize:11, wordBreak:'break-all' }}>{mediaKind(f)}</p>
+                                <p style={{ ...S.folderDesc, opacity:0.55, fontSize:11, wordBreak:'break-all' }}>{isExt && !link ? 'Αρχείο HTML' : mediaKind(f)}</p>
                                 <div style={{ ...S.folderFoot, borderTopColor:'#f0f0f0', display:'flex', gap:6, flexWrap:'wrap' }}>
                                   <button onClick={() => {
                                     fetch('/api/registry', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: f.id, recordOpen: true }) }).catch(()=>{});
