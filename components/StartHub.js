@@ -720,6 +720,11 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
         {onMerge && <LinkRow title="Συγχώνευση με ερωτήσεις" onClick={onMerge} />}
       </div>
 
+      {/* Λογότυπο ΛΕΒΙΑΘΑΝ στο κάτω μέρος της Αρχικής */}
+      <div style={{ textAlign:'center', padding: isMobile ? '8px 0 18px' : '16px 0 28px' }}>
+        <img src="/logo.png" alt="Leviathan" style={{ height: isMobile ? 64 : 84, objectFit:'contain', mixBlendMode:'multiply', opacity:0.9 }} />
+      </div>
+
       <input ref={upRef} type="file" multiple style={{ display:'none' }} onChange={pickUpload} />
       <input ref={devRef} type="file" accept={DOC_ACCEPT} style={{ display:'none' }} onChange={e => pickFiles(e, 'device')} />
       <input ref={camRef} type="file" accept="image/*" capture="environment" style={{ display:'none' }} onChange={e => pickFiles(e, 'photo')} />
