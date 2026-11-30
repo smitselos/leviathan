@@ -1566,6 +1566,30 @@ export default function Home() {
     const r = await fetch('/api/registry', { method:'DELETE', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id, deleteFromDrive: choice === '2' }) });
     const d = await r.json(); if (d.files) setFiles(d.files);
   };
+  // ── Μετονομασία αρχείου (μητρώο + πραγματικό αρχείο στο Drive) ──
+  // Η κατάληξη (.pdf, .docx, .html, .url …) διατηρείται αυτόματα, ώστε το αρχείο να ανοίγει σωστά.
+  const renameFile = async (f) => {
+    if (!f?.id) return;
+    const cur = f.name || '';
+    const isGNative = /^application\/vnd\.google-apps\./.test(f.mimeType || '');
+    const m = isGNative ? null : cur.match(/\.(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{1,5}$/);
+    const ext = m ? m[0] : '';
+    const base = ext ? cur.slice(0, -ext.length) : cur;
+    const input = prompt('Νέο όνομα αρχείου:', base);
+    if (input == null) return;
+    let nn = input.trim();
+    if (!nn) return;
+    if (ext && !nn.toLowerCase().endsWith(ext.toLowerCase())) nn += ext;
+    if (nn === cur) return;
+    setFiles((p) => p.map((x) => x.id === f.id ? { ...x, name: nn } : x)); // άμεση ενημέρωση
+    try {
+      const r = await fetch('/api/registry', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: f.id, name: nn }) });
+      const d = await r.json();
+      if (d.files) setFiles(d.files);
+      if (!r.ok) alert('Σφάλμα μετονομασίας: ' + (d.error || r.status));
+      else if (d.driveRenamed === false) alert('Το όνομα άλλαξε στο ΛΕΒΙΑΘΑΝ, αλλά όχι στο Google Drive (το αρχείο δεν ανήκει σε σένα ή δεν βρέθηκε).');
+    } catch (e) { alert('Σφάλμα μετονομασίας: ' + e.message); }
+  };
 
   // ── Άνοιγμα αρχείου (καταγραφή open) ──
   const openViewer = (f) => {
@@ -2715,7 +2739,7 @@ export default function Home() {
                     style={{ ...btn('mini'), fontSize:11, padding:'5px 10px', color:'#dc2626', borderColor:'#fca5a5' }} title="Διαγραφή φακέλου">✕ Διαγραφή φακέλου</button>
                 </div>
               )}
-              <FileList files={viewFiles} loading={loading} empty="Κανένα αρχείο σε αυτόν τον φάκελο." onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
+              <FileList files={viewFiles} loading={loading} empty="Κανένα αρχείο σε αυτόν τον φάκελο." onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onRename={renameFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
             </>
           )}
 
@@ -2875,6 +2899,7 @@ export default function Home() {
                                   <button onClick={() => link ? togglePublishLink(f) : togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
                                     title="Διαμοιρασμός σε μαθητές/συνδέσεις">{lbl || '👤 Διαμοιρασμός'}</button>
+                                  <button onClick={() => renameFile(f)} style={{ ...btn('mini'), color:'#8a7d4a' }} title="Μετονομασία">✎</button>
                                   <button onClick={() => removeMediaItem(f)} className="del-h" style={{ ...btn('mini'), color:'#999' }} title="Αφαίρεση">✕</button>
                                 </div>
                               </div>
@@ -2932,6 +2957,7 @@ export default function Home() {
                                   <button onClick={() => togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
                                     title="Διαμοιρασμός σε μαθητές/συνδέσεις">{lbl || '👤 Διαμοιρασμός'}</button>
+                                  <button onClick={() => renameFile(f)} style={{ ...btn('mini'), color:'#8a7d4a' }} title="Μετονομασία">✎</button>
                                 </div>
                               </div>
                             );
@@ -3620,7 +3646,7 @@ export default function Home() {
               </div>
               <FileList files={viewFiles} loading={loading}
                 empty={activeView==='favorites'?'Δεν έχεις αγαπημένα ακόμη. Πάτησε το ☆ σε ένα αρχείο.':'Δεν υπάρχουν αρχεία ακόμη.'}
-                onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
+                onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onRename={renameFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />
             </>
           )}
 
@@ -3666,7 +3692,7 @@ export default function Home() {
               )}
               {(searchTags.length===0 && !searchText)
                 ? <div style={S.empty}>Διάλεξε ετικέτες ή πληκτρολόγησε για αναζήτηση.</div>
-                : <FileList files={searchResults} loading={false} empty="Κανένα αρχείο δεν ταιριάζει." onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />}
+                : <FileList files={searchResults} loading={false} empty="Κανένα αρχείο δεν ταιριάζει." onOpen={openFullPage} onEdit={openCard} autoEditId={cardEditId} onAutoEditDone={() => setCardEditId(null)} onRemove={removeFile} onRename={renameFile} onFav={toggleFavorite} onComment={updateComment} onInfo={updateInfo} onQuestions={updateQuestions} onAddLink={addLink} onRemoveLink={removeLink} onLinkUpload={linkFromDevice} onLive={openLive} onPublish={togglePublish} liveSending={liveSending} allFiles={normalFiles} appFiles={ghAppFiles} showFolder folders={folders} compact={isMobile} userRole={userRole} onQr={setQrFile} suggestedUrls={allSuggestedUrls} onPrint={printWithQuestions} networkFileIds={networkFileIds} onNetRefresh={netRefreshByFile} />}
             </>
           )}
 
@@ -4634,7 +4660,7 @@ function QuestionsFields({ fileId, raw, onChange, compact, readOnly }) {
 }
 
 // ── Λίστα αρχείων (κοινό component) ──
-function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, onOpen, onRemove, onFav, onComment, onInfo, onQuestions, onAddLink, onRemoveLink, onLinkUpload, onLive, onPublish, liveSending, allFiles, appFiles, showFolder, folders, compact, userRole, onQr, suggestedUrls, onPrint, networkFileIds, onNetRefresh }) {
+function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, onOpen, onRemove, onRename, onFav, onComment, onInfo, onQuestions, onAddLink, onRemoveLink, onLinkUpload, onLive, onPublish, liveSending, allFiles, appFiles, showFolder, folders, compact, userRole, onQr, suggestedUrls, onPrint, networkFileIds, onNetRefresh }) {
   const isTeacherRole = userRole === 'teacher';
   const [expanded, setExpanded] = useState(null);
   const [commentOpen, setCommentOpen] = useState(null);
@@ -4755,13 +4781,20 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                   style={{ ...btn('mini'), padding: compact ? '4px 7px' : '5px 9px', fontSize: compact ? 11 : 12 }} title="Εκτύπωση">🖨️</button>
               ))}
               {onQr && <button onClick={(e)=>{e.stopPropagation();onQr(f);}} style={{ ...btn('mini'), padding: compact ? '4px 6px' : '5px 8px' }} title="QR Code">{QrIcon}</button>}
+              {!compact && onRename && <button onClick={(e)=>{e.stopPropagation();onRename(f);}} style={{ ...S.delBtn, color:'#8a7d4a' }} title="Μετονομασία">✎</button>}
               {!compact && <button onClick={(e)=>{e.stopPropagation();onRemove(f.id);}} className="del-h" style={S.delBtn} title="Διαγραφή">✕</button>}
             </div>
 
             {isExp && (
               <div style={{ padding: compact ? '0 10px 14px' : '0 14px 14px', borderTop: compact ? 'none' : '1px solid #f0f0f0', background: compact ? 'transparent' : PALETTE.cream.bgSoft, maxWidth:'100%', overflow:'hidden', boxSizing:'border-box' }}>
                 {compact && (
-                  <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:6, paddingTop:4 }}>
+                  <div style={{ display:'flex', justifyContent:'flex-end', gap:6, marginBottom:6, paddingTop:4 }}>
+                    {isEditing && onRename && (
+                      <button onClick={(e) => { e.stopPropagation(); onRename(f); }}
+                        style={{ display:'inline-flex', alignItems:'center', gap:4, padding:'4px 12px', borderRadius:8, border:'1px solid #d0d0d0', background:'#fff', color:'#8a7d4a', fontSize:11, fontWeight:600, cursor:'pointer' }}>
+                        ✎ Μετονομασία
+                      </button>
+                    )}
                     <button onClick={(e) => { e.stopPropagation(); setEditMode(isEditing ? null : f.id); }}
                       style={{ display:'inline-flex', alignItems:'center', gap:4, padding:'4px 12px', borderRadius:8,
                         border: isEditing ? '1.5px solid '+PALETTE.peach.deep : '1px solid #d0d0d0',

@@ -1,12 +1,26 @@
 // pages/api/registry.js
 // GET    → { folders, files }
 // POST   → προσθήκη/ενημέρωση αρχείων  body:{ files:[{id,name,mimeType,folderId,...}] }
-// PATCH  → ενημέρωση ενός αρχείου       body:{ id, tags?, comment?, questions?, favorite?, recordOpen? }
+// PATCH  → ενημέρωση ενός αρχείου       body:{ id, name?, tags?, comment?, questions?, favorite?, recordOpen? }
+//          name → μετονομασία (μητρώο + πραγματικό αρχείο στο Drive + δημοσιευμένη λίστα)
 //          recordOpen:true → openCount++ και openedAt=now (για Πρόσφατα/Δημοφιλή)
 // DELETE → αφαίρεση αρχείου             body:{ id, deleteFromDrive:bool }
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from './auth/[...nextauth]';
 import { getDrive, loadRegistry, saveRegistry, trashDriveFile, trashPdfCopies } from '../../lib/drive';
+import { createClient } from '@vercel/kv';
+
+// Μετονομασία δημοσιευμένου αρχείου → ενημέρωση και της λίστας στο KV (σελίδα τάξης)
+async function renameInPublished(email, id, name) {
+  try {
+    const kv = createClient({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN });
+    for (const key of ['published_items', email ? `published:${email}` : null].filter(Boolean)) {
+      const items = await kv.get(key);
+      if (!Array.isArray(items) || !items.some((x) => x.id === id)) continue;
+      await kv.set(key, items.map((x) => x.id === id ? { ...x, name } : x));
+    }
+  } catch (e) { /* η μετονομασία στο μητρώο ισχύει ούτως ή άλλως */ }
+}
 export default async function handler(req, res) {
   const session = await getServerSession(req, res, authOptions);
   if (!session) return res.status(401).json({ error: 'Unauthorized' });
@@ -66,11 +80,20 @@ export default async function handler(req, res) {
       return res.status(200).json({ folders: reg.folders, files: reg.files });
     }
     if (req.method === 'PATCH') {
-      const { id, tags, comment, info, questions, links, visibility, favorite, recordOpen, networkId, _isNetwork, creator } = req.body || {};
+      const { id, name, tags, comment, info, questions, links, visibility, favorite, recordOpen, networkId, _isNetwork, creator } = req.body || {};
       if (!id) return res.status(400).json({ error: 'Missing id' });
       const reg = await loadRegistry(drive);
       const idx = reg.files.findIndex((f) => f.id === id);
       if (idx === -1) return res.status(404).json({ error: 'File not found' });
+      // Μετονομασία: πρώτα το πραγματικό αρχείο στο Drive, μετά το μητρώο
+      let renamed = false, driveRenamed = null;
+      if (typeof name === 'string' && name.trim() && name.trim() !== reg.files[idx].name) {
+        const newName = name.trim().slice(0, 250);
+        try { await drive.files.update({ fileId: id, requestBody: { name: newName } }); driveRenamed = true; }
+        catch (e) { driveRenamed = false; }
+        reg.files[idx].name = newName;
+        renamed = true;
+      }
       // Ταυτότητα «Δικτύου Κειμένων» — να ΓΡΑΦΕΤΑΙ (αλλιώς το 🔄 δεν βρίσκει το δίκτυο)
       if (typeof networkId === 'string') reg.files[idx].networkId = networkId;
       if (typeof _isNetwork === 'boolean') reg.files[idx]._isNetwork = _isNetwork;
@@ -87,7 +110,10 @@ export default async function handler(req, res) {
         reg.files[idx].openedAt = Date.now();
       }
       await saveRegistry(drive, reg);
-      return res.status(200).json({ folders: reg.folders, files: reg.files });
+      if (renamed && reg.files[idx].visibility && reg.files[idx].visibility !== 'none') {
+        await renameInPublished(session.user?.email, id, reg.files[idx].name);
+      }
+      return res.status(200).json({ folders: reg.folders, files: reg.files, ...(renamed ? { driveRenamed } : {}) });
     }
     if (req.method === 'DELETE') {
       const { id, deleteFromDrive } = req.body || {};
