@@ -4742,13 +4742,14 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                   </div>
                 )}
               </div>
-              <button onClick={(e)=>{e.stopPropagation();onOpen(f);}} style={{ ...btn('mini'), padding: compact ? '4px 8px' : '5px 10px', fontSize: compact ? 11 : 12 }} title="Άνοιγμα σε πλήρη σελίδα">Άνοιγμα{compact ? '' : ' ↗'}</button>
-              <button onClick={(e)=>{ e.stopPropagation(); if (compact) { setExpanded(f.id); setEditMode(f.id); setCommentOpen(null); setInfoOpen(null); setQuestionsOpen(null); setLinksOpen(null); setPrintOpen(null); } else if (onEdit) onEdit(f); }}
-                style={{ ...btn('mini'), padding: compact ? '4px 7px' : '5px 10px', fontSize: compact ? 11 : 12, background:'#eef2ff', color:'#4338ca', borderColor:'#c7d2fe' }}
-                title="Καρτέλα αρχείου: ετικέτες, σχόλια, ερωτήσεις, συνδέσεις">Επεξεργασία</button>
-              {/* ✎ μόνο στο κινητό και μόνο σε ό,τι αλλάζει μέσα στο Drive (Google Docs, Word, παρουσιάσεις)·
+              {/* Κινητό: «Άνοιγμα» και ✎ μόνο όταν η κάρτα είναι ανοιχτή· η «Επεξεργασία» υπάρχει ήδη μέσα στην κάρτα */}
+              {(!compact || isExp) && <button onClick={(e)=>{e.stopPropagation();onOpen(f);}} style={{ ...btn('mini'), padding: compact ? '4px 8px' : '5px 10px', fontSize: compact ? 11 : 12 }} title="Άνοιγμα σε πλήρη σελίδα">Άνοιγμα{compact ? '' : ' ↗'}</button>}
+              {!compact && <button onClick={(e)=>{ e.stopPropagation(); if (onEdit) onEdit(f); }}
+                style={{ ...btn('mini'), padding:'5px 10px', fontSize:12, background:'#eef2ff', color:'#4338ca', borderColor:'#c7d2fe' }}
+                title="Καρτέλα αρχείου: ετικέτες, σχόλια, ερωτήσεις, συνδέσεις">Επεξεργασία</button>}
+              {/* ✎ μόνο στο κινητό (με ανοιχτή κάρτα) και μόνο σε ό,τι αλλάζει μέσα στο Drive (Google Docs, Word, παρουσιάσεις)·
                   στον υπολογιστή υπάρχει το αντίστοιχο κουμπί μέσα στην Καρτέλα αρχείου */}
-              {compact && getEditUrl(f) && (
+              {compact && isExp && getEditUrl(f) && (
                 <button onClick={(e)=>{ e.stopPropagation(); openExternal(getEditUrl(f)); }}
                   style={{ ...btn('mini'), padding:'4px 7px', fontSize:12, color:'#1a73e8', background:'#eef4ff', borderColor:'#c6dafc' }}
                   title="Αλλαγές στο κείμενο (Google Drive)">✎</button>
