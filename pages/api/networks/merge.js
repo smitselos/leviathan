@@ -294,7 +294,9 @@ export default async function handler(req, res) {
     // ── 3. Αποθήκευση PDF στο Drive ──────────────────────────────────
     const pdfBytes = await mergedPdf.save();
     const pdfBuffer = Buffer.from(pdfBytes);
-    const filename = `${network.name}.pdf`;
+    // Προεπιλεγμένο όνομα για ΝΕΟ PDF· σε ανανέωση κρατιέται το τρέχον όνομα του αρχείου
+    // στο Drive (ώστε να μη χάνεται μια μετονομασία του χρήστη)
+    let filename = `${network.name}.pdf`;
 
     let pdfFileId = network.pdfFileId;
     const targetFolder = network.folderId || null;
@@ -303,13 +305,15 @@ export default async function handler(req, res) {
       // Ενημέρωση υπάρχοντος PDF — αν το id είναι ξεπερασμένο/διαγραμμένο,
       // ΜΗΝ αποτύχει όλη η συγχώνευση: συνέχισε με δημιουργία νέου.
       try {
-        await drive.files.update({
+        const up = await drive.files.update({
           fileId: pdfFileId,
           media: {
             mimeType: 'application/pdf',
             body: bufferToStream(pdfBuffer),
           },
+          fields: 'id, name',
         });
+        if (up?.data?.name) filename = up.data.name;
       } catch (e) {
         console.error('[merge] update failed for', pdfFileId, '→ creating new:', e.message);
         pdfFileId = null;
