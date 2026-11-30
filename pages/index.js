@@ -2470,9 +2470,9 @@ export default function Home() {
       {/* ── Sidebar (desktop only) ── */}
       {!isMobile && (
       <aside style={{ ...S.sidebar, width: sidebarCollapsed ? 70 : 260 }}>
-        <div style={S.sidebarHeader}>
-          {!sidebarCollapsed && <img src="/logo-white.png" alt="Leviathan" style={{ height:'86px', objectFit:'contain' }} />}
-          <button onClick={() => setSidebarCollapsed(!sidebarCollapsed)} style={S.collapseBtn}>
+        <div style={{ ...S.sidebarHeader, ...(sidebarCollapsed ? {} : { position:'relative', justifyContent:'center' }) }}>
+          {!sidebarCollapsed && <img src="/logo-white.png" alt="Leviathan" style={{ height:'112px', objectFit:'contain' }} />}
+          <button onClick={() => setSidebarCollapsed(!sidebarCollapsed)} style={{ ...S.collapseBtn, ...(sidebarCollapsed ? {} : { position:'absolute', top:10, right:10 }) }}>
             {sidebarCollapsed ? Icon.collapseR : Icon.collapseL}
           </button>
         </div>
