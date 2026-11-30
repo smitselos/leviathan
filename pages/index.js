@@ -7,9 +7,10 @@ import StartHub from '../components/StartHub';
 
 // ── Energy Insights palette (από το παλιό ΛΕΒΙΑΘΑΝ) ──
 const PALETTE = {
-  cream:   { bg:'#f7f3e8', bgSoft:'#fcf9f0', accent:'#e9e0c8', text:'#3d3a2e', deep:'#8a7d4a' },
-  peach:   { bg:'#fae0cc', bgSoft:'#fdf0e4', accent:'#f0c4a0', text:'#5c3826', deep:'#c97b5a' },
-  mustard: { bg:'#f0e4a8', bgSoft:'#f8f0c8', accent:'#d9be52', text:'#4a3f1a', deep:'#a68a2e' },
+  // Ύφος Claude: κρεμ χαρτί, τερακότα έμφαση, φασκόμηλο (ίδιοι τόνοι με την Αρχική / StartHub)
+  cream:   { bg:'#f0ede4', bgSoft:'#faf9f5', accent:'#e8e4d8', text:'#2f2b22', deep:'#6b6455' },
+  peach:   { bg:'#f6e6de', bgSoft:'#fcf6f2', accent:'#ecd3c6', text:'#2f2b22', deep:'#c96442' },
+  mustard: { bg:'#e8efe4', bgSoft:'#f5f8f2', accent:'#d3dfcd', text:'#2f2b22', deep:'#5f7a5a' },
 };
 const TONES = ['cream', 'peach', 'mustard'];
 
@@ -1442,6 +1443,13 @@ export default function Home() {
   const markInboxSeen = async (fileId) => {
     try { await fetch('/api/network', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'seen', fileId }) }); await loadNetwork(); } catch(e) {}
   };
+  // Αφαίρεση εισερχομένου ΜΟΝΟ από τα δικά μου εισερχόμενα
+  const removeInboxItem = async (item) => {
+    if (!confirm('Αφαίρεση του «' + (item.fileName || 'στοιχείου') + '» από τα εισερχόμενά σου;\n\nΟ αποστολέας δεν επηρεάζεται. Αν το έχεις αποθηκεύσει σε φάκελο, το αντίγραφό σου μένει.')) return;
+    setNetworkData((p) => ({ ...p, inbox: (p.inbox || []).filter((i) => !(i.fileId === item.fileId && i.fromEmail === item.fromEmail)) }));
+    try { await fetch('/api/network', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'removeInbox', fileId: item.fileId, fromEmail: item.fromEmail }) }); } catch (e) {}
+    loadNetwork();
+  };
   const saveInboxToDrive = async (fileId, fileName, targetFolderId) => {
     if (!session?.accessToken) return;
     setBusy('inbox-save');
@@ -2267,7 +2275,7 @@ export default function Home() {
             borderRadius:22, cursor:'pointer',
             padding:'20px 22px',
             minHeight:115,
-            background:`linear-gradient(135deg, rgba(255,255,255,0.40) 0%, rgba(255,255,255,0.12) 45%, transparent 65%), ${p.bg}`,
+            background:'#ffffff', border:'1px solid #e8e4d8',
             boxShadow: isExpanded
               ? '0 14px 44px rgba(0,0,0,0.20), 0 4px 12px rgba(0,0,0,0.12)'
               : hasExpanded && !isExpanded
@@ -2328,9 +2336,9 @@ export default function Home() {
     return (
       <div style={S.loading}>
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-        <img src="/logo-white.png" alt="Leviathan" style={{ height:'120px', marginBottom:'56px', objectFit:'contain' }} />
+        <img src="/logo-hub.png" alt="Leviathan" style={{ height:'110px', marginBottom:'48px', objectFit:'contain' }} />
         <div style={S.spinner} />
-        <div style={{ fontSize:'14px', color:'#8e8ea0' }}>Φόρτωση ΛΕΒΙΑΘΑΝ Cloud...</div>
+        <div style={{ fontSize:'14px', color:'#7a7464' }}>Φόρτωση ΛΕΒΙΑΘΑΝ Cloud...</div>
       </div>
     );
   }
@@ -2453,13 +2461,13 @@ export default function Home() {
       <style>{`
         *{box-sizing:border-box;}
         html,body{margin:0;padding:0;}
-        .ch:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.04)!important;}
+        .ch:hover{transform:translateY(-1px);border-color:#d9d3c1!important;box-shadow:0 4px 14px rgba(60,50,30,0.06)!important;}
         @media(hover:hover) and (min-width:768px){ .folder-ch{transition:filter 0.15s, transform 0.2s, box-shadow 0.2s;} .folder-ch:hover{filter:brightness(0.94);} }
-        .nav-h:hover{background:rgba(255,255,255,0.06)!important;color:#ececec!important;}
-        .ri-h:hover{background:#fcf0e5!important;}
+        .nav-h:hover{background:#ebe7dc!important;color:#2f2b22!important;}
+        .ri-h:hover{background:#f6f3ec!important;}
         .del-h:hover{background:#fde8e8!important;color:#dc2626!important;border-color:#f5c6c6!important;}
         .tag-chip:hover .tag-x{opacity:1!important;}
-        input:focus,textarea:focus{border-color:#c97b5a!important;outline:none;box-shadow:0 0 0 3px rgba(201,123,90,0.12)!important;}
+        input:focus,textarea:focus{border-color:#c96442!important;outline:none;box-shadow:0 0 0 3px rgba(201,100,66,0.12)!important;}
         .wallet-card{transition:all 0.35s cubic-bezier(.4,0,.2,1);}
         .wallet-card:active{transform:scale(0.97)!important;}
         .btm-item{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:4px 0;min-width:0;flex:1;}
@@ -2471,7 +2479,7 @@ export default function Home() {
       {!isMobile && (
       <aside style={{ ...S.sidebar, width: sidebarCollapsed ? 70 : 260 }}>
         <div style={{ ...S.sidebarHeader, ...(sidebarCollapsed ? {} : { position:'relative', justifyContent:'center' }) }}>
-          {!sidebarCollapsed && <img src="/logo-white.png" alt="Leviathan" style={{ height:'112px', objectFit:'contain' }} />}
+          {!sidebarCollapsed && <img src="/logo-hub.png" alt="Leviathan" style={{ height:'84px', maxWidth:200, objectFit:'contain' }} />}
           <button onClick={() => setSidebarCollapsed(!sidebarCollapsed)} style={{ ...S.collapseBtn, ...(sidebarCollapsed ? {} : { position:'absolute', top:10, right:10 }) }}>
             {sidebarCollapsed ? Icon.collapseR : Icon.collapseL}
           </button>
@@ -2518,15 +2526,15 @@ export default function Home() {
 
       {/* ── Bottom Bar (mobile only) ── */}
       {isMobile && (
-        <nav style={{ position:'fixed', bottom:0, left:0, right:0, height:58, background:'#1a1a1a', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid rgba(255,255,255,0.08)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
-          <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'#ececec':'#8e8ea0', position:'relative' }}>
+        <nav style={{ position:'fixed', bottom:0, left:0, right:0, height:58, background:'#f3f1ea', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid #e8e4d8', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
+          <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'#c96442':'#7a7464', position:'relative' }}>
             {Icon.home}<span style={{ fontSize:10 }}>Αρχική</span>
             {liveCenterCode && <span style={{ position:'absolute', top:2, right:'30%', width:8, height:8, borderRadius:'50%', background:'#16a34a', animation:'pulse-live 1.5s infinite' }} />}
           </button>
-          <button className="btm-item" onClick={goHome} style={{ color: activeView==='home'?'#ececec':'#8e8ea0' }}>
+          <button className="btm-item" onClick={goHome} style={{ color: activeView==='home'?'#c96442':'#7a7464' }}>
             {Icon.book}<span style={{ fontSize:10 }}>Βιβλιοθήκη</span>
           </button>
-          <button className="btm-item" onClick={openNetwork} style={{ color: activeView==='network'?'#ececec':'#8e8ea0', position:'relative' }}>
+          <button className="btm-item" onClick={openNetwork} style={{ color: activeView==='network'?'#c96442':'#7a7464', position:'relative' }}>
             {Icon.net}<span style={{ fontSize:10 }}>Δίκτυο</span>
             {((networkData.received?.length||0)+unseenTotal) > 0 && (
               <span style={{ position:'absolute', top:0, right:4, background:'#dc2626', color:'#fff', borderRadius:'50%', minWidth:14, height:14, fontSize:9, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center' }}>
@@ -2534,10 +2542,10 @@ export default function Home() {
               </span>
             )}
           </button>
-          <button className="btm-item" onClick={openApps} style={{ color: activeView==='apps'?'#ececec':'#8e8ea0' }}>
+          <button className="btm-item" onClick={openApps} style={{ color: activeView==='apps'?'#c96442':'#7a7464' }}>
             {Icon.apps}<span style={{ fontSize:10 }}>Εφαρμογές</span>
           </button>
-          <button className="btm-item" onClick={openMessages} style={{ color: activeView==='messages'?'#ececec':'#8e8ea0', position:'relative' }}>
+          <button className="btm-item" onClick={openMessages} style={{ color: activeView==='messages'?'#c96442':'#7a7464', position:'relative' }}>
             {Icon.send}<span style={{ fontSize:10 }}>Εισερχ./Απεστ.</span>
             {unseenTotal > 0 && (
               <span style={{ position:'absolute', top:0, right:4, background:'#dc2626', color:'#fff', borderRadius:'50%', minWidth:14, height:14, fontSize:9, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center' }}>{unseenTotal}</span>
@@ -2623,7 +2631,7 @@ export default function Home() {
                       const p = PALETTE[s.tone];
                       return (
                         <div key={s.view} className="ch" onClick={() => setActiveView(s.view)}
-                          style={{ ...S.statCard, cursor:'pointer', background:`linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.12) 45%, transparent 65%), ${p.bg}` }}>
+                          style={{ ...S.statCard, cursor:'pointer', background:'#ffffff', border:'1px solid #e8e4d8' }}>
                           <div style={S.statInner}>
                             <div>
                               <div style={{ ...S.statLabel, color:p.text }}>{s.label}</div>
@@ -2643,7 +2651,7 @@ export default function Home() {
                         const p = PALETTE[TONES[i % TONES.length]];
                         return (
                           <div key={fld.id} className="ch folder-ch" onClick={() => openFolderView(fld)}
-                            style={{ ...S.folderCard, background:`linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.12) 45%, transparent 65%), ${p.bg}` }}>
+                            style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
                             <div style={S.folderTop}>
                               <div style={{ ...S.folderIcon, background:p.accent, color:p.deep }}>{Icon.folder}</div>
                             </div>
@@ -2817,7 +2825,7 @@ export default function Home() {
                     <div style={{ ...S.cardsGrid, marginBottom: scope.length ? 22 : 0 }}>
                       {/* Πρώτη κάρτα: οι εφαρμογές του χρήστη (Drive) */}
                       <div className="ch" onClick={() => setGhOpenFolder(MY_APPS)}
-                        style={{ ...S.folderCard, background:PALETTE.mustard.bgSoft, border:'1.5px solid ' + PALETTE.mustard.accent }}>
+                        style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
                         <div style={S.folderTop}>
                           <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep, fontSize:18 }}>⭐</div>
                         </div>
@@ -2830,7 +2838,7 @@ export default function Home() {
                       {/* Δεύτερη κάρτα: «Πολυμέσα» (Drive: Εφαρμογές / Πολυμέσα) */}
                       {mediaFolderId && (
                         <div className="ch" onClick={() => { setGhOpenFolder(MEDIA); setGhSearch(''); }}
-                          style={{ ...S.folderCard, background:PALETTE.peach.bgSoft, border:'1.5px solid ' + PALETTE.peach.accent }}>
+                          style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
                           <div style={S.folderTop}>
                             <div style={{ ...S.folderIcon, background:PALETTE.peach.bg, color:PALETTE.peach.deep, fontSize:18 }}>🎬</div>
                           </div>
@@ -2844,7 +2852,7 @@ export default function Home() {
                       {/* Τρίτη κάρτα: «Ξένες εφαρμογές» (Drive: Εφαρμογές / Ξένες εφαρμογές) */}
                       {extFolderId && (
                         <div className="ch" onClick={() => { setGhOpenFolder(EXT); setGhSearch(''); }}
-                          style={{ ...S.folderCard, background:'#eef4f6', border:'1.5px solid #c3d8df' }}>
+                          style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
                           <div style={S.folderTop}>
                             <div style={{ ...S.folderIcon, background:'#dbe9ee', color:'#3d6b7a', fontSize:18 }}>🌍</div>
                           </div>
@@ -2913,7 +2921,7 @@ export default function Home() {
                         <div style={{ ...S.cardsGrid, marginBottom: myScope.length ? 22 : 0 }}>
                           {mySubs.map((sf) => (
                             <div key={sf.id} className="ch" onClick={() => setMyAppsSub({ id: sf.id, name: sf.name })}
-                              style={{ ...S.folderCard, background:'#fbfaf4', border:'1.5px solid ' + PALETTE.mustard.accent }}>
+                              style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
                               <div style={S.folderTop}>
                                 <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep }}>{Icon.folder}</div>
                               </div>
@@ -2952,7 +2960,7 @@ export default function Home() {
                                     fetch('/api/registry', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: f.id, recordOpen: true }) }).catch(()=>{});
                                     window.open('/api/file/' + encodeURIComponent(f.id), '_blank');
                                   }} style={{ ...btn('mini'), color:PALETTE.mustard.deep }}>Άνοιγμα ↗</button>
-                                  {f.creator && <button onClick={() => router.push('/creator?edit=' + encodeURIComponent(f.id))} style={{ ...btn('mini'), background:'#eef2ff', color:'#4338ca', borderColor:'#c7d2fe' }} title="Επεξεργασία στον Δημιουργό εφαρμογών">✎ Επεξεργασία</button>}
+                                  {f.creator && <button onClick={() => router.push('/creator?edit=' + encodeURIComponent(f.id))} style={{ ...btn('mini'), background:'#f6e6de', color:'#c96442', borderColor:'#ecd3c6' }} title="Επεξεργασία στον Δημιουργό εφαρμογών">✎ Επεξεργασία</button>}
                                   <button onClick={() => addLiveItem({ kind:'file', id:f.id, name:f.name })} style={{ ...btn('mini'), color:'#5c7a3a' }}>➕ Live</button>
                                   <button onClick={() => togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
@@ -3450,6 +3458,7 @@ export default function Home() {
                           style={{ ...btn('mini'), fontSize:12 }}>Άνοιγμα →</button>
                         <button onClick={()=>{ markInboxSeen(item.fileId); window.open(`https://drive.google.com/uc?id=${item.fileId}&export=download`,'_blank'); }} style={{ ...btn('mini'), fontSize:12 }}>⬇ Λήψη</button>
                         <button onClick={()=> setInboxSaveTarget(inboxSaveTarget===key?null:key)} disabled={busy==='inbox-save'} style={{ ...btn('mini'), fontSize:12, color:'#15803d' }}>{busy==='inbox-save'?'…':'📁 Αποθήκευση'}</button>
+                        <button onClick={()=> removeInboxItem(item)} style={{ ...btn('mini'), fontSize:12, color:'#b91c1c' }} title="Αφαίρεση μόνο από τα δικά σου εισερχόμενα">✕ Αφαίρεση</button>
                       </div>
                       {inboxSaveTarget===key && (
                         <div style={{ marginTop:10, padding:10, background:'#f9fafb', borderRadius:12, border:'1px solid #e5e7eb' }}>
@@ -3604,7 +3613,7 @@ export default function Home() {
                   <>
                     <div style={{ ...S.statsGrid, gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))', gap:14, marginBottom:32 }}>
                       {fixed.map(o=>{ const p=PALETTE[o.tone]; return (
-                        <div key={o.key} className="ch" onClick={()=>openFixed(o)} style={{ ...S.statCard, minHeight:120, cursor:'pointer', background:`linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.12) 45%, transparent 65%), ${p.bg}` }}>
+                        <div key={o.key} className="ch" onClick={()=>openFixed(o)} style={{ ...S.statCard, minHeight:120, cursor:'pointer', background:'#ffffff', border:'1px solid #e8e4d8' }}>
                           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
                             <div style={{ fontSize:30, marginBottom:8 }}>{o.icon}</div>
                             {o.badge>0 && <span style={{ background:'#dc2626', color:'#fff', borderRadius:999, padding:'2px 9px', fontSize:12, fontWeight:700 }}>{o.badge}</span>}
@@ -3618,7 +3627,7 @@ export default function Home() {
                     {folderItems.length===0 ? <div style={{ color:'#aeaeb8', fontSize:13, fontStyle:'italic' }}>Καμία σύνδεση/ομάδα. Πρόσθεσε από το «Δίκτυο».</div>
                       : <div style={S.cardsGrid}>
                           {folderItems.map((it,i)=>{ const p=PALETTE[TONES[i%TONES.length]]; return (
-                            <div key={it.view} className="ch" onClick={it.open} style={{ ...S.folderCard, background:`linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.12) 45%, transparent 65%), ${p.bg}` }}>
+                            <div key={it.view} className="ch" onClick={it.open} style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
                               <div style={S.folderTop}>
                                 <div style={{ ...S.folderIcon, background:p.accent, color:p.deep, fontSize:20 }}>{it.icon}</div>
                                 {it.badge>0 && <span style={{ background:'#dc2626', color:'#fff', borderRadius:999, padding:'2px 9px', fontSize:12, fontWeight:700 }}>{it.badge}</span>}
@@ -4745,7 +4754,7 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
               {/* Κινητό: «Άνοιγμα» και ✎ μόνο όταν η κάρτα είναι ανοιχτή· η «Επεξεργασία» υπάρχει ήδη μέσα στην κάρτα */}
               {(!compact || isExp) && <button onClick={(e)=>{e.stopPropagation();onOpen(f);}} style={{ ...btn('mini'), padding: compact ? '4px 8px' : '5px 10px', fontSize: compact ? 11 : 12 }} title="Άνοιγμα σε πλήρη σελίδα">Άνοιγμα{compact ? '' : ' ↗'}</button>}
               {!compact && <button onClick={(e)=>{ e.stopPropagation(); if (onEdit) onEdit(f); }}
-                style={{ ...btn('mini'), padding:'5px 10px', fontSize:12, background:'#eef2ff', color:'#4338ca', borderColor:'#c7d2fe' }}
+                style={{ ...btn('mini'), padding:'5px 10px', fontSize:12, background:'#f6e6de', color:'#c96442', borderColor:'#ecd3c6' }}
                 title="Καρτέλα αρχείου: ετικέτες, σχόλια, ερωτήσεις, συνδέσεις">Επεξεργασία</button>}
               {/* ✎ μόνο στο κινητό (με ανοιχτή κάρτα) και μόνο σε ό,τι αλλάζει μέσα στο Drive (Google Docs, Word, παρουσιάσεις)·
                   στον υπολογιστή υπάρχει το αντίστοιχο κουμπί μέσα στην Καρτέλα αρχείου */}
@@ -5034,63 +5043,63 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
 
 function btn(kind) {
   const base = { borderRadius:10, fontSize:13, fontWeight:600, cursor:'pointer', padding:'8px 14px', border:'1.5px solid transparent' };
-  if (kind === 'solid') return { ...base, background:PALETTE.cream.deep, color:'#fff' };
+  if (kind === 'solid') return { ...base, background:PALETTE.peach.deep, color:'#fff' };
   if (kind === 'outline') return { ...base, background:'transparent', color:PALETTE.cream.deep, borderColor:PALETTE.cream.deep };
-  if (kind === 'mini') return { ...base, padding:'5px 10px', fontSize:12, background:'transparent', color:PALETTE.cream.deep, border:'1.5px solid #e8dfc4' };
+  if (kind === 'mini') return { ...base, padding:'5px 10px', fontSize:12, background:'#fff', color:PALETTE.cream.deep, border:'1px solid #e8e4d8' };
   return base;
 }
 
 const S = {
-  loading:{ minHeight:'100vh', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', background:'#1a1a1a', color:'#ececec', fontFamily:'"Söhne",ui-sans-serif,system-ui,-apple-system,sans-serif' },
-  spinner:{ width:'36px', height:'36px', border:'2px solid rgba(255,255,255,0.12)', borderTop:'2px solid #c5b4e3', borderRadius:'50%', animation:'spin 0.9s linear infinite', marginBottom:'16px' },
-  app:{ display:'flex', minHeight:'100vh', maxWidth:'100vw', overflowX:'hidden', background:'#f9f9f8', fontFamily:'ui-sans-serif,system-ui,-apple-system,sans-serif', color:'#1a1a1a' },
-  sidebar:{ position:'fixed', left:0, top:0, bottom:0, background:'#1a1a1a', display:'flex', flexDirection:'column', transition:'width 0.2s ease', zIndex:100, borderRight:'1px solid rgba(255,255,255,0.06)' },
-  sidebarHeader:{ padding:'16px 12px', display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:'1px solid rgba(255,255,255,0.06)' },
-  collapseBtn:{ background:'transparent', border:'1px solid rgba(255,255,255,0.1)', color:'#8e8ea0', width:28, height:28, borderRadius:6, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
+  loading:{ minHeight:'100vh', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', background:'#faf9f5', color:'#2f2b22', fontFamily:'-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, \'Helvetica Neue\', sans-serif' },
+  spinner:{ width:'36px', height:'36px', border:'2px solid #e8e4d8', borderTop:'2px solid #c96442', borderRadius:'50%', animation:'spin 0.9s linear infinite', marginBottom:'16px' },
+  app:{ display:'flex', minHeight:'100vh', maxWidth:'100vw', overflowX:'hidden', background:'#faf9f5', fontFamily:'-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, \'Helvetica Neue\', sans-serif', color:'#2f2b22' },
+  sidebar:{ position:'fixed', left:0, top:0, bottom:0, background:'#f3f1ea', display:'flex', flexDirection:'column', transition:'width 0.2s ease', zIndex:100, borderRight:'1px solid #e8e4d8' },
+  sidebarHeader:{ padding:'16px 12px', display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:'1px solid #e8e4d8' },
+  collapseBtn:{ background:'transparent', border:'1px solid #e0dbcd', color:'#7a7464', width:28, height:28, borderRadius:8, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
   nav:{ flex:1, padding:8, overflowY:'auto' },
-  navItem:{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'transparent', border:'none', borderRadius:8, color:'#8e8ea0', fontSize:13, cursor:'pointer', marginBottom:1, textAlign:'left' },
-  navActive:{ background:'rgba(255,255,255,0.08)', color:'#ececec' },
+  navItem:{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'transparent', border:'none', borderRadius:10, color:'#5c564a', fontSize:13.5, cursor:'pointer', marginBottom:1, textAlign:'left' },
+  navActive:{ background:'#e8e4d8', color:'#2f2b22', fontWeight:600 },
   navIcon:{ flexShrink:0, width:18, display:'flex', alignItems:'center', justifyContent:'center' },
-  navDiv:{ height:1, background:'rgba(255,255,255,0.06)', margin:'8px 4px' },
-  sidebarFooter:{ padding:10, borderTop:'1px solid rgba(255,255,255,0.06)' },
-  userCard:{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'rgba(255,255,255,0.04)', borderRadius:8 },
-  userAvatar:{ width:30, height:30, borderRadius:'50%', background:'#c5b4e3', display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:500, color:'#1a1a1a', flexShrink:0 },
+  navDiv:{ height:1, background:'#e8e4d8', margin:'8px 4px' },
+  sidebarFooter:{ padding:10, borderTop:'1px solid #e8e4d8' },
+  userCard:{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'#ffffff', border:'1px solid #e8e4d8', borderRadius:10 },
+  userAvatar:{ width:30, height:30, borderRadius:'50%', background:'#c96442', display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:600, color:'#ffffff', flexShrink:0 },
   userInfo:{ flex:1, minWidth:0 },
-  userName:{ fontSize:12, color:'#ececec', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' },
+  userName:{ fontSize:12.5, color:'#2f2b22', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' },
   main:{ flex:1, minWidth:0, transition:'margin-left 0.2s ease' }, // minWidth:0 → δεν ξεχειλίζει στο κινητό από μεγάλα κείμενα μίας γραμμής
   container:{ maxWidth:1280, margin:'0 auto', padding:'24px 16px' },
-  welcomeTitle:{ fontSize:26, fontWeight:600, color:'#1a1a1a', margin:'0 0 6px 0', letterSpacing:'-0.01em' },
-  welcomeSub:{ fontSize:14, color:'#6b6b80', lineHeight:1.5 },
+  welcomeTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:30, fontWeight:400, color:'#2f2b22', margin:'0 0 6px 0', letterSpacing:'-0.01em' },
+  welcomeSub:{ fontSize:14, color:'#7a7464', lineHeight:1.5 },
   statsGrid:{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))', gap:14, marginBottom:40 },
-  statCard:{ borderRadius:22, padding:'22px 24px', border:'none', minHeight:140, transition:'transform 0.2s,box-shadow 0.2s' },
+  statCard:{ borderRadius:16, padding:'20px 22px', border:'1px solid #e8e4d8', minHeight:140, transition:'transform 0.2s,box-shadow 0.2s' },
   statInner:{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, height:'100%' },
   statLabel:{ fontSize:13, fontWeight:500, marginBottom:12 },
   statVal:{ fontSize:42, fontWeight:700, lineHeight:1, marginBottom:8, letterSpacing:'-0.02em' },
   statSub:{ fontSize:12, fontWeight:400, lineHeight:1.4 },
-  statIcon:{ width:44, height:44, borderRadius:14, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 },
+  statIcon:{ width:42, height:42, borderRadius:12, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 },
   section:{ marginBottom:44 },
-  secTitle:{ fontSize:17, fontWeight:600, color:'#1a1a1a', marginBottom:18, letterSpacing:'-0.01em' },
+  secTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:20, fontWeight:400, color:'#2f2b22', marginBottom:16, letterSpacing:'-0.01em' },
   cardsGrid:{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))', gap:18 },
-  folderCard:{ borderRadius:22, padding:'22px 24px', border:'none', cursor:'pointer', minHeight:170, display:'flex', flexDirection:'column', transition:'transform 0.2s,box-shadow 0.2s' },
+  folderCard:{ borderRadius:16, padding:'20px 22px', border:'1px solid #e8e4d8', cursor:'pointer', minHeight:170, display:'flex', flexDirection:'column', transition:'transform 0.2s,box-shadow 0.2s' },
   folderTop:{ marginBottom:14, display:'flex', alignItems:'flex-start', justifyContent:'space-between' },
-  folderIcon:{ width:48, height:48, borderRadius:14, display:'flex', alignItems:'center', justifyContent:'center' },
-  folderTitle:{ fontSize:18, fontWeight:700, marginBottom:6, letterSpacing:'-0.015em' },
+  folderIcon:{ width:42, height:42, borderRadius:12, display:'flex', alignItems:'center', justifyContent:'center' },
+  folderTitle:{ fontSize:17, fontWeight:600, marginBottom:4, letterSpacing:'-0.01em' },
   folderDesc:{ fontSize:13, lineHeight:1.55, marginBottom:16, flex:1 },
   folderFoot:{ display:'flex', justifyContent:'flex-end', paddingTop:14, borderTop:'1px solid' },
   linkBtn:{ background:'transparent', border:'none', fontSize:13, fontWeight:600, cursor:'pointer' },
-  recentList:{ background:'#fff', borderRadius:16, border:'1px solid #ebebeb', overflow:'hidden' },
+  recentList:{ background:'#fff', borderRadius:16, border:'1px solid #e8e4d8', overflow:'hidden' },
   recentItem:{ display:'flex', alignItems:'center', gap:10, padding:'14px 16px', cursor:'pointer', transition:'background 0.1s' },
   recentInfo:{ flex:1, minWidth:0 },
-  recentTitle:{ fontSize:12, fontWeight:600, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' },
-  empty:{ textAlign:'center', padding:'40px 20px', color:'#aeaeb8', fontSize:13 },
+  recentTitle:{ fontSize:13, fontWeight:500, color:'#2f2b22', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' },
+  empty:{ textAlign:'center', padding:'40px 20px', color:'#a59f8e', fontSize:13 },
   pageHeader:{ display:'flex', alignItems:'center', gap:14, marginBottom:20, flexWrap:'wrap' },
-  backBtn:{ background:'#fff', border:'1px solid #ebebeb', color:'#6b6b80', padding:'8px 16px', borderRadius:12, fontSize:13, cursor:'pointer' },
-  pageTitle:{ fontSize:22, fontWeight:700, color:'#1a1a1a', letterSpacing:'-0.015em' },
-  iconBtn:{ width:34, height:34, borderRadius:9, border:'1.5px solid #e0e0e0', background:'#f4f4f4', cursor:'pointer', fontSize:15, display:'flex', alignItems:'center', justifyContent:'center' },
+  backBtn:{ background:'#fff', border:'1px solid #e8e4d8', color:'#7a7464', padding:'8px 16px', borderRadius:12, fontSize:13, cursor:'pointer' },
+  pageTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:28, fontWeight:400, color:'#2f2b22', letterSpacing:'-0.01em' },
+  iconBtn:{ width:34, height:34, borderRadius:10, border:'1px solid #e8e4d8', background:'#fff', cursor:'pointer', fontSize:15, display:'flex', alignItems:'center', justifyContent:'center' },
   closeBtn:{ width:34, height:34, borderRadius:9, border:'none', background:'#dc2626', color:'#fff', cursor:'pointer', fontSize:16, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center' },
   delBtn:{ width:30, height:30, borderRadius:8, border:'1.5px solid #e0d0d0', background:'transparent', color:'#c0a0a0', cursor:'pointer', fontSize:13, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 },
   delBtnSm:{ width:26, height:26, borderRadius:7, border:'none', background:'#dc2626', color:'#fff', cursor:'pointer', fontSize:12, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 },
   cpLabel:{ fontSize:11, fontWeight:700, color:PALETTE.cream.deep, marginBottom:8, textTransform:'uppercase', letterSpacing:0.5 },
   mobileAction:{ display:'flex', flexDirection:'column', alignItems:'center', gap:3, background:'none', border:'none', cursor:'pointer', padding:'6px 10px', color:PALETTE.peach.deep, fontSize:10, fontWeight:500, minWidth:50 },
-  zoomBtn:{ background:'#1a1a1a', color:'#fff', border:'none', width:26, height:26, borderRadius:8, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
+  zoomBtn:{ background:'#2f2b22', color:'#fff', border:'none', width:26, height:26, borderRadius:8, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
 };

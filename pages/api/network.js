@@ -2,6 +2,7 @@
 // GET    → { connections, pending, received, inbox, unseenCount }
 // POST   → πρόσκληση
 // PATCH  → αποδοχή/απόρριψη · action:'seen' → μαρκάρει inbox ως διαβασμένο
+//          action:'removeInbox' (fileId, fromEmail) → αφαίρεση ΜΟΝΟ από τα δικά μου εισερχόμενα
 // DELETE → αποσύνδεση
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from './auth/[...nextauth]';
@@ -86,6 +87,17 @@ export default async function handler(req, res) {
           : inbox.map(i => ({ ...i, seen:true }));
         await kv.set(inboxKey(me), updated, { ex:60*60*24*90 });
         await kv.set(seenKey(me), Date.now(), { ex:60*60*24*90 });
+        return res.status(200).json({ ok:true });
+      } catch(e) { return res.status(500).json({ error:'Failed' }); }
+    }
+
+    // Αφαίρεση στοιχείου ΜΟΝΟ από τα εισερχόμενα του παραλήπτη (ο αποστολέας και το αρχείο του δεν επηρεάζονται)
+    if (action === 'removeInbox') {
+      if (!fileId) return res.status(400).json({ error:'Missing fileId' });
+      try {
+        const inbox = await kv.get(inboxKey(me)) || [];
+        const kept = inbox.filter(i => !(i.fileId === fileId && (!fromEmail || i.fromEmail === fromEmail)));
+        await kv.set(inboxKey(me), kept, { ex:60*60*24*90 });
         return res.status(200).json({ ok:true });
       } catch(e) { return res.status(500).json({ error:'Failed' }); }
     }
