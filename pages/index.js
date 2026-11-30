@@ -8,9 +8,9 @@ import StartHub from '../components/StartHub';
 // ── Energy Insights palette (από το παλιό ΛΕΒΙΑΘΑΝ) ──
 const PALETTE = {
   // Ύφος Claude: κρεμ χαρτί, τερακότα έμφαση, φασκόμηλο (ίδιοι τόνοι με την Αρχική / StartHub)
-  cream:   { bg:'#f0ede4', bgSoft:'#faf9f5', accent:'#e8e4d8', text:'#2f2b22', deep:'#6b6455' },
-  peach:   { bg:'#f6e6de', bgSoft:'#fcf6f2', accent:'#ecd3c6', text:'#2f2b22', deep:'#c96442' },
-  mustard: { bg:'#e8efe4', bgSoft:'#f5f8f2', accent:'#d3dfcd', text:'#2f2b22', deep:'#5f7a5a' },
+  cream:   { bg:'var(--soft2)', bgSoft:'var(--paper)', accent:'var(--line)', text:'var(--ink)', deep:'var(--muted)' },
+  peach:   { bg:'var(--accentSoft)', bgSoft:'var(--accentFaint)', accent:'var(--accentLine)', text:'var(--ink)', deep:'var(--accent)' },
+  mustard: { bg:'var(--sageSoft)', bgSoft:'var(--sageFaint)', accent:'var(--sageLine)', text:'var(--ink)', deep:'var(--sage)' },
 };
 const TONES = ['cream', 'peach', 'mustard'];
 
@@ -32,10 +32,10 @@ const SUGGESTED_URLS = [
   { name:'Μελίσπη – Ψηφιακή Βιβλιοθήκη', url:'https://melispe.gr' },
 ];
 const TAG_COLORS = [
-  { bg:'#ede9fe', text:'#6d28d9' }, { bg:'#dcfce7', text:'#15803d' },
+  { bg:'#ede9fe', text:'#6d28d9' }, { bg:'#dcfce7', text:'var(--okInk)' },
   { bg:'#fef3c7', text:'#b45309' }, { bg:'#dbeafe', text:'#1d4ed8' },
   { bg:'#fce7f3', text:'#9d174d' }, { bg:'#e0f2fe', text:'#0369a1' },
-  { bg:'#f3f4f6', text:'#374151' },
+  { bg:'var(--soft)', text:'var(--ink)' },
 ];
 const tagColor = (tag) => TAG_COLORS[Math.abs([...tag].reduce((a,c)=>a+c.charCodeAt(0),0)) % TAG_COLORS.length];
 
@@ -95,7 +95,7 @@ function showPrintToast(text = '⏳ Προετοιμασία εκτύπωσης�
   if (typeof document === 'undefined') return;
   const el = document.createElement('div');
   el.textContent = text;
-  el.style.cssText = 'position:fixed;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,0.25);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;';
+  el.style.cssText = 'position:fixed;bottom:calc(28px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,0.25);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;';
   document.body.appendChild(el);
   _printToastEl = el;
 }
@@ -248,8 +248,8 @@ const Icon = {
   newDoc:  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>,
   search:  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
   folder:  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>,
-  clock:   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={PALETTE.peach.deep} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
-  bolt:    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={PALETTE.mustard.deep} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>,
+  clock:   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color:PALETTE.peach.deep }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+  bolt:    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color:PALETTE.mustard.deep }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>,
   collapseL:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>,
   collapseR:<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>,
   live:    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16.24 7.76a6 6 0 010 8.49"/><path d="M7.76 16.24a6 6 0 010-8.49"/><path d="M19.07 4.93a10 10 0 010 14.14"/><path d="M4.93 19.07a10 10 0 010-14.14"/></svg>,
@@ -273,16 +273,16 @@ function EmbedFrame({ src, title, style }) {
         onError={() => setBlocked(true)} />
       {blocked && (
         <div style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', background:'rgba(255,255,255,0.95)', gap:12 }}>
-          <div style={{ fontSize:14, color:'#666', textAlign:'center', maxWidth:280 }}>Ο ιστότοπος δεν επιτρέπει ενσωμάτωση σε πλαίσιο.</div>
+          <div style={{ fontSize:14, color:'var(--muted)', textAlign:'center', maxWidth:280 }}>Ο ιστότοπος δεν επιτρέπει ενσωμάτωση σε πλαίσιο.</div>
           <button onClick={() => window.open(src, '_blank')}
-            style={{ padding:'10px 22px', borderRadius:12, border:'1.5px solid #8a7d4a', background:PALETTE.cream.bgSoft, color:'#5c4a1e', fontSize:13, fontWeight:600, cursor:'pointer' }}>
+            style={{ padding:'10px 22px', borderRadius:12, border:'1.5px solid var(--olive)', background:PALETTE.cream.bgSoft, color:'var(--ink2)', fontSize:13, fontWeight:600, cursor:'pointer' }}>
             Άνοιγμα σε νέο παράθυρο ↗
           </button>
         </div>
       )}
       {!blocked && (
         <button onClick={() => window.open(src, '_blank')}
-          style={{ position:'absolute', bottom:10, right:10, padding:'6px 14px', borderRadius:10, border:'1px solid rgba(0,0,0,0.15)', background:'rgba(255,255,255,0.9)', color:'#555', fontSize:11, fontWeight:600, cursor:'pointer', boxShadow:'0 1px 4px rgba(0,0,0,0.1)', zIndex:2 }}>
+          style={{ position:'absolute', bottom:10, right:10, padding:'6px 14px', borderRadius:10, border:'1px solid rgba(0,0,0,0.15)', background:'rgba(255,255,255,0.9)', color:'var(--ink2)', fontSize:11, fontWeight:600, cursor:'pointer', boxShadow:'0 1px 4px rgba(0,0,0,0.1)', zIndex:2 }}>
           ↗ Νέο παράθυρο
         </button>
       )}
@@ -381,6 +381,7 @@ export default function Home() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [minLoadDone, setMinLoadDone] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [themePref, setThemePref] = useState('auto'); // auto | light | dark
   const [walletActive, setWalletActive] = useState(null);
   const [statActive, setStatActive] = useState(null);
   const [activeView, setActiveView] = useState('start'); // start (Αρχική) | home (Βιβλιοθήκη) | folder | favorites | newFiles | tagSearch | netBuilder
@@ -622,10 +623,36 @@ export default function Home() {
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
+    try { setThemePref(localStorage.getItem('lev_theme') || 'auto'); } catch {}
     check();
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
   }, []);
+
+  // ── Θέμα: Αυτόματο (όπως η συσκευή) · Φωτεινό · Νυχτερινό — ισχύει μόνο σε αυτή τη σελίδα ──
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const t = themePref === 'auto' ? (mq.matches ? 'dark' : 'light') : themePref;
+      document.documentElement.dataset.theme = t;
+      const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'dark' ? '#1f1e1d' : '#f3f1ea';
+    };
+    apply();
+    mq.addEventListener?.('change', apply);
+    return () => { mq.removeEventListener?.('change', apply); };
+  }, [themePref]);
+  useEffect(() => () => { delete document.documentElement.dataset.theme; }, []);
+  const cycleTheme = () => {
+    const order = ['auto', 'light', 'dark'];
+    const n = order[(order.indexOf(themePref) + 1) % order.length];
+    setThemePref(n); try { localStorage.setItem('lev_theme', n); } catch {}
+  };
+  const themeLabel = themePref === 'dark' ? 'Νυχτερινό' : themePref === 'light' ? 'Φωτεινό' : 'Αυτόματο';
+  const themeIcon = themePref === 'dark'
+    ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>
+    : themePref === 'light'
+      ? <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>
+      : <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor"/></svg>;
 
   useEffect(() => { currentNetRef.current = currentNetwork; }, [currentNetwork]);
   useEffect(() => { networksRef.current = networks; }, [networks]);
@@ -2275,7 +2302,7 @@ export default function Home() {
             borderRadius:22, cursor:'pointer',
             padding:'20px 22px',
             minHeight:115,
-            background:'#ffffff', border:'1px solid #e8e4d8',
+            background:'var(--card)', border:'1px solid var(--line)',
             boxShadow: isExpanded
               ? '0 14px 44px rgba(0,0,0,0.20), 0 4px 12px rgba(0,0,0,0.12)'
               : hasExpanded && !isExpanded
@@ -2336,9 +2363,9 @@ export default function Home() {
     return (
       <div style={S.loading}>
         <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-        <img src="/logo-hub.png" alt="Leviathan" style={{ height:'110px', marginBottom:'48px', objectFit:'contain' }} />
+        <img className="lg-l" src="/logo-hub.png" alt="Leviathan" style={{ height:'110px', marginBottom:'48px', objectFit:'contain' }} /><img className="lg-d" src="/logo-hub-dark.png" alt="Leviathan" style={{ height:'110px', marginBottom:'48px', objectFit:'contain' }} />
         <div style={S.spinner} />
-        <div style={{ fontSize:'14px', color:'#7a7464' }}>Φόρτωση ΛΕΒΙΑΘΑΝ Cloud...</div>
+        <div style={{ fontSize:'14px', color:'var(--muted)' }}>Φόρτωση ΛΕΒΙΑΘΑΝ Cloud...</div>
       </div>
     );
   }
@@ -2460,14 +2487,16 @@ export default function Home() {
     <div style={S.app}>
       <style>{`
         *{box-sizing:border-box;}
-        html,body{margin:0;padding:0;}
-        .ch:hover{transform:translateY(-1px);border-color:#d9d3c1!important;box-shadow:0 4px 14px rgba(60,50,30,0.06)!important;}
+        html,body{margin:0;padding:0;background:var(--paper);}
+        input,textarea,select{color:var(--ink);background-color:var(--card);}
+        input::placeholder,textarea::placeholder{color:var(--faint);}
+        .ch:hover{transform:translateY(-1px);border-color:var(--lineHi)!important;box-shadow:0 4px 14px rgba(60,50,30,0.06)!important;}
         @media(hover:hover) and (min-width:768px){ .folder-ch{transition:filter 0.15s, transform 0.2s, box-shadow 0.2s;} .folder-ch:hover{filter:brightness(0.94);} }
-        .nav-h:hover{background:#ebe7dc!important;color:#2f2b22!important;}
-        .ri-h:hover{background:#f6f3ec!important;}
-        .del-h:hover{background:#fde8e8!important;color:#dc2626!important;border-color:#f5c6c6!important;}
+        .nav-h:hover{background:var(--soft2)!important;color:var(--ink)!important;}
+        .ri-h:hover{background:var(--soft)!important;}
+        .del-h:hover{background:var(--badSoft)!important;color:#dc2626!important;border-color:#f5c6c6!important;}
         .tag-chip:hover .tag-x{opacity:1!important;}
-        input:focus,textarea:focus{border-color:#c96442!important;outline:none;box-shadow:0 0 0 3px rgba(201,100,66,0.12)!important;}
+        input:focus,textarea:focus{border-color:var(--accent)!important;outline:none;box-shadow:0 0 0 3px rgba(201,100,66,0.12)!important;}
         .wallet-card{transition:all 0.35s cubic-bezier(.4,0,.2,1);}
         .wallet-card:active{transform:scale(0.97)!important;}
         .btm-item{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:4px 0;min-width:0;flex:1;}
@@ -2479,7 +2508,7 @@ export default function Home() {
       {!isMobile && (
       <aside style={{ ...S.sidebar, width: sidebarCollapsed ? 70 : 260 }}>
         <div style={{ ...S.sidebarHeader, ...(sidebarCollapsed ? {} : { position:'relative', justifyContent:'center' }) }}>
-          {!sidebarCollapsed && <img src="/logo-hub.png" alt="Leviathan" style={{ height:'84px', maxWidth:200, objectFit:'contain' }} />}
+          {!sidebarCollapsed && <><img className="lg-l" src="/logo-hub.png" alt="Leviathan" style={{ height:'84px', maxWidth:200, objectFit:'contain' }} /><img className="lg-d" src="/logo-hub-dark.png" alt="Leviathan" style={{ height:'84px', maxWidth:200, objectFit:'contain' }} /></>}
           <button onClick={() => setSidebarCollapsed(!sidebarCollapsed)} style={{ ...S.collapseBtn, ...(sidebarCollapsed ? {} : { position:'absolute', top:10, right:10 }) }}>
             {sidebarCollapsed ? Icon.collapseR : Icon.collapseL}
           </button>
@@ -2519,6 +2548,10 @@ export default function Home() {
               {Icon.logout}
             </button>
             {!sidebarCollapsed && <span style={{ fontSize:11, color:'#dc2626', cursor:'pointer', fontWeight:500 }} onClick={() => signOut({ callbackUrl:'/login' })}>Αποσύνδεση</span>}
+            <button onClick={cycleTheme} className="nav-h" title={'Θέμα: ' + themeLabel}
+              style={{ marginLeft: sidebarCollapsed ? 0 : 'auto', marginRight: sidebarCollapsed ? 0 : 6, height:30, minWidth:30, padding: sidebarCollapsed ? 0 : '0 10px', borderRadius:999, border:'1px solid var(--line)', background:'var(--card)', color:'var(--ink2)', display:'flex', alignItems:'center', justifyContent:'center', gap:6, cursor:'pointer', fontSize:11.5 }}>
+              {themeIcon}{!sidebarCollapsed && <span>{themeLabel}</span>}
+            </button>
           </div>
         </div>
       </aside>
@@ -2526,15 +2559,15 @@ export default function Home() {
 
       {/* ── Bottom Bar (mobile only) ── */}
       {isMobile && (
-        <nav style={{ position:'fixed', bottom:0, left:0, right:0, height:58, background:'#f3f1ea', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid #e8e4d8', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
-          <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'#c96442':'#7a7464', position:'relative' }}>
+        <nav style={{ position:'fixed', bottom:0, left:0, right:0, height:58, background:'var(--side)', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid var(--line)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
+          <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'var(--accent)':'var(--muted)', position:'relative' }}>
             {Icon.home}<span style={{ fontSize:10 }}>Αρχική</span>
             {liveCenterCode && <span style={{ position:'absolute', top:2, right:'30%', width:8, height:8, borderRadius:'50%', background:'#16a34a', animation:'pulse-live 1.5s infinite' }} />}
           </button>
-          <button className="btm-item" onClick={goHome} style={{ color: activeView==='home'?'#c96442':'#7a7464' }}>
+          <button className="btm-item" onClick={goHome} style={{ color: activeView==='home'?'var(--accent)':'var(--muted)' }}>
             {Icon.book}<span style={{ fontSize:10 }}>Βιβλιοθήκη</span>
           </button>
-          <button className="btm-item" onClick={openNetwork} style={{ color: activeView==='network'?'#c96442':'#7a7464', position:'relative' }}>
+          <button className="btm-item" onClick={openNetwork} style={{ color: activeView==='network'?'var(--accent)':'var(--muted)', position:'relative' }}>
             {Icon.net}<span style={{ fontSize:10 }}>Δίκτυο</span>
             {((networkData.received?.length||0)+unseenTotal) > 0 && (
               <span style={{ position:'absolute', top:0, right:4, background:'#dc2626', color:'#fff', borderRadius:'50%', minWidth:14, height:14, fontSize:9, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center' }}>
@@ -2542,10 +2575,10 @@ export default function Home() {
               </span>
             )}
           </button>
-          <button className="btm-item" onClick={openApps} style={{ color: activeView==='apps'?'#c96442':'#7a7464' }}>
+          <button className="btm-item" onClick={openApps} style={{ color: activeView==='apps'?'var(--accent)':'var(--muted)' }}>
             {Icon.apps}<span style={{ fontSize:10 }}>Εφαρμογές</span>
           </button>
-          <button className="btm-item" onClick={openMessages} style={{ color: activeView==='messages'?'#c96442':'#7a7464', position:'relative' }}>
+          <button className="btm-item" onClick={openMessages} style={{ color: activeView==='messages'?'var(--accent)':'var(--muted)', position:'relative' }}>
             {Icon.send}<span style={{ fontSize:10 }}>Εισερχ./Απεστ.</span>
             {unseenTotal > 0 && (
               <span style={{ position:'absolute', top:0, right:4, background:'#dc2626', color:'#fff', borderRadius:'50%', minWidth:14, height:14, fontSize:9, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center' }}>{unseenTotal}</span>
@@ -2561,6 +2594,12 @@ export default function Home() {
       <main style={{ ...S.main, marginLeft: isMobile ? 0 : (sidebarCollapsed ? 70 : 260), paddingBottom: isMobile ? 68 : 0 }}>
         <div style={{ ...S.container, padding: isMobile ? '16px 12px' : '24px 16px' }}>
 
+          {isMobile && activeView === 'start' && (
+            <button onClick={cycleTheme} title={'Θέμα: ' + themeLabel}
+              style={{ position:'absolute', top:'calc(10px + env(safe-area-inset-top, 0px))', right:12, zIndex:5, height:32, padding:'0 11px', borderRadius:999, border:'1px solid var(--line)', background:'var(--card)', color:'var(--ink2)', display:'flex', alignItems:'center', gap:6, cursor:'pointer', fontSize:12 }}>
+              {themeIcon}<span>{themeLabel}</span>
+            </button>
+          )}
           {/* ΑΡΧΙΚΗ — «Τι θα ετοιμάσουμε σήμερα;» */}
           {activeView === 'start' && (
             <StartHub onUpload={async (list, fid) => { await uploadFilesTo(list, fid); const fl = folders.find((f) => f.id === fid); if (fl) openFolderView(fl); }}
@@ -2631,7 +2670,7 @@ export default function Home() {
                       const p = PALETTE[s.tone];
                       return (
                         <div key={s.view} className="ch" onClick={() => setActiveView(s.view)}
-                          style={{ ...S.statCard, cursor:'pointer', background:'#ffffff', border:'1px solid #e8e4d8' }}>
+                          style={{ ...S.statCard, cursor:'pointer', background:'var(--card)', border:'1px solid var(--line)' }}>
                           <div style={S.statInner}>
                             <div>
                               <div style={{ ...S.statLabel, color:p.text }}>{s.label}</div>
@@ -2651,7 +2690,7 @@ export default function Home() {
                         const p = PALETTE[TONES[i % TONES.length]];
                         return (
                           <div key={fld.id} className="ch folder-ch" onClick={() => openFolderView(fld)}
-                            style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
+                            style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
                             <div style={S.folderTop}>
                               <div style={{ ...S.folderIcon, background:p.accent, color:p.deep }}>{Icon.folder}</div>
                             </div>
@@ -2683,7 +2722,7 @@ export default function Home() {
                       {recentFiles.length === 0
                         ? <div style={S.empty}>Δεν έχεις ανοίξει αρχεία ακόμα</div>
                         : recentFiles.map((f, idx) => (
-                          <div key={f.id} className="ri-h" style={{ ...S.recentItem, borderBottom: idx<recentFiles.length-1?'1px solid #f0f0f0':'none' }} onClick={() => openViewer(f)}>
+                          <div key={f.id} className="ri-h" style={{ ...S.recentItem, borderBottom: idx<recentFiles.length-1?'1px solid var(--line)':'none' }} onClick={() => openViewer(f)}>
                             <span style={{ fontSize:16, flexShrink:0 }}>📄</span>
                             <div style={S.recentInfo}><div style={S.recentTitle}>{trunc(f.name, isMobile ? 15 : 30)}</div></div>
                             <button onClick={(e)=>{e.stopPropagation();setQrFile(f);}} style={{ ...btn('mini'), padding:'3px 5px', flexShrink:0 }} title="QR">{QrIcon}</button>
@@ -2697,7 +2736,7 @@ export default function Home() {
                       {popularFiles.length === 0
                         ? <div style={S.empty}>Άνοιξε μερικά αρχεία για να εμφανιστούν εδώ</div>
                         : popularFiles.map((f, idx) => (
-                          <div key={f.id} className="ri-h" style={{ ...S.recentItem, borderBottom: idx<popularFiles.length-1?'1px solid #f0f0f0':'none' }} onClick={() => openViewer(f)}>
+                          <div key={f.id} className="ri-h" style={{ ...S.recentItem, borderBottom: idx<popularFiles.length-1?'1px solid var(--line)':'none' }} onClick={() => openViewer(f)}>
                             <div style={{ width:24, height:24, borderRadius:8, background:PALETTE.mustard.bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, fontSize:11, fontWeight:700, color:PALETTE.mustard.deep }}>{f.openCount}</div>
                             <div style={S.recentInfo}><div style={S.recentTitle}>{trunc(f.name, isMobile ? 15 : 30)}</div></div>
                             <button onClick={(e)=>{e.stopPropagation();setQrFile(f);}} style={{ ...btn('mini'), padding:'3px 5px', flexShrink:0 }} title="QR">{QrIcon}</button>
@@ -2737,7 +2776,7 @@ export default function Home() {
                 <input ref={uploadRef} type="file" multiple onChange={onUpload} style={{ display:'none' }} />
               </div>
               <input type="search" placeholder="Αναζήτηση με όνομα ή ετικέτα στον φάκελο…" value={folderSearch} onChange={(e)=>setFolderSearch(e.target.value)}
-                style={{ width:'100%', padding:'10px 14px', border:'1px solid #ebebeb', borderRadius:12, fontSize: isMobile ? 16 : 13, background:'#fff', marginBottom:12 }} />
+                style={{ width:'100%', padding:'10px 14px', border:'1px solid var(--line)', borderRadius:12, fontSize: isMobile ? 16 : 13, background:'var(--card)', marginBottom:12 }} />
               {/* Διαχείριση φακέλου (μόνο desktop) — μέσα στον φάκελο για αποφυγή κατά λάθος πατήματος */}
               {!isMobile && !openFolder.isApps && (
                 <div style={{ display:'flex', gap:8, marginBottom:14 }}>
@@ -2801,9 +2840,9 @@ export default function Home() {
                 ) : (
                 <button onClick={() => router.push(ghOpenFolder === MY_APPS && myAppsSub ? '/creator?folder=' + encodeURIComponent(myAppsSub.id) : '/creator')} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap' }} title="Δημιουργία εφαρμογής από πρότυπο">＋ Νέα εφαρμογή</button>
                 )}
-                {!(isMobile && (ghOpenFolder === MEDIA || isExt)) && <span style={{ fontSize:11, fontWeight:700, color:'#8a7d4a', background:'#efe9d5', padding:'4px 10px', borderRadius:999, whiteSpace:'nowrap' }}>{(ghOpenFolder === MY_APPS || ghOpenFolder === MEDIA || isExt) ? '⭐ Drive' : '⚡ GitHub'}</span>}
+                {!(isMobile && (ghOpenFolder === MEDIA || isExt)) && <span style={{ fontSize:11, fontWeight:700, color:'var(--olive)', background:'var(--line)', padding:'4px 10px', borderRadius:999, whiteSpace:'nowrap' }}>{(ghOpenFolder === MY_APPS || ghOpenFolder === MEDIA || isExt) ? '⭐ Drive' : '⚡ GitHub'}</span>}
               </div>
-              <p style={{ fontSize:13, color:'#6b6b80', marginTop:-8, marginBottom:14 }}>
+              <p style={{ fontSize:13, color:'var(--muted)', marginTop:-8, marginBottom:14 }}>
                 {isExt
                   ? 'Εφαρμογές άλλων δημιουργών: ανέβασε ένα αρχείο HTML ή πρόσθεσε τη διεύθυνσή τους. Βρίσκονται στον φάκελο «Εφαρμογές / Ξένες εφαρμογές» του Google Drive.'
                   : ghOpenFolder === MEDIA
@@ -2813,11 +2852,11 @@ export default function Home() {
                   : 'Οι εφαρμογές φορτώνονται αυτόματα από το GitHub (φάκελος public/apps). Ανέβασε ένα .html σε υποφάκελο και, μετά το deploy, εμφανίζεται εδώ.'}
               </p>
               <input type="search" placeholder={ghOpenFolder === MEDIA ? 'Αναζήτηση στα πολυμέσα…' : isExt ? 'Αναζήτηση στις ξένες εφαρμογές…' : 'Αναζήτηση εφαρμογής…'} value={ghSearch} onChange={(e) => setGhSearch(e.target.value)}
-                style={{ width:'100%', padding:'10px 14px', border:'1px solid #ebebeb', borderRadius:12, fontSize: isMobile ? 16 : 13, background:'#fff', marginBottom:20 }} />
+                style={{ width:'100%', padding:'10px 14px', border:'1px solid var(--line)', borderRadius:12, fontSize: isMobile ? 16 : 13, background:'var(--card)', marginBottom:20 }} />
               {ghApps === null ? <div style={S.empty}>Φόρτωση…</div> : (
                 <>
                   {ghAppsError && (
-                    <div style={{ padding:'10px 14px', background:'#fef2f2', border:'1px solid #fecaca', color:'#b91c1c', borderRadius:12, fontSize:12, marginBottom:16 }}>
+                    <div style={{ padding:'10px 14px', background:'var(--badSoft)', border:'1px solid #fecaca', color:'var(--badInk)', borderRadius:12, fontSize:12, marginBottom:16 }}>
                       Δεν βρέθηκε το apps-manifest.json. Βεβαιώσου ότι υπάρχει το scripts/generate-apps-manifest.js και το «prebuild» στο package.json.
                     </div>
                   )}
@@ -2825,12 +2864,12 @@ export default function Home() {
                     <div style={{ ...S.cardsGrid, marginBottom: scope.length ? 22 : 0 }}>
                       {/* Πρώτη κάρτα: οι εφαρμογές του χρήστη (Drive) */}
                       <div className="ch" onClick={() => setGhOpenFolder(MY_APPS)}
-                        style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
+                        style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
                         <div style={S.folderTop}>
                           <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep, fontSize:18 }}>⭐</div>
                         </div>
-                        <h3 style={{ ...S.folderTitle, color:'#3d3a2e' }}>Οι εφαρμογές μου</h3>
-                        <p style={{ ...S.folderDesc, color:'#3d3a2e', opacity:0.6 }}>Google Drive · {myApps.length} {myApps.length === 1 ? 'εφαρμογή' : 'εφαρμογές'}{mySubs.length ? ' · ' + mySubs.length + (mySubs.length === 1 ? ' φάκελος' : ' φάκελοι') : ''}</p>
+                        <h3 style={{ ...S.folderTitle, color:'var(--ink)' }}>Οι εφαρμογές μου</h3>
+                        <p style={{ ...S.folderDesc, color:'var(--ink)', opacity:0.6 }}>Google Drive · {myApps.length} {myApps.length === 1 ? 'εφαρμογή' : 'εφαρμογές'}{mySubs.length ? ' · ' + mySubs.length + (mySubs.length === 1 ? ' φάκελος' : ' φάκελοι') : ''}</p>
                         <div style={{ ...S.folderFoot, borderTopColor:PALETTE.mustard.accent }}>
                           <button style={{ ...S.linkBtn, color:PALETTE.mustard.deep }}>Άνοιγμα φακέλου →</button>
                         </div>
@@ -2838,12 +2877,12 @@ export default function Home() {
                       {/* Δεύτερη κάρτα: «Πολυμέσα» (Drive: Εφαρμογές / Πολυμέσα) */}
                       {mediaFolderId && (
                         <div className="ch" onClick={() => { setGhOpenFolder(MEDIA); setGhSearch(''); }}
-                          style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
+                          style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
                           <div style={S.folderTop}>
                             <div style={{ ...S.folderIcon, background:PALETTE.peach.bg, color:PALETTE.peach.deep, fontSize:18 }}>🎬</div>
                           </div>
-                          <h3 style={{ ...S.folderTitle, color:'#3d3a2e' }}>Πολυμέσα</h3>
-                          <p style={{ ...S.folderDesc, color:'#3d3a2e', opacity:0.6 }}>Βίντεο · σύνδεσμοι · {mediaFiles.length} {mediaFiles.length === 1 ? 'στοιχείο' : 'στοιχεία'}</p>
+                          <h3 style={{ ...S.folderTitle, color:'var(--ink)' }}>Πολυμέσα</h3>
+                          <p style={{ ...S.folderDesc, color:'var(--ink)', opacity:0.6 }}>Βίντεο · σύνδεσμοι · {mediaFiles.length} {mediaFiles.length === 1 ? 'στοιχείο' : 'στοιχεία'}</p>
                           <div style={{ ...S.folderFoot, borderTopColor:PALETTE.peach.accent }}>
                             <button style={{ ...S.linkBtn, color:PALETTE.peach.deep }}>Άνοιγμα φακέλου →</button>
                           </div>
@@ -2852,27 +2891,27 @@ export default function Home() {
                       {/* Τρίτη κάρτα: «Ξένες εφαρμογές» (Drive: Εφαρμογές / Ξένες εφαρμογές) */}
                       {extFolderId && (
                         <div className="ch" onClick={() => { setGhOpenFolder(EXT); setGhSearch(''); }}
-                          style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
+                          style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
                           <div style={S.folderTop}>
-                            <div style={{ ...S.folderIcon, background:'#dbe9ee', color:'#3d6b7a', fontSize:18 }}>🌍</div>
+                            <div style={{ ...S.folderIcon, background:'var(--tealSoft)', color:'var(--teal)', fontSize:18 }}>🌍</div>
                           </div>
-                          <h3 style={{ ...S.folderTitle, color:'#3d3a2e' }}>Ξένες εφαρμογές</h3>
-                          <p style={{ ...S.folderDesc, color:'#3d3a2e', opacity:0.6 }}>HTML · διευθύνσεις · {extFiles.length} {extFiles.length === 1 ? 'εφαρμογή' : 'εφαρμογές'}</p>
+                          <h3 style={{ ...S.folderTitle, color:'var(--ink)' }}>Ξένες εφαρμογές</h3>
+                          <p style={{ ...S.folderDesc, color:'var(--ink)', opacity:0.6 }}>HTML · διευθύνσεις · {extFiles.length} {extFiles.length === 1 ? 'εφαρμογή' : 'εφαρμογές'}</p>
                           <div style={{ ...S.folderFoot, borderTopColor:'#c3d8df' }}>
-                            <button style={{ ...S.linkBtn, color:'#3d6b7a' }}>Άνοιγμα φακέλου →</button>
+                            <button style={{ ...S.linkBtn, color:'var(--teal)' }}>Άνοιγμα φακέλου →</button>
                           </div>
                         </div>
                       )}
                       {ghFolders.map((fl) => (
                         <div key={fl.name} className="ch" onClick={() => setGhOpenFolder(fl.name)}
-                          style={{ ...S.folderCard, background:'#fbfaf4', border:'1.5px dashed #c9bd93' }}>
+                          style={{ ...S.folderCard, background:'var(--soft)', border:'1.5px dashed #c9bd93' }}>
                           <div style={S.folderTop}>
-                            <div style={{ ...S.folderIcon, background:'#efe9d5', color:'#8a7d4a' }}>{Icon.folder}</div>
+                            <div style={{ ...S.folderIcon, background:'var(--line)', color:'var(--olive)' }}>{Icon.folder}</div>
                           </div>
-                          <h3 style={{ ...S.folderTitle, color:'#3d3a2e' }}>📂 {trunc(fl.name, 24)}</h3>
-                          <p style={{ ...S.folderDesc, color:'#3d3a2e', opacity:0.6 }}>Υποφάκελος GitHub · {(fl.apps || []).length} εφαρμογές</p>
-                          <div style={{ ...S.folderFoot, borderTopColor:'#e5ddc2' }}>
-                            <button style={{ ...S.linkBtn, color:'#8a7d4a' }}>Άνοιγμα φακέλου →</button>
+                          <h3 style={{ ...S.folderTitle, color:'var(--ink)' }}>📂 {trunc(fl.name, 24)}</h3>
+                          <p style={{ ...S.folderDesc, color:'var(--ink)', opacity:0.6 }}>Υποφάκελος GitHub · {(fl.apps || []).length} εφαρμογές</p>
+                          <div style={{ ...S.folderFoot, borderTopColor:'var(--line)' }}>
+                            <button style={{ ...S.linkBtn, color:'var(--olive)' }}>Άνοιγμα φακέλου →</button>
                           </div>
                         </div>
                       ))}
@@ -2881,7 +2920,7 @@ export default function Home() {
                   {(ghOpenFolder === MEDIA || isExt) ? (
                     (isExt ? extScope : mediaScope).length === 0
                       ? <div style={S.empty}>{q ? 'Κανένα στοιχείο δεν ταιριάζει στην αναζήτηση.' : isExt
-                          ? <>Ο φάκελος είναι άδειος. <button onClick={() => extUploadRef.current?.click()} style={{ ...S.linkBtn, color:'#3d6b7a' }}>⬆️ Ανέβασμα HTML</button> · <button onClick={() => addMediaLink(extFolderId)} style={{ ...S.linkBtn, color:'#3d6b7a' }}>＋ Διεύθυνση</button></>
+                          ? <>Ο φάκελος είναι άδειος. <button onClick={() => extUploadRef.current?.click()} style={{ ...S.linkBtn, color:'var(--teal)' }}>⬆️ Ανέβασμα HTML</button> · <button onClick={() => addMediaLink(extFolderId)} style={{ ...S.linkBtn, color:'var(--teal)' }}>＋ Διεύθυνση</button></>
                           : <>Ο φάκελος είναι άδειος. <button onClick={() => addMediaLink()} style={{ ...S.linkBtn, color:PALETTE.peach.deep }}>＋ Σύνδεσμος</button></>}</div>
                       : <div style={S.cardsGrid}>
                           {(isExt ? extScope : mediaScope).map((f) => {
@@ -2890,15 +2929,15 @@ export default function Home() {
                             // Ξένη εφαρμογή HTML: άνοιγμα σε ξεχωριστή σελίδα μέσω /api/file (όπως «Οι εφαρμογές μου»)
                             const openUrl = link ? f.linkUrl : isExt ? '/api/file/' + f.id : `https://drive.google.com/file/d/${f.id}/view`;
                             return (
-                              <div key={f.id} className="ch" style={{ ...S.folderCard, background:'#fff' }}>
+                              <div key={f.id} className="ch" style={{ ...S.folderCard, background:'var(--card)' }}>
                                 <div style={S.folderTop}>
-                                  <div style={{ ...S.folderIcon, background: isExt ? '#dbe9ee' : PALETTE.peach.bg, color: isExt ? '#3d6b7a' : PALETTE.peach.deep, fontSize:18 }}>{isExt ? (link ? '🌐' : '⚡') : mediaIcon(f)}</div>
+                                  <div style={{ ...S.folderIcon, background: isExt ? 'var(--tealSoft)' : PALETTE.peach.bg, color: isExt ? 'var(--teal)' : PALETTE.peach.deep, fontSize:18 }}>{isExt ? (link ? '🌐' : '⚡') : mediaIcon(f)}</div>
                                   <button onClick={(e) => { e.stopPropagation(); setQrFile(link ? { id: f.id, name: mediaDisplayName(f), _ghUrl: f.linkUrl } : f); }} title="QR"
-                                    style={{ background:'transparent', border:'none', cursor:'pointer', color:'#8a7d4a', padding:2 }}>{QrIcon}</button>
+                                    style={{ background:'transparent', border:'none', cursor:'pointer', color:'var(--olive)', padding:2 }}>{QrIcon}</button>
                                 </div>
                                 <h3 style={S.folderTitle}>{trunc(mediaDisplayName(f), 42)}</h3>
                                 <p style={{ ...S.folderDesc, opacity:0.55, fontSize:11, wordBreak:'break-all' }}>{isExt && !link ? 'Αρχείο HTML' : mediaKind(f)}</p>
-                                <div style={{ ...S.folderFoot, borderTopColor:'#f0f0f0', display:'flex', gap:6, flexWrap:'wrap' }}>
+                                <div style={{ ...S.folderFoot, borderTopColor:'var(--line)', display:'flex', gap:6, flexWrap:'wrap' }}>
                                   <button onClick={() => {
                                     fetch('/api/registry', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: f.id, recordOpen: true }) }).catch(()=>{});
                                     window.open(openUrl, '_blank');
@@ -2907,8 +2946,8 @@ export default function Home() {
                                   <button onClick={() => link ? togglePublishLink(f) : togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
                                     title="Διαμοιρασμός σε μαθητές/συνδέσεις">{lbl || '👤 Διαμοιρασμός'}</button>
-                                  <button onClick={() => renameFile(f)} style={{ ...btn('mini'), color:'#8a7d4a' }} title="Μετονομασία">✎</button>
-                                  <button onClick={() => removeMediaItem(f)} className="del-h" style={{ ...btn('mini'), color:'#999' }} title="Αφαίρεση">✕</button>
+                                  <button onClick={() => renameFile(f)} style={{ ...btn('mini'), color:'var(--olive)' }} title="Μετονομασία">✎</button>
+                                  <button onClick={() => removeMediaItem(f)} className="del-h" style={{ ...btn('mini'), color:'var(--faint)' }} title="Αφαίρεση">✕</button>
                                 </div>
                               </div>
                             );
@@ -2921,12 +2960,12 @@ export default function Home() {
                         <div style={{ ...S.cardsGrid, marginBottom: myScope.length ? 22 : 0 }}>
                           {mySubs.map((sf) => (
                             <div key={sf.id} className="ch" onClick={() => setMyAppsSub({ id: sf.id, name: sf.name })}
-                              style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
+                              style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
                               <div style={S.folderTop}>
                                 <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep }}>{Icon.folder}</div>
                               </div>
-                              <h3 style={{ ...S.folderTitle, color:'#3d3a2e' }}>📂 {trunc(sf.name, 24)}</h3>
-                              <p style={{ ...S.folderDesc, color:'#3d3a2e', opacity:0.6 }}>{(() => { const n = myApps.filter((f) => f.folderId === sf.id).length; return n + (n === 1 ? ' εφαρμογή' : ' εφαρμογές'); })()}</p>
+                              <h3 style={{ ...S.folderTitle, color:'var(--ink)' }}>📂 {trunc(sf.name, 24)}</h3>
+                              <p style={{ ...S.folderDesc, color:'var(--ink)', opacity:0.6 }}>{(() => { const n = myApps.filter((f) => f.folderId === sf.id).length; return n + (n === 1 ? ' εφαρμογή' : ' εφαρμογές'); })()}</p>
                               <div style={{ ...S.folderFoot, borderTopColor:PALETTE.mustard.accent }}>
                                 <button style={{ ...S.linkBtn, color:PALETTE.mustard.deep }}>Άνοιγμα φακέλου →</button>
                               </div>
@@ -2946,26 +2985,26 @@ export default function Home() {
                             const sub = f.folderId !== appsFolderId ? files.find((x) => x.id === f.folderId) : null;
                             const lbl = shareLabel(f.visibility);
                             return (
-                              <div key={f.id} className="ch" style={{ ...S.folderCard, background:'#fff' }}>
+                              <div key={f.id} className="ch" style={{ ...S.folderCard, background:'var(--card)' }}>
                                 <div style={S.folderTop}>
                                   <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep, fontSize:18 }}>⚡</div>
                                   <button onClick={(e) => { e.stopPropagation(); setQrFile(f); }} title="QR"
-                                    style={{ background:'transparent', border:'none', cursor:'pointer', color:'#8a7d4a', padding:2 }}>{QrIcon}</button>
+                                    style={{ background:'transparent', border:'none', cursor:'pointer', color:'var(--olive)', padding:2 }}>{QrIcon}</button>
                                 </div>
                                 <h3 style={S.folderTitle}>{trunc(f.name.replace(/\.html?$/i, ''), 42)}</h3>
                                 <p style={{ ...S.folderDesc, opacity:0.55, fontSize:11 }}>{sub ? '📂 ' + sub.name : 'Εφαρμογές'}</p>
-                                <div style={{ ...S.folderFoot, borderTopColor:'#f0f0f0', display:'flex', gap:6, flexWrap:'wrap' }}>
+                                <div style={{ ...S.folderFoot, borderTopColor:'var(--line)', display:'flex', gap:6, flexWrap:'wrap' }}>
                                   <button onClick={() => {
                                     // Άνοιγμα σε ξεχωριστή σελίδα (όχι στο παράθυρο προβολής) — μέσω /api/file με το token του χρήστη
                                     fetch('/api/registry', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: f.id, recordOpen: true }) }).catch(()=>{});
                                     window.open('/api/file/' + encodeURIComponent(f.id), '_blank');
                                   }} style={{ ...btn('mini'), color:PALETTE.mustard.deep }}>Άνοιγμα ↗</button>
-                                  {f.creator && <button onClick={() => router.push('/creator?edit=' + encodeURIComponent(f.id))} style={{ ...btn('mini'), background:'#f6e6de', color:'#c96442', borderColor:'#ecd3c6' }} title="Επεξεργασία στον Δημιουργό εφαρμογών">✎ Επεξεργασία</button>}
+                                  {f.creator && <button onClick={() => router.push('/creator?edit=' + encodeURIComponent(f.id))} style={{ ...btn('mini'), background:'var(--accentSoft)', color:'var(--accent)', borderColor:'var(--accentLine)' }} title="Επεξεργασία στον Δημιουργό εφαρμογών">✎ Επεξεργασία</button>}
                                   <button onClick={() => addLiveItem({ kind:'file', id:f.id, name:f.name })} style={{ ...btn('mini'), color:'#5c7a3a' }}>➕ Live</button>
                                   <button onClick={() => togglePublish(f.id)}
                                     style={{ ...btn('mini'), color: lbl ? '#fff' : PALETTE.peach.deep, background: lbl ? '#16a34a' : undefined }}
                                     title="Διαμοιρασμός σε μαθητές/συνδέσεις">{lbl || '👤 Διαμοιρασμός'}</button>
-                                  <button onClick={() => renameFile(f)} style={{ ...btn('mini'), color:'#8a7d4a' }} title="Μετονομασία">✎</button>
+                                  <button onClick={() => renameFile(f)} style={{ ...btn('mini'), color:'var(--olive)' }} title="Μετονομασία">✎</button>
                                 </div>
                               </div>
                             );
@@ -2977,17 +3016,17 @@ export default function Home() {
                     : scope.length > 0 && (
                       <div style={S.cardsGrid}>
                         {scope.map((a) => (
-                          <div key={a.path} className="ch" style={{ ...S.folderCard, background:'#fff' }}>
+                          <div key={a.path} className="ch" style={{ ...S.folderCard, background:'var(--card)' }}>
                             <div style={S.folderTop}>
                               <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep, fontSize:18 }}>⚡</div>
                               <button onClick={(e) => { e.stopPropagation(); setQrFile({ id:'gh:' + a.path, name:a.name, _ghUrl:ghUrl(a) }); }} title="QR"
-                                style={{ background:'transparent', border:'none', cursor:'pointer', color:'#8a7d4a', padding:2 }}>{QrIcon}</button>
+                                style={{ background:'transparent', border:'none', cursor:'pointer', color:'var(--olive)', padding:2 }}>{QrIcon}</button>
                             </div>
                             <h3 style={S.folderTitle}>{trunc(a.name, 42)}</h3>
                             <p style={{ ...S.folderDesc, opacity:0.55, fontSize:11, wordBreak:'break-all' }}>{(a.folder ? a.folder + ' / ' : '') + a.path.split('/').slice(-1)[0]}</p>
-                            <div style={{ ...S.folderFoot, borderTopColor:'#f0f0f0', display:'flex', gap:6, flexWrap:'wrap' }}>
+                            <div style={{ ...S.folderFoot, borderTopColor:'var(--line)', display:'flex', gap:6, flexWrap:'wrap' }}>
                               <button onClick={() => window.open(ghUrl(a), '_blank')} style={{ ...btn('mini'), color:PALETTE.mustard.deep }}>Άνοιγμα ↗</button>
-                              <button onClick={() => copyGh(a)} style={{ ...btn('mini'), color: ghCopied === a.path ? '#16a34a' : '#555' }}>{ghCopied === a.path ? '✓ Αντιγράφηκε' : '🔗 Λινκ'}</button>
+                              <button onClick={() => copyGh(a)} style={{ ...btn('mini'), color: ghCopied === a.path ? '#16a34a' : 'var(--ink2)' }}>{ghCopied === a.path ? '✓ Αντιγράφηκε' : '🔗 Λινκ'}</button>
                               <button onClick={() => addLiveItem({ kind:'url', url:ghUrl(a), name:a.name })} style={{ ...btn('mini'), color:'#5c7a3a' }}>➕ Live</button>
                               {(() => {
                                 const av = ghAppVis['gh:' + a.path];
@@ -3016,7 +3055,7 @@ export default function Home() {
                 <button onClick={goHome} style={S.backBtn}>← Πίσω</button>
                 <div style={{ flex:1 }}>
                   <h1 style={S.pageTitle}>Δίκτυα Κειμένων</h1>
-                  <p style={{ fontSize:13, color:'#6b6b80', margin:0 }}>Δημιουργία δικτύου κειμένων · κριτηρίου · ενοποίηση αρχείων</p>
+                  <p style={{ fontSize:13, color:'var(--muted)', margin:0 }}>Δημιουργία δικτύου κειμένων · κριτηρίου · ενοποίηση αρχείων</p>
                 </div>
                 <button onClick={() => setShowNewNetForm(true)} style={{ ...btn('solid'), whiteSpace:'nowrap' }}>+ Νέο Δίκτυο</button>
               </div>
@@ -3026,14 +3065,14 @@ export default function Home() {
                 <div style={{ display:'flex', gap:10, alignItems:'center', marginBottom:24, padding:18, background:PALETTE.mustard.bgSoft, borderRadius:16, flexWrap:'wrap' }}>
                   <input autoFocus type="text" placeholder="Όνομα δικτύου…" value={newNetName} onChange={e => setNewNetName(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') createNetworkItem(); if (e.key === 'Escape') setShowNewNetForm(false); }}
-                    style={{ flex:1, minWidth:180, padding:'10px 16px', border:'1px solid ' + PALETTE.mustard.accent, borderRadius:10, fontSize:isMobile ? 16 : 14, background:'#fff' }} />
+                    style={{ flex:1, minWidth:180, padding:'10px 16px', border:'1px solid ' + PALETTE.mustard.accent, borderRadius:10, fontSize:isMobile ? 16 : 14, background:'var(--card)' }} />
                   <select value={newNetFolder} onChange={e => setNewNetFolder(e.target.value)}
-                    style={{ padding:'10px 14px', border:'1px solid ' + PALETTE.mustard.accent, borderRadius:10, fontSize:isMobile ? 16 : 13, background:'#fff', color:newNetFolder ? '#1a1a1a' : '#aeaeb8', minWidth:160 }}>
+                    style={{ padding:'10px 14px', border:'1px solid ' + PALETTE.mustard.accent, borderRadius:10, fontSize:isMobile ? 16 : 13, background:'var(--card)', color:newNetFolder ? 'var(--ink)' : 'var(--faint)', minWidth:160 }}>
                     <option value="" disabled>Φάκελος αποθήκευσης…</option>
                     {folders.map(fld => <option key={fld.id} value={fld.id}>{fld.name}</option>)}
                   </select>
                   <button onClick={createNetworkItem} disabled={!newNetName.trim() || !newNetFolder} style={{ ...btn('solid'), background:PALETTE.mustard.deep, opacity:(!newNetName.trim() || !newNetFolder) ? 0.5 : 1 }}>Δημιουργία</button>
-                  <button onClick={() => setShowNewNetForm(false)} style={{ ...btn('outline'), color:'#6b6b80', borderColor:'#e0e0e0' }}>Ακύρωση</button>
+                  <button onClick={() => setShowNewNetForm(false)} style={{ ...btn('outline'), color:'var(--muted)', borderColor:'var(--line2)' }}>Ακύρωση</button>
                 </div>
               )}
 
@@ -3042,36 +3081,36 @@ export default function Home() {
                 networks.length === 0
                   ? <div style={{ textAlign:'center', paddingTop:48 }}>
                       <div style={{ fontSize:48, marginBottom:12 }}>🕸️</div>
-                      <div style={{ color:'#aeaeb8', fontSize:13 }}>Δεν υπάρχουν δίκτυα ακόμα</div>
+                      <div style={{ color:'var(--faint)', fontSize:13 }}>Δεν υπάρχουν δίκτυα ακόμα</div>
                     </div>
                   : <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
                       {networks.map(net => {
                         const fld = folders.find(f => f.id === net.folderId);
                         return (
-                          <div key={net.id} className="ch" style={{ background:'#fff', borderRadius:16, padding:'16px 20px', border:'1px solid #ebebeb', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap' }}>
+                          <div key={net.id} className="ch" style={{ background:'var(--card)', borderRadius:16, padding:'16px 20px', border:'1px solid var(--line)', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap' }}>
                             <div style={{ display:'flex', alignItems:'center', gap:12, flex:1, minWidth:0 }}>
                               <div style={{ width:40, height:40, borderRadius:12, background:PALETTE.mustard.bg, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                                 {Icon.net}
                               </div>
                               <div>
-                                <div style={{ fontSize:14, fontWeight:600, color:'#1a1a1a', marginBottom:2 }}>{net.name}</div>
-                                <div style={{ fontSize:12, color:'#6b6b80' }}>
+                                <div style={{ fontSize:14, fontWeight:600, color:'var(--ink)', marginBottom:2 }}>{net.name}</div>
+                                <div style={{ fontSize:12, color:'var(--muted)' }}>
                                   {(net.items || []).length} κείμενα
-                                  {fld && <span style={{ marginLeft:6, color:'#aeaeb8' }}>· {fld.name}</span>}
-                                  {(net.tags || []).length > 0 && <span style={{ marginLeft:6, color:'#aeaeb8' }}>· 🏷️{(net.tags || []).length}</span>}
-                                  {(net.comment || '').trim() && <span style={{ marginLeft:4, color:'#aeaeb8' }}>· 💬</span>}
-                                  {(net.info || '').trim() && <span style={{ marginLeft:4, color:'#aeaeb8' }}>· ℹ️</span>}
+                                  {fld && <span style={{ marginLeft:6, color:'var(--faint)' }}>· {fld.name}</span>}
+                                  {(net.tags || []).length > 0 && <span style={{ marginLeft:6, color:'var(--faint)' }}>· 🏷️{(net.tags || []).length}</span>}
+                                  {(net.comment || '').trim() && <span style={{ marginLeft:4, color:'var(--faint)' }}>· 💬</span>}
+                                  {(net.info || '').trim() && <span style={{ marginLeft:4, color:'var(--faint)' }}>· ℹ️</span>}
                                   {net.pdfFileId && <span style={{ color:PALETTE.mustard.deep, marginLeft:8 }}>· PDF ✓</span>}
                                 </div>
                               </div>
                             </div>
                             <div style={{ display:'flex', gap:8, alignItems:'center' }}>
                               <button onClick={() => setCurrentNetwork(net)} style={{ ...btn('outline'), color:PALETTE.mustard.deep, borderColor:PALETTE.mustard.deep }}>Επεξεργασία →</button>
-                              {net.pdfFileId && <button onClick={() => window.open('https://drive.google.com/file/d/' + net.pdfFileId + '/view', '_blank')} style={{ ...btn('mini'), color:'#6b6b80' }}>📄 PDF</button>}
+                              {net.pdfFileId && <button onClick={() => window.open('https://drive.google.com/file/d/' + net.pdfFileId + '/view', '_blank')} style={{ ...btn('mini'), color:'var(--muted)' }}>📄 PDF</button>}
                               {net.pdfFileId && (
                                 <button onClick={() => refreshNetworkPdf(net)} disabled={!!netRefreshing}
                                   title="Αναδημιουργία του συγχωνευμένου PDF με το τρέχον περιεχόμενο των κειμένων (οι ερωτήσεις διατηρούνται)"
-                                  style={{ ...btn('mini'), color:'#15803d', borderColor:'#bbf7d0', opacity: netRefreshing && netRefreshing !== net.id ? 0.5 : 1 }}>
+                                  style={{ ...btn('mini'), color:'var(--okInk)', borderColor:'#bbf7d0', opacity: netRefreshing && netRefreshing !== net.id ? 0.5 : 1 }}>
                                   {netRefreshing === net.id ? '⏳' : '🔄 Ανανέωση'}
                                 </button>
                               )}
@@ -3089,22 +3128,22 @@ export default function Home() {
 
                   {/* Αριστερά — file picker */}
                   <div style={{ width: isMobile ? '100%' : 320, flexShrink:0, background:PALETTE.cream.bgSoft, borderRadius:16, padding:14, border:'1px solid ' + PALETTE.cream.accent }}>
-                    <div style={{ display:'flex', gap:0, marginBottom:10, borderRadius:10, overflow:'hidden', border:'1px solid #e0e0e0' }}>
+                    <div style={{ display:'flex', gap:0, marginBottom:10, borderRadius:10, overflow:'hidden', border:'1px solid var(--line2)' }}>
                       <button onClick={() => { setPickerMode('texts'); setPickerSearch(''); }}
                         style={{ flex:1, padding:'6px 0', fontSize:11, fontWeight:700, letterSpacing:'0.05em', textTransform:'uppercase', border:'none', cursor:'pointer',
-                          background: pickerMode === 'texts' ? PALETTE.mustard.deep : '#fff', color: pickerMode === 'texts' ? '#fff' : '#888' }}>
+                          background: pickerMode === 'texts' ? PALETTE.mustard.deep : 'var(--card)', color: pickerMode === 'texts' ? '#fff' : 'var(--muted)' }}>
                         Κείμενα
                       </button>
                       {appsFolderId && (
                         <button onClick={() => { setPickerMode('apps'); setPickerSearch(''); }}
-                          style={{ flex:1, padding:'6px 0', fontSize:11, fontWeight:700, letterSpacing:'0.05em', textTransform:'uppercase', border:'none', borderLeft:'1px solid #e0e0e0', cursor:'pointer',
-                            background: pickerMode === 'apps' ? PALETTE.mustard.deep : '#fff', color: pickerMode === 'apps' ? '#fff' : '#888' }}>
+                          style={{ flex:1, padding:'6px 0', fontSize:11, fontWeight:700, letterSpacing:'0.05em', textTransform:'uppercase', border:'none', borderLeft:'1px solid var(--line2)', cursor:'pointer',
+                            background: pickerMode === 'apps' ? PALETTE.mustard.deep : 'var(--card)', color: pickerMode === 'apps' ? '#fff' : 'var(--muted)' }}>
                           Εφαρμογές
                         </button>
                       )}
                     </div>
                     <input type="search" placeholder={pickerMode === 'texts' ? 'Αναζήτηση τίτλου ή ετικέτας…' : 'Αναζήτηση εφαρμογής…'} value={pickerSearch} onChange={e => setPickerSearch(e.target.value)}
-                      style={{ width:'100%', padding:'8px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile ? 16 : 12, background:'#fff', marginBottom:10, boxSizing:'border-box' }} />
+                      style={{ width:'100%', padding:'8px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile ? 16 : 12, background:'var(--card)', marginBottom:10, boxSizing:'border-box' }} />
                     <div style={{ maxHeight: isMobile ? 240 : 'calc(100vh - 380px)', overflowY:'auto', display:'flex', flexDirection:'column', gap:4 }}>
                       {(pickerMode === 'texts' ? normalFiles : files.filter(f => appsFolderId && f.folderId === appsFolderId)).filter(f => {
                         if (!pickerSearch) return true;
@@ -3113,9 +3152,9 @@ export default function Home() {
                       }).map(file => {
                         const already = currentNetwork.items.some(i => i.fileId === file.id);
                         return (
-                          <div key={file.id} style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 10px', borderRadius:10, background: already ? PALETTE.mustard.bgSoft : '#fff', border:'1px solid ' + (already ? PALETTE.mustard.accent : '#ebebeb') }}>
+                          <div key={file.id} style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 10px', borderRadius:10, background: already ? PALETTE.mustard.bgSoft : 'var(--card)', border:'1px solid ' + (already ? PALETTE.mustard.accent : 'var(--line)') }}>
                             <div style={{ flex:1, minWidth:0 }}>
-                              <div style={{ fontSize:12, fontWeight:600, color:'#1a1a1a', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{(file.name || '').length > 20 ? file.name.slice(0, 20) + '…' : file.name}</div>
+                              <div style={{ fontSize:12, fontWeight:600, color:'var(--ink)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>{(file.name || '').length > 20 ? file.name.slice(0, 20) + '…' : file.name}</div>
                             </div>
                             {already
                               ? <span style={{ fontSize:11, color:PALETTE.mustard.deep, flexShrink:0, minWidth:16, textAlign:'center' }}>✓</span>
@@ -3132,8 +3171,8 @@ export default function Home() {
                     <div style={{ display:'flex', alignItems:'center', gap:14, marginBottom:16, flexWrap:'wrap' }}>
                       <button onClick={() => setCurrentNetwork(null)} style={S.backBtn}>← Λίστα</button>
                       <div style={{ flex:1 }}>
-                        <h2 style={{ fontSize:17, fontWeight:600, color:'#1a1a1a', marginBottom:2 }}>{currentNetwork.name}</h2>
-                        <p style={{ fontSize:13, color:'#6b6b80', margin:0 }}>
+                        <h2 style={{ fontSize:17, fontWeight:600, color:'var(--ink)', marginBottom:2 }}>{currentNetwork.name}</h2>
+                        <p style={{ fontSize:13, color:'var(--muted)', margin:0 }}>
                           {currentNetwork.items.length} κείμενα
                           {(() => { const sel = currentNetwork.items.flatMap(i => (i.questions || []).filter(q => q.selected)); return sel.length > 0 ? <span style={{ marginLeft:6, color:PALETTE.mustard.deep, fontWeight:600 }}>· {sel.length} ερωτ. ✓</span> : null; })()}
                           {netSaving && <span style={{ marginLeft:8, color:PALETTE.mustard.deep, fontSize:12 }}>· Αποθήκευση…</span>}
@@ -3141,29 +3180,29 @@ export default function Home() {
                         </p>
                       </div>
                       <div style={{ display:'flex', gap:8 }}>
-                        {currentNetwork.pdfFileId && <button onClick={() => window.open('https://drive.google.com/file/d/' + currentNetwork.pdfFileId + '/view', '_blank')} style={{ ...btn('mini'), color:'#6b6b80' }}>📄 PDF</button>}
+                        {currentNetwork.pdfFileId && <button onClick={() => window.open('https://drive.google.com/file/d/' + currentNetwork.pdfFileId + '/view', '_blank')} style={{ ...btn('mini'), color:'var(--muted)' }}>📄 PDF</button>}
                         <button onClick={mergeAndSave} disabled={merging || !currentNetwork.items.length}
-                          style={{ ...btn('solid'), background:'#1a1a1a', opacity: (merging || !currentNetwork.items.length) ? 0.6 : 1 }}>
+                          style={{ ...btn('solid'), background:'var(--ink)', opacity: (merging || !currentNetwork.items.length) ? 0.6 : 1 }}>
                           {merging ? '⏳ Δημιουργία…' : `💾 ${currentNetwork.pdfFileId ? 'Ενημέρωση PDF' : 'Αποθήκευση PDF'}`}
                         </button>
                       </div>
                     </div>
 
                     {currentNetwork.items.length === 0
-                      ? <div style={{ textAlign:'center', padding:48, color:'#aeaeb8', fontSize:13, background:PALETTE.cream.bgSoft, borderRadius:16, border:'2px dashed ' + PALETTE.cream.accent }}>
+                      ? <div style={{ textAlign:'center', padding:48, color:'var(--faint)', fontSize:13, background:PALETTE.cream.bgSoft, borderRadius:16, border:'2px dashed ' + PALETTE.cream.accent }}>
                           Πάτησε «+» δίπλα σε ένα κείμενο {isMobile ? 'πάνω' : 'αριστερά'} για να ξεκινήσεις
                         </div>
                       : <>
                           {/* Κείμενα — compact λίστα */}
-                          <div style={{ background:'#fff', borderRadius:14, border:'1px solid #ebebeb', padding:'10px 14px', marginBottom:16 }}>
-                            <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Κείμενα ({currentNetwork.items.length})</div>
+                          <div style={{ background:'var(--card)', borderRadius:14, border:'1px solid var(--line)', padding:'10px 14px', marginBottom:16 }}>
+                            <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Κείμενα ({currentNetwork.items.length})</div>
                             {currentNetwork.items.map((item, idx) => (
-                              <div key={item.fileId} style={{ display:'flex', alignItems:'center', gap:8, padding:'6px 0', borderTop: idx > 0 ? '1px solid #f0f0f0' : 'none' }}>
-                                <span style={{ width:22, height:22, borderRadius:'50%', background:'#1a1a1a', color:'#fff', fontSize:10, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{idx + 1}</span>
-                                <span style={{ flex:1, fontSize:13, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{item.name}</span>
-                                {fileTags(item.fileId).length > 0 && <span style={{ fontSize:9, color:'#aeaeb8' }}>🏷️</span>}
-                                {fileComment(item.fileId).trim() && <span style={{ fontSize:9, color:'#aeaeb8' }}>💬</span>}
-                                {fileInfo(item.fileId).trim() && <span style={{ fontSize:9, color:'#aeaeb8' }}>ℹ️</span>}
+                              <div key={item.fileId} style={{ display:'flex', alignItems:'center', gap:8, padding:'6px 0', borderTop: idx > 0 ? '1px solid var(--line)' : 'none' }}>
+                                <span style={{ width:22, height:22, borderRadius:'50%', background:'var(--ink)', color:'#fff', fontSize:10, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>{idx + 1}</span>
+                                <span style={{ flex:1, fontSize:13, fontWeight:500, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{item.name}</span>
+                                {fileTags(item.fileId).length > 0 && <span style={{ fontSize:9, color:'var(--faint)' }}>🏷️</span>}
+                                {fileComment(item.fileId).trim() && <span style={{ fontSize:9, color:'var(--faint)' }}>💬</span>}
+                                {fileInfo(item.fileId).trim() && <span style={{ fontSize:9, color:'var(--faint)' }}>ℹ️</span>}
                                 <button onClick={() => moveNetItem(idx, -1)} disabled={idx === 0} style={{ ...S.iconBtn, width:24, height:24, fontSize:11, opacity: idx === 0 ? 0.3 : 1 }}>↑</button>
                                 <button onClick={() => moveNetItem(idx, 1)} disabled={idx === currentNetwork.items.length - 1} style={{ ...S.iconBtn, width:24, height:24, fontSize:11, opacity: idx === currentNetwork.items.length - 1 ? 0.3 : 1 }}>↓</button>
                                 <button onClick={() => removeFromNetwork(item.fileId)} style={{ ...S.iconBtn, width:24, height:24, fontSize:11, color:'#dc2626', borderColor:'#fca5a5' }}>✕</button>
@@ -3172,8 +3211,8 @@ export default function Home() {
                           </div>
 
                           {/* Ετικέτες δικτύου */}
-                          <div style={{ background:'#fff', borderRadius:14, border:'1px solid #ebebeb', padding:'10px 14px', marginBottom:16 }}>
-                            <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Ετικέτες</div>
+                          <div style={{ background:'var(--card)', borderRadius:14, border:'1px solid var(--line)', padding:'10px 14px', marginBottom:16 }}>
+                            <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Ετικέτες</div>
                             {(currentNetwork.tags || []).length > 0 && (
                               <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginBottom:10 }}>
                                 {(currentNetwork.tags || []).map(t => {
@@ -3186,7 +3225,7 @@ export default function Home() {
                             <div style={{ display:'flex', gap:6, alignItems:'center' }}>
                               <input type="text" placeholder="Νέα ετικέτα…" value={netTagInput} onChange={e => setNetTagInput(e.target.value)}
                                 onKeyDown={e => { if (e.key === 'Enter' && netTagInput.trim()) { addNetTag(netTagInput); setNetTagInput(''); } }}
-                                style={{ flex:1, padding:'6px 10px', border:'1px solid #e0e0e0', borderRadius:8, fontSize: isMobile ? 16 : 12, background:'#fafafa' }} />
+                                style={{ flex:1, padding:'6px 10px', border:'1px solid var(--line2)', borderRadius:8, fontSize: isMobile ? 16 : 12, background:'var(--soft)' }} />
                               <button onClick={() => { if (netTagInput.trim()) { addNetTag(netTagInput); setNetTagInput(''); } }}
                                 style={{ background:PALETTE.mustard.deep, color:'#fff', border:'none', borderRadius:8, padding:'6px 12px', fontSize:12, fontWeight:600, cursor:'pointer', opacity: netTagInput.trim() ? 1 : 0.4 }}>+</button>
                             </div>
@@ -3194,27 +3233,27 @@ export default function Home() {
                               <div style={{ display:'flex', flexWrap:'wrap', gap:4, marginTop:8 }}>
                                 {SUGGESTED_TAGS.filter(t => !(currentNetwork.tags || []).includes(t)).slice(0, 8).map(t => (
                                   <button key={t} onClick={() => addNetTag(t)}
-                                    style={{ fontSize:10, padding:'2px 8px', borderRadius:999, background:'#f3f4f6', color:'#6b6b80', border:'1px solid #e8e8e8', cursor:'pointer' }}>+{t}</button>
+                                    style={{ fontSize:10, padding:'2px 8px', borderRadius:999, background:'var(--soft)', color:'var(--muted)', border:'1px solid var(--line)', cursor:'pointer' }}>+{t}</button>
                                 ))}
                               </div>
                             )}
                           </div>
 
                           {/* Πληροφορίες δικτύου */}
-                          <div style={{ background:'#fff', borderRadius:14, border:'1px solid #ebebeb', padding:'10px 14px', marginBottom:16 }}>
-                            <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Πληροφορίες</div>
+                          <div style={{ background:'var(--card)', borderRadius:14, border:'1px solid var(--line)', padding:'10px 14px', marginBottom:16 }}>
+                            <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Πληροφορίες</div>
                             <textarea placeholder="Πηγή, τίτλος, συγγραφέας… (αυτόματη συγκέντρωση από τα κείμενα)" value={currentNetwork.info || ''}
                               onChange={e => updateNetInfo(e.target.value)}
-                              style={{ width:'100%', padding:'8px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: isMobile ? 16 : 13, lineHeight:1.6, color:'#3d3a2e',
+                              style={{ width:'100%', padding:'8px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize: isMobile ? 16 : 13, lineHeight:1.6, color:'var(--ink)',
                                 background:PALETTE.cream.bgSoft, resize:'vertical', fontFamily:'inherit', boxSizing:'border-box', minHeight:60 }} />
                           </div>
 
                           {/* Σχόλια δικτύου */}
-                          <div style={{ background:'#fff', borderRadius:14, border:'1px solid #ebebeb', padding:'10px 14px', marginBottom:16 }}>
-                            <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Σχόλια</div>
+                          <div style={{ background:'var(--card)', borderRadius:14, border:'1px solid var(--line)', padding:'10px 14px', marginBottom:16 }}>
+                            <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Σχόλια</div>
                             <textarea placeholder="Σημειώσεις, σχόλια… (αυτόματη συγκέντρωση από τα κείμενα)" value={currentNetwork.comment || ''}
                               onChange={e => updateNetComment(e.target.value)}
-                              style={{ width:'100%', padding:'8px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: isMobile ? 16 : 13, lineHeight:1.6, color:'#5c3826',
+                              style={{ width:'100%', padding:'8px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize: isMobile ? 16 : 13, lineHeight:1.6, color:'var(--ink2)',
                                 background:PALETTE.peach.bgSoft, resize:'vertical', fontFamily:'inherit', boxSizing:'border-box', minHeight:60 }} />
                           </div>
 
@@ -3227,34 +3266,34 @@ export default function Home() {
                               const selectedCount = grouped.filter(q => q.selected).length;
                               const isOpen = !!openAccordions['code_' + code];
                               return (
-                                <div key={code} style={{ background:'#fff', borderRadius:14, border:'1px solid #ebebeb', overflow:'hidden' }}>
-                                  <div style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 14px', cursor:'pointer', background: isOpen ? PALETTE.mustard.bgSoft : '#fafaf9' }}
+                                <div key={code} style={{ background:'var(--card)', borderRadius:14, border:'1px solid var(--line)', overflow:'hidden' }}>
+                                  <div style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 14px', cursor:'pointer', background: isOpen ? PALETTE.mustard.bgSoft : 'var(--soft)' }}
                                     onClick={() => setOpenAccordions(prev => ({ ...prev, ['code_' + code]: !prev['code_' + code] }))}>
                                     <span style={{ fontSize:15, fontWeight:700, color:PALETTE.mustard.deep, minWidth:28 }}>{code}</span>
-                                    <span style={{ flex:1, fontSize:12, color:'#6b6b80' }}>
+                                    <span style={{ flex:1, fontSize:12, color:'var(--muted)' }}>
                                       {grouped.length} {grouped.length === 1 ? 'ερώτηση' : 'ερωτήσεις'}
                                       {selectedCount > 0 && <span style={{ color:PALETTE.mustard.deep, fontWeight:600 }}> · {selectedCount} επιλεγμ.</span>}
                                     </span>
-                                    <span style={{ fontSize:11, color:'#6b6b80' }}>{isOpen ? '▲' : '▼'}</span>
+                                    <span style={{ fontSize:11, color:'var(--muted)' }}>{isOpen ? '▲' : '▼'}</span>
                                   </div>
                                   {isOpen && (
-                                    <div style={{ padding:'10px 14px 14px', borderTop:'1px solid #f0f0f0' }}>
-                                      {grouped.length === 0 && <div style={{ fontSize:12, color:'#aeaeb8', marginBottom:8 }}>Καμία ερώτηση {code}.</div>}
+                                    <div style={{ padding:'10px 14px 14px', borderTop:'1px solid var(--line)' }}>
+                                      {grouped.length === 0 && <div style={{ fontSize:12, color:'var(--faint)', marginBottom:8 }}>Καμία ερώτηση {code}.</div>}
                                       {grouped.map(q => (
                                         <div key={q.id} style={{ display:'flex', gap:8, alignItems:'flex-start', marginBottom:8,
-                                          padding:8, borderRadius:10, border: q.selected ? '2px solid ' + PALETTE.mustard.deep : '1px solid #f0f0f0',
-                                          background: q.selected ? PALETTE.mustard.bgSoft : '#fff', transition:'all 0.15s ease' }}>
+                                          padding:8, borderRadius:10, border: q.selected ? '2px solid ' + PALETTE.mustard.deep : '1px solid var(--line)',
+                                          background: q.selected ? PALETTE.mustard.bgSoft : 'var(--card)', transition:'all 0.15s ease' }}>
                                           <input type="checkbox" checked={!!q.selected}
                                             onChange={() => toggleNetQuestionSelected(q.fileId, q.id)}
                                             style={{ width:18, height:18, marginTop:3, flexShrink:0, accentColor:PALETTE.mustard.deep, cursor:'pointer' }} />
                                           <div style={{ flex:1, minWidth:0 }}>
-                                            <div style={{ fontSize:10, color:'#aeaeb8', marginBottom:3, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                                            <div style={{ fontSize:10, color:'var(--faint)', marginBottom:3, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                                               📄 {q.fileName?.length > 25 ? q.fileName.slice(0, 25) + '…' : q.fileName}
                                             </div>
                                             <textarea rows={2} placeholder={`Ερώτηση ${code}…`} value={q.text}
                                               onChange={e => updateNetQuestion(q.fileId, q.id, 'text', e.target.value)} onBlur={saveNetQuestionsNow}
-                                              style={{ width:'100%', padding:'7px 10px', border:'1px solid #e0e0e0', borderRadius:8, fontSize:isMobile ? 16 : 13, lineHeight:1.5,
-                                                color:'#1a1a1a', background: q.selected ? '#fff' : PALETTE.cream.bgSoft, resize:'vertical', fontFamily:'inherit', boxSizing:'border-box' }} />
+                                              style={{ width:'100%', padding:'7px 10px', border:'1px solid var(--line2)', borderRadius:8, fontSize:isMobile ? 16 : 13, lineHeight:1.5,
+                                                color:'var(--ink)', background: q.selected ? 'var(--card)' : PALETTE.cream.bgSoft, resize:'vertical', fontFamily:'inherit', boxSizing:'border-box' }} />
                                           </div>
                                           <button onClick={() => removeNetQuestion(q.fileId, q.id)} style={{ ...S.delBtn, width:26, height:26, marginTop:2 }}>✕</button>
                                         </div>
@@ -3291,14 +3330,14 @@ export default function Home() {
                 <div style={{ marginBottom:20 }}>
                   <div style={{ fontSize:13, fontWeight:700, color:'#dc2626', marginBottom:10 }}>🔔 Εκκρεμείς προσκλήσεις ({networkData.received.length})</div>
                   {networkData.received.map(inv => (
-                    <div key={inv.email} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 14px', background:'#fff', borderRadius:14, border:'1px solid #fecaca', marginBottom:8 }}>
-                      <div style={{ width:36, height:36, borderRadius:'50%', background:'#fee2e2', display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, flexShrink:0 }}>👤</div>
+                    <div key={inv.email} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 14px', background:'var(--card)', borderRadius:14, border:'1px solid #fecaca', marginBottom:8 }}>
+                      <div style={{ width:36, height:36, borderRadius:'50%', background:'var(--badSoft)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, flexShrink:0 }}>👤</div>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontSize:13, fontWeight:600 }}>{inv.name||inv.email}</div>
-                        <div style={{ fontSize:11, color:'#6b6b80' }}>{inv.email}</div>
+                        <div style={{ fontSize:11, color:'var(--muted)' }}>{inv.email}</div>
                       </div>
                       <button onClick={()=>respondInvite(inv.email,'accept')} style={{ padding:'6px 14px', borderRadius:10, border:'none', background:'#16a34a', color:'#fff', fontSize:12, fontWeight:600, cursor:'pointer' }}>✓</button>
-                      <button onClick={()=>respondInvite(inv.email,'reject')} style={{ padding:'6px 12px', borderRadius:10, border:'1px solid #e0e0e0', background:'#fff', color:'#6b6b80', fontSize:12, cursor:'pointer' }}>✕</button>
+                      <button onClick={()=>respondInvite(inv.email,'reject')} style={{ padding:'6px 12px', borderRadius:10, border:'1px solid var(--line2)', background:'var(--card)', color:'var(--muted)', fontSize:12, cursor:'pointer' }}>✕</button>
                     </div>
                   ))}
                 </div>
@@ -3306,61 +3345,61 @@ export default function Home() {
 
               {/* Νέα πρόσκληση */}
               <div style={{ marginBottom:20 }}>
-                <div style={{ fontSize:13, fontWeight:700, color:'#1a1a1a', marginBottom:10 }}>Πρόσκληση συναδέλφου</div>
+                <div style={{ fontSize:13, fontWeight:700, color:'var(--ink)', marginBottom:10 }}>Πρόσκληση συναδέλφου</div>
                 <div style={{ display:'flex', gap:8 }}>
                   <input value={networkInviteEmail} onChange={e=>setNetworkInviteEmail(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')sendInvite();}} placeholder="email@gmail.com" type="email"
-                    style={{ flex:1, padding:'10px 14px', border:'1px solid #ebebeb', borderRadius:12, fontSize:isMobile?16:13, background:'#fff' }} />
+                    style={{ flex:1, padding:'10px 14px', border:'1px solid var(--line)', borderRadius:12, fontSize:isMobile?16:13, background:'var(--card)' }} />
                   <button onClick={sendInvite} disabled={networkLoading||!networkInviteEmail.trim()} style={{ ...btn('solid'), padding:'10px 18px', opacity:networkInviteEmail.trim()?1:0.4 }}>{networkLoading?'…':'Αποστολή'}</button>
                 </div>
-                {(networkData.sent||[]).length > 0 && <div style={{ marginTop:8, fontSize:11, color:'#aeaeb8' }}>Αναμένει: {networkData.sent.join(', ')}</div>}
+                {(networkData.sent||[]).length > 0 && <div style={{ marginTop:8, fontSize:11, color:'var(--faint)' }}>Αναμένει: {networkData.sent.join(', ')}</div>}
               </div>
 
               {/* Ομάδες */}
               <div style={{ marginBottom:20 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:10, flexWrap:'wrap' }}>
-                  <div style={{ fontSize:13, fontWeight:700, color:'#1a1a1a' }}>👥 Ομάδες</div>
-                  {groupMsg && <span style={{ fontSize:11, color: groupMsg.startsWith('✓')?'#15803d':groupMsg.startsWith('✗')?'#dc2626':'#8a8a9a' }}>{groupMsg}</span>}
+                  <div style={{ fontSize:13, fontWeight:700, color:'var(--ink)' }}>👥 Ομάδες</div>
+                  {groupMsg && <span style={{ fontSize:11, color: groupMsg.startsWith('✓')?'var(--okInk)':groupMsg.startsWith('✗')?'#dc2626':'var(--muted)' }}>{groupMsg}</span>}
                   <button onClick={()=>{ setShowNewGroup(v=>!v); setNewGroupName(''); setNewGroupMembers([]); setNewGroupPseudo(''); }}
                     style={{ marginLeft:'auto', ...btn('mini'), fontSize:12 }}>+ Νέα ομάδα</button>
                 </div>
                 {showNewGroup && (
-                  <div style={{ background:'#fff', borderRadius:14, border:'1px solid '+PALETTE.peach.accent, padding:'14px 16px', marginBottom:12 }}>
+                  <div style={{ background:'var(--card)', borderRadius:14, border:'1px solid '+PALETTE.peach.accent, padding:'14px 16px', marginBottom:12 }}>
                     <input autoFocus value={newGroupName} onChange={e=>setNewGroupName(e.target.value)} placeholder="Όνομα ομάδας…"
-                      style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, background:'#fff', boxSizing:'border-box', marginBottom:10 }} />
-                    <div style={{ fontSize:11, fontWeight:700, color:'#aeaeb8', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>Μέλη {newGroupMembers.length>0&&`(${newGroupMembers.length})`}</div>
+                      style={{ width:'100%', padding:'10px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, background:'var(--card)', boxSizing:'border-box', marginBottom:10 }} />
+                    <div style={{ fontSize:11, fontWeight:700, color:'var(--faint)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>Μέλη {newGroupMembers.length>0&&`(${newGroupMembers.length})`}</div>
                     <div style={{ display:'flex', flexDirection:'column', gap:6, maxHeight:220, overflowY:'auto' }}>
                       {(networkData.connections||[]).map(c=>{ const sel=newGroupMembers.includes(c.email); const ci=contactInfo[c.email]; const nm=ci&&(ci.firstName||ci.lastName)?`${ci.firstName||''} ${ci.lastName||''}`.trim():(c.name||c.email);
-                        return <button key={c.email} onClick={()=>toggleGroupMember(c.email)} style={{ display:'flex', alignItems:'center', gap:10, width:'100%', padding:'9px 12px', borderRadius:10, border:sel?'2px solid #16a34a':'1px solid #ebebeb', background:sel?'#f0fdf4':'#fafafa', cursor:'pointer', textAlign:'left' }}>
-                          <span style={{ flex:1, fontSize:13, color:'#1a1a1a' }}>{nm}</span>{sel&&<span style={{ color:'#16a34a', fontSize:15 }}>✓</span>}</button>;
+                        return <button key={c.email} onClick={()=>toggleGroupMember(c.email)} style={{ display:'flex', alignItems:'center', gap:10, width:'100%', padding:'9px 12px', borderRadius:10, border:sel?'2px solid #16a34a':'1px solid var(--line)', background:sel?'var(--okSoft)':'var(--soft)', cursor:'pointer', textAlign:'left' }}>
+                          <span style={{ flex:1, fontSize:13, color:'var(--ink)' }}>{nm}</span>{sel&&<span style={{ color:'#16a34a', fontSize:15 }}>✓</span>}</button>;
                       })}
                       {/* Ψευδομέιλ: όσα έχουν ήδη χρησιμοποιηθεί + όσα προστέθηκαν τώρα */}
                       {[...new Set([...pseudoRecipients(), ...newGroupMembers.filter(e=>!(networkData.connections||[]).some(c=>c.email===e))])].map(e=>{ const sel=newGroupMembers.includes(e); const nm=e.endsWith('@gmail.com')?e.slice(0,-10):e;
-                        return <button key={'p_'+e} onClick={()=>toggleGroupMember(e)} style={{ display:'flex', alignItems:'center', gap:10, width:'100%', padding:'9px 12px', borderRadius:10, border:sel?'2px solid #16a34a':'1px solid #ebebeb', background:sel?'#f0fdf4':'#fafafa', cursor:'pointer', textAlign:'left' }}>
-                          <span style={{ fontSize:14 }}>✉️</span><span style={{ flex:1, fontSize:13, color:'#1a1a1a' }}>{nm}</span>{sel&&<span style={{ color:'#16a34a', fontSize:15 }}>✓</span>}</button>;
+                        return <button key={'p_'+e} onClick={()=>toggleGroupMember(e)} style={{ display:'flex', alignItems:'center', gap:10, width:'100%', padding:'9px 12px', borderRadius:10, border:sel?'2px solid #16a34a':'1px solid var(--line)', background:sel?'var(--okSoft)':'var(--soft)', cursor:'pointer', textAlign:'left' }}>
+                          <span style={{ fontSize:14 }}>✉️</span><span style={{ flex:1, fontSize:13, color:'var(--ink)' }}>{nm}</span>{sel&&<span style={{ color:'#16a34a', fontSize:15 }}>✓</span>}</button>;
                       })}
                     </div>
                     <div style={{ display:'flex', gap:6, marginTop:8 }}>
                       <input value={newGroupPseudo} onChange={e=>setNewGroupPseudo(e.target.value)} placeholder="+ ψευδομέιλ, π.χ. g1lykeio"
                         onKeyDown={e=>{ if(e.key==='Enter'){ e.preventDefault(); let v=newGroupPseudo.trim().toLowerCase().replace(/\s+/g,''); if(v){ if(!v.includes('@')) v+='@gmail.com'; if(!newGroupMembers.includes(v)) toggleGroupMember(v); } setNewGroupPseudo(''); } }}
-                        style={{ flex:1, padding:'9px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
+                        style={{ flex:1, padding:'9px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
                       <button onClick={()=>{ let v=newGroupPseudo.trim().toLowerCase().replace(/\s+/g,''); if(v){ if(!v.includes('@')) v+='@gmail.com'; if(!newGroupMembers.includes(v)) toggleGroupMember(v); } setNewGroupPseudo(''); }} disabled={!newGroupPseudo.trim()}
-                        style={{ padding:'9px 14px', borderRadius:10, border:'none', background:newGroupPseudo.trim()?'#16a34a':'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor:newGroupPseudo.trim()?'pointer':'default' }}>+</button>
+                        style={{ padding:'9px 14px', borderRadius:10, border:'none', background:newGroupPseudo.trim()?'#16a34a':'var(--line2)', color:'#fff', fontSize:13, fontWeight:600, cursor:newGroupPseudo.trim()?'pointer':'default' }}>+</button>
                     </div>
                     <div style={{ display:'flex', gap:8, marginTop:12 }}>
-                      <button onClick={()=>setShowNewGroup(false)} style={{ flex:1, padding:'10px', borderRadius:10, border:'1px solid #e0e0e0', background:'#fff', fontSize:13, cursor:'pointer', color:'#6b6b80' }}>Ακύρωση</button>
-                      <button onClick={createGroup} disabled={!newGroupName.trim()||newGroupMembers.length===0} style={{ flex:1, padding:'10px', borderRadius:10, border:'none', background:(newGroupName.trim()&&newGroupMembers.length>0)?PALETTE.peach.deep:'#ccc', color:'#fff', fontSize:13, fontWeight:600, cursor:'pointer' }}>Δημιουργία</button>
+                      <button onClick={()=>setShowNewGroup(false)} style={{ flex:1, padding:'10px', borderRadius:10, border:'1px solid var(--line2)', background:'var(--card)', fontSize:13, cursor:'pointer', color:'var(--muted)' }}>Ακύρωση</button>
+                      <button onClick={createGroup} disabled={!newGroupName.trim()||newGroupMembers.length===0} style={{ flex:1, padding:'10px', borderRadius:10, border:'none', background:(newGroupName.trim()&&newGroupMembers.length>0)?PALETTE.peach.deep:'var(--line2)', color:'#fff', fontSize:13, fontWeight:600, cursor:'pointer' }}>Δημιουργία</button>
                     </div>
                   </div>
                 )}
                 {groups.length>0 && (
                   <div style={{ display:'grid', gridTemplateColumns:isMobile?'1fr':'repeat(auto-fill,minmax(240px,1fr))', gap:12 }}>
                     {groups.map(g=>(
-                      <div key={g.id} style={{ background:'#fff', borderRadius:14, border:'1px solid #ebebeb', padding:'14px 16px', display:'flex', flexDirection:'column', gap:6 }}>
+                      <div key={g.id} style={{ background:'var(--card)', borderRadius:14, border:'1px solid var(--line)', padding:'14px 16px', display:'flex', flexDirection:'column', gap:6 }}>
                         <div style={{ display:'flex', alignItems:'center', gap:10 }}>
                           <div style={{ width:36, height:36, borderRadius:10, background:PALETTE.peach.bg, display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, flexShrink:0 }}>👥</div>
                           <div style={{ flex:1, minWidth:0 }}>
-                            <div style={{ fontSize:13, fontWeight:700, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{g.name}</div>
-                            <div style={{ fontSize:11, color:'#8a8a9a' }}>{(g.members||[]).length} μέλη</div>
+                            <div style={{ fontSize:13, fontWeight:700, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{g.name}</div>
+                            <div style={{ fontSize:11, color:'var(--muted)' }}>{(g.members||[]).length} μέλη</div>
                           </div>
                           <button onClick={()=>deleteGroup(g.id)} title="Διαγραφή" style={{ background:'none', border:'none', color:'#dc2626', cursor:'pointer', fontSize:14, padding:'2px 6px' }}>✕</button>
                         </div>
@@ -3374,23 +3413,23 @@ export default function Home() {
               </div>
 
               <div>
-                <div style={{ fontSize:13, fontWeight:700, color:'#1a1a1a', marginBottom:10 }}>Συνδέσεις {(networkData.connections||[]).length > 0 && `(${networkData.connections.length})`}</div>
-                {networkLoading && <div style={{ color:'#aeaeb8', fontSize:13 }}>Φόρτωση…</div>}
-                {!networkLoading && (networkData.connections||[]).length === 0 && <div style={{ color:'#aeaeb8', fontSize:13, fontStyle:'italic' }}>Καμία σύνδεση ακόμα.</div>}
+                <div style={{ fontSize:13, fontWeight:700, color:'var(--ink)', marginBottom:10 }}>Συνδέσεις {(networkData.connections||[]).length > 0 && `(${networkData.connections.length})`}</div>
+                {networkLoading && <div style={{ color:'var(--faint)', fontSize:13 }}>Φόρτωση…</div>}
+                {!networkLoading && (networkData.connections||[]).length === 0 && <div style={{ color:'var(--faint)', fontSize:13, fontStyle:'italic' }}>Καμία σύνδεση ακόμα.</div>}
                 {(networkData.connections||[]).map(conn => {
                   const cInfo = contactInfo[conn.email];
                   const displayName = cInfo && (cInfo.firstName || cInfo.lastName)
                     ? `${cInfo.firstName||''} ${cInfo.lastName||''}`.trim()
                     : (conn.name||conn.email);
                   return (
-                  <div key={conn.email} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 14px', background:'#fff', borderRadius:14, border:'1px solid #ebebeb', marginBottom:8 }}>
+                  <div key={conn.email} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 14px', background:'var(--card)', borderRadius:14, border:'1px solid var(--line)', marginBottom:8 }}>
                     <div style={{ width:36, height:36, borderRadius:'50%', background:'#dbeafe', display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, flexShrink:0 }}>👤</div>
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ fontSize:13, fontWeight:600 }}>{displayName}</div>
-                      <div style={{ fontSize:11, color:'#6b6b80' }}>{cInfo?.school ? cInfo.school : conn.email}</div>
+                      <div style={{ fontSize:11, color:'var(--muted)' }}>{cInfo?.school ? cInfo.school : conn.email}</div>
                     </div>
-                    <button onClick={()=>openContactPicker(conn.email)} title="Στοιχεία επικοινωνίας" style={{ padding:'6px 14px', borderRadius:10, border: cInfo && (cInfo.firstName||cInfo.lastName||cInfo.school) ? '1.5px solid #8a7d4a' : '1px solid #e0e0e0', background: cInfo && (cInfo.firstName||cInfo.lastName||cInfo.school) ? PALETTE.cream.bgSoft : '#fff', color:'#5c4a1e', fontSize:12, fontWeight:600, cursor:'pointer' }}>ℹ️ Πληροφορίες</button>
-                    <button onClick={()=>disconnect(conn.email)} style={{ background:'none', border:'none', color:'#aeaeb8', cursor:'pointer', fontSize:12, padding:'4px' }}>✕</button>
+                    <button onClick={()=>openContactPicker(conn.email)} title="Στοιχεία επικοινωνίας" style={{ padding:'6px 14px', borderRadius:10, border: cInfo && (cInfo.firstName||cInfo.lastName||cInfo.school) ? '1.5px solid var(--olive)' : '1px solid var(--line2)', background: cInfo && (cInfo.firstName||cInfo.lastName||cInfo.school) ? PALETTE.cream.bgSoft : 'var(--card)', color:'var(--ink2)', fontSize:12, fontWeight:600, cursor:'pointer' }}>ℹ️ Πληροφορίες</button>
+                    <button onClick={()=>disconnect(conn.email)} style={{ background:'none', border:'none', color:'var(--faint)', cursor:'pointer', fontSize:12, padding:'4px' }}>✕</button>
                   </div>
                   );
                 })}
@@ -3398,17 +3437,17 @@ export default function Home() {
               {/* Ψευδομέιλ (κωδικοί τάξης) — από τα απεσταλμένα· οι μαθητές τα βλέπουν στη σελίδα τάξης */}
               {pseudoRecipients().length > 0 && (
                 <div style={{ marginTop:20 }}>
-                  <div style={{ fontSize:13, fontWeight:700, color:'#1a1a1a', marginBottom:4 }}>✉️ Ψευδομέιλ ({pseudoRecipients().length})</div>
-                  <div style={{ fontSize:11, color:'#8a8a9a', marginBottom:10 }}>Κωδικοί τάξης στους οποίους έχεις στείλει υλικό. Οι μαθητές το βλέπουν στη σελίδα τάξης.</div>
+                  <div style={{ fontSize:13, fontWeight:700, color:'var(--ink)', marginBottom:4 }}>✉️ Ψευδομέιλ ({pseudoRecipients().length})</div>
+                  <div style={{ fontSize:11, color:'var(--muted)', marginBottom:10 }}>Κωδικοί τάξης στους οποίους έχεις στείλει υλικό. Οι μαθητές το βλέπουν στη σελίδα τάξης.</div>
                   {pseudoRecipients().map(e => { const nm = e.endsWith('@gmail.com') ? e.slice(0,-10) : e; const n = sentToUser(e).length; return (
-                    <div key={e} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 14px', background:'#fff', borderRadius:14, border:'1px solid #ebebeb', marginBottom:8 }}>
+                    <div key={e} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 14px', background:'var(--card)', borderRadius:14, border:'1px solid var(--line)', marginBottom:8 }}>
                       <div style={{ width:36, height:36, borderRadius:'50%', background:PALETTE.mustard?.bg || '#fef3c7', display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, flexShrink:0 }}>✉️</div>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontSize:13, fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{nm}</div>
-                        <div style={{ fontSize:11, color:'#6b6b80' }}>{n} {n===1?'αρχείο':'αρχεία'}</div>
+                        <div style={{ fontSize:11, color:'var(--muted)' }}>{n} {n===1?'αρχείο':'αρχεία'}</div>
                       </div>
                       <button onClick={()=>{ setActiveView('messages'); setOpenFolder(null); setMsgSearch(''); setExpandedInbox(null); setMsgFolder({ type:'user', email:e, name:nm }); }}
-                        style={{ padding:'6px 14px', borderRadius:10, border:'1px solid #e0e0e0', background:'#fafafa', color:'#3d3a2e', fontSize:12, cursor:'pointer', flexShrink:0 }}>📤 Απεσταλμένα</button>
+                        style={{ padding:'6px 14px', borderRadius:10, border:'1px solid var(--line2)', background:'var(--soft)', color:'var(--ink)', fontSize:12, cursor:'pointer', flexShrink:0 }}>📤 Απεσταλμένα</button>
                     </div>
                   ); })}
                 </div>
@@ -3440,36 +3479,36 @@ export default function Home() {
             const renderInbox = (item, key) => {
               const isExp = expandedInbox === key;
               return (
-                <div key={key} style={{ background: !item.seen ? '#fff9ed' : '#fff', border:`1px solid ${!item.seen?'#fecaca':'#ebebeb'}`, borderRadius:14, marginBottom:8, overflow:'hidden' }}>
+                <div key={key} style={{ background: !item.seen ? 'var(--soft)' : 'var(--card)', border:`1px solid ${!item.seen?'#fecaca':'var(--line)'}`, borderRadius:14, marginBottom:8, overflow:'hidden' }}>
                   <div style={{ display:'flex', alignItems:'center', gap:10, padding:'11px 14px', cursor:'pointer' }} onClick={()=>setExpandedInbox(isExp?null:key)}>
                     <div style={{ fontSize:18, flexShrink:0 }}>📄</div>
                     <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontSize:13, fontWeight:600, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{trunc(item.fileName||'',22)}</div>
-                      <div style={{ fontSize:10, color:'#aeaeb8', marginTop:2 }}>{(()=>{const tc=tagColor(item.fromEmail||''); const raw=(item.fromName||item.fromEmail||'').split('@')[0]; return <span style={{ fontSize:10, fontWeight:600, padding:'1px 7px', borderRadius:999, background:tc.bg, color:tc.text }}>{trunc(raw,18)}</span>;})()} <span style={{ marginLeft:4 }}>{new Date(item.sentAt).toLocaleDateString('el-GR')}</span></div>
+                      <div style={{ fontSize:13, fontWeight:600, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{trunc(item.fileName||'',22)}</div>
+                      <div style={{ fontSize:10, color:'var(--faint)', marginTop:2 }}>{(()=>{const tc=tagColor(item.fromEmail||''); const raw=(item.fromName||item.fromEmail||'').split('@')[0]; return <span style={{ fontSize:10, fontWeight:600, padding:'1px 7px', borderRadius:999, background:tc.bg, color:tc.text }}>{trunc(raw,18)}</span>;})()} <span style={{ marginLeft:4 }}>{new Date(item.sentAt).toLocaleDateString('el-GR')}</span></div>
                     </div>
                     {!item.seen && <span style={{ width:8, height:8, borderRadius:'50%', background:'#dc2626', flexShrink:0 }} />}
-                    <span style={{ fontSize:11, color:'#aeaeb8', transition:'transform 0.15s', transform:isExp?'rotate(180deg)':'none' }}>▼</span>
+                    <span style={{ fontSize:11, color:'var(--faint)', transition:'transform 0.15s', transform:isExp?'rotate(180deg)':'none' }}>▼</span>
                   </div>
                   {isExp && (
                     <div style={{ padding:'0 14px 12px', borderTop:'1px solid rgba(0,0,0,0.04)' }}>
-                      {item.message && <div style={{ fontSize:12, color:'#1a7f37', background:'#f0fdf4', padding:'8px 10px', borderRadius:8, marginTop:8, lineHeight:1.5 }}>💬 {item.message}</div>}
+                      {item.message && <div style={{ fontSize:12, color:'#1a7f37', background:'var(--okSoft)', padding:'8px 10px', borderRadius:8, marginTop:8, lineHeight:1.5 }}>💬 {item.message}</div>}
                       <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginTop:8 }}>
                         <button onClick={()=>{ markInboxSeen(item.fileId); if(item.ghUrl){ openExternal(item.ghUrl); return; } /* σύνδεσμος Πολυμέσων / εφαρμογή GitHub → απευθείας */ const isHtml=/\.html?$/i.test(item.fileName||''); const isBin=/\.(pdf|jpe?g|png|gif|webp|svg|mp4|mp3|zip)$/i.test(item.fileName||''); const pUrl=isHtml?`/api/student-file?id=${item.fileId}`:!isBin?`/api/inbox-pdf?id=${item.fileId}&name=${encodeURIComponent(item.fileName||'')}`:`https://drive.google.com/file/d/${item.fileId}/preview`; if(isMobile){openExternal(pUrl);return;} setViewing({ id:item.fileId, name:item.fileName||'Αρχείο', previewUrl:pUrl, isInbox:true }); setShowMetaPanel(false); }}
                           style={{ ...btn('mini'), fontSize:12 }}>Άνοιγμα →</button>
                         <button onClick={()=>{ markInboxSeen(item.fileId); window.open(`https://drive.google.com/uc?id=${item.fileId}&export=download`,'_blank'); }} style={{ ...btn('mini'), fontSize:12 }}>⬇ Λήψη</button>
-                        <button onClick={()=> setInboxSaveTarget(inboxSaveTarget===key?null:key)} disabled={busy==='inbox-save'} style={{ ...btn('mini'), fontSize:12, color:'#15803d' }}>{busy==='inbox-save'?'…':'📁 Αποθήκευση'}</button>
-                        <button onClick={()=> removeInboxItem(item)} style={{ ...btn('mini'), fontSize:12, color:'#b91c1c' }} title="Αφαίρεση μόνο από τα δικά σου εισερχόμενα">✕ Αφαίρεση</button>
+                        <button onClick={()=> setInboxSaveTarget(inboxSaveTarget===key?null:key)} disabled={busy==='inbox-save'} style={{ ...btn('mini'), fontSize:12, color:'var(--okInk)' }}>{busy==='inbox-save'?'…':'📁 Αποθήκευση'}</button>
+                        <button onClick={()=> removeInboxItem(item)} style={{ ...btn('mini'), fontSize:12, color:'var(--badInk)' }} title="Αφαίρεση μόνο από τα δικά σου εισερχόμενα">✕ Αφαίρεση</button>
                       </div>
                       {inboxSaveTarget===key && (
-                        <div style={{ marginTop:10, padding:10, background:'#f9fafb', borderRadius:12, border:'1px solid #e5e7eb' }}>
-                          <div style={{ fontSize:11, fontWeight:700, color:'#555', textTransform:'uppercase', letterSpacing:0.5, marginBottom:8 }}>Επιλογή φακέλου</div>
+                        <div style={{ marginTop:10, padding:10, background:'var(--soft)', borderRadius:12, border:'1px solid var(--line)' }}>
+                          <div style={{ fontSize:11, fontWeight:700, color:'var(--ink2)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:8 }}>Επιλογή φακέλου</div>
                           <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
                             {(folders||[]).map(fld => (
                               <button key={fld.id} onClick={()=>saveInboxToDrive(item.fileId, item.fileName, fld.id)} disabled={busy==='inbox-save'}
-                                style={{ display:'flex', alignItems:'center', gap:8, padding:'8px 12px', borderRadius:10, cursor:'pointer', background:'#fff', border:'1px solid #e0e0e0', textAlign:'left', fontSize:12, fontWeight:500, color:'#1a1a1a' }}>
+                                style={{ display:'flex', alignItems:'center', gap:8, padding:'8px 12px', borderRadius:10, cursor:'pointer', background:'var(--card)', border:'1px solid var(--line2)', textAlign:'left', fontSize:12, fontWeight:500, color:'var(--ink)' }}>
                                 <span>📁</span><span style={{ flex:1 }}>{fld.name}</span><span style={{ fontSize:11, color:'#16a34a' }}>→</span></button>
                             ))}
-                            {(!folders||!folders.length) && <div style={{ fontSize:12, color:'#aeaeb8' }}>Δεν υπάρχουν φάκελοι.</div>}
+                            {(!folders||!folders.length) && <div style={{ fontSize:12, color:'var(--faint)' }}>Δεν υπάρχουν φάκελοι.</div>}
                           </div>
                         </div>
                       )}
@@ -3479,11 +3518,11 @@ export default function Home() {
               );
             };
             const renderSent = (f, key) => (
-              <div key={key} className="ch" onClick={()=>openViewer(f)} style={{ background:'#fff', border:'1px solid #ebebeb', borderRadius:14, marginBottom:8, padding:'11px 14px', display:'flex', alignItems:'center', gap:10, cursor:'pointer' }}>
+              <div key={key} className="ch" onClick={()=>openViewer(f)} style={{ background:'var(--card)', border:'1px solid var(--line)', borderRadius:14, marginBottom:8, padding:'11px 14px', display:'flex', alignItems:'center', gap:10, cursor:'pointer' }}>
                 <div style={{ fontSize:18, flexShrink:0 }}>📄</div>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontSize:13, fontWeight:600, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{trunc(f.name,22)}</div>
-                  <div style={{ fontSize:10, color:'#8a7d4a', marginTop:2, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>→ {sentLabel(f)}</div>
+                  <div style={{ fontSize:13, fontWeight:600, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{trunc(f.name,22)}</div>
+                  <div style={{ fontSize:10, color:'var(--olive)', marginTop:2, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>→ {sentLabel(f)}</div>
                 </div>
                 <button onClick={(e)=>{e.stopPropagation();setQrFile(f);}} style={{ ...btn('mini'), padding:'3px 5px', flexShrink:0 }} title="QR">{QrIcon}</button>
               </div>
@@ -3509,14 +3548,14 @@ export default function Home() {
                   </div>
                   {f.type==='search' && (
                     <input autoFocus type="search" placeholder="Αναζήτηση σε εισερχόμενα & απεσταλμένα…" value={msgSearch} onChange={e=>setMsgSearch(e.target.value)}
-                      style={{ width:'100%', padding:'11px 16px', border:'1px solid #ebebeb', borderRadius:14, fontSize:isMobile?16:14, background:'#fff', marginBottom:16, boxSizing:'border-box' }} />
+                      style={{ width:'100%', padding:'11px 16px', border:'1px solid var(--line)', borderRadius:14, fontSize:isMobile?16:14, background:'var(--card)', marginBottom:16, boxSizing:'border-box' }} />
                   )}
 
                   {/* Πλαίσιο αποστολής: αρχείο ή Φωτογραφίες → PDF */}
                   {isUG && (
-                    <div style={{ background:'#fff', borderRadius:14, border:'1px solid '+PALETTE.peach.accent, padding:'14px 16px', marginBottom:18, textAlign:'center' }}>
-                      <div style={{ fontSize:13, fontWeight:600, marginBottom:4, color:'#1a1a1a' }}>📤 Αποστολή σε «{f.name}»</div>
-                      <div style={{ fontSize:11, color:'#aeaeb8', marginBottom:10 }}>
+                    <div style={{ background:'var(--card)', borderRadius:14, border:'1px solid '+PALETTE.peach.accent, padding:'14px 16px', marginBottom:18, textAlign:'center' }}>
+                      <div style={{ fontSize:13, fontWeight:600, marginBottom:4, color:'var(--ink)' }}>📤 Αποστολή σε «{f.name}»</div>
+                      <div style={{ fontSize:11, color:'var(--faint)', marginBottom:10 }}>
                         {f.type==='group' ? `Στέλνεται αυτόματα σε ${(f.group?.members||[]).length} μέλη` : 'Στέλνεται αυτόματα στον χρήστη του φακέλου'}
                       </div>
                       <div style={{ display:'flex', gap:8, justifyContent:'center', flexWrap:'wrap' }}>
@@ -3535,12 +3574,12 @@ export default function Home() {
                   {/* Φωτογραφίες → PDF modal */}
                   {msgPhotoMode && (
                     <div onClick={msgPhotoBusy?undefined:closeMsgPhotos} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', zIndex:500, display:'flex', alignItems:'center', justifyContent:'center', padding:20 }}>
-                      <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:20, padding:'24px 20px', maxWidth:420, width:'100%', boxShadow:'0 20px 60px rgba(0,0,0,0.25)', maxHeight:'85vh', overflowY:'auto' }}>
-                        <div style={{ fontSize:16, fontWeight:700, color:'#1a1a1a', marginBottom:4 }}>📷 Φωτογραφίες → PDF</div>
-                        <div style={{ fontSize:12, color:'#6b6b80', marginBottom:14 }}>Τράβηξε όσες φωτογραφίες θέλεις — ενώνονται σε ένα PDF (μία σελίδα η καθεμία) και στέλνονται σε «{f.name}».</div>
+                      <div onClick={e=>e.stopPropagation()} style={{ background:'var(--card)', borderRadius:20, padding:'24px 20px', maxWidth:420, width:'100%', boxShadow:'0 20px 60px rgba(0,0,0,0.25)', maxHeight:'85vh', overflowY:'auto' }}>
+                        <div style={{ fontSize:16, fontWeight:700, color:'var(--ink)', marginBottom:4 }}>📷 Φωτογραφίες → PDF</div>
+                        <div style={{ fontSize:12, color:'var(--muted)', marginBottom:14 }}>Τράβηξε όσες φωτογραφίες θέλεις — ενώνονται σε ένα PDF (μία σελίδα η καθεμία) και στέλνονται σε «{f.name}».</div>
                         <div style={{ display:'flex', gap:10, flexWrap:'wrap', marginBottom:14, justifyContent:'center' }}>
                           {msgPhotos.map((p,i)=>(
-                            <div key={p.url} style={{ position:'relative', width:110, height:140, borderRadius:12, overflow:'hidden', border:'1px solid #ebebeb' }}>
+                            <div key={p.url} style={{ position:'relative', width:110, height:140, borderRadius:12, overflow:'hidden', border:'1px solid var(--line)' }}>
                               <img src={p.url} alt={'Φωτογραφία '+(i+1)} style={{ width:'100%', height:'100%', objectFit:'cover' }} />
                               <button onClick={()=>removeMsgPhoto(i)} disabled={msgPhotoBusy} style={{ position:'absolute', top:4, right:4, width:22, height:22, borderRadius:'50%', border:'none', background:'rgba(0,0,0,0.6)', color:'#fff', fontSize:12, cursor:'pointer', lineHeight:'22px', padding:0 }}>✕</button>
                               <span style={{ position:'absolute', bottom:4, left:4, background:'rgba(0,0,0,0.55)', color:'#fff', fontSize:10, padding:'1px 7px', borderRadius:999 }}>Σελίδα {i+1}</span>
@@ -3554,9 +3593,9 @@ export default function Home() {
                           )}
                         </div>
                         <div style={{ display:'flex', gap:8 }}>
-                          <button onClick={closeMsgPhotos} disabled={msgPhotoBusy} style={{ flex:1, padding:'10px', borderRadius:12, border:'1px solid #e0e0e0', background:'#fff', fontSize:13, cursor:'pointer', color:'#6b6b80', opacity:msgPhotoBusy?0.5:1 }}>Ακύρωση</button>
+                          <button onClick={closeMsgPhotos} disabled={msgPhotoBusy} style={{ flex:1, padding:'10px', borderRadius:12, border:'1px solid var(--line2)', background:'var(--card)', fontSize:13, cursor:'pointer', color:'var(--muted)', opacity:msgPhotoBusy?0.5:1 }}>Ακύρωση</button>
                           <button onClick={sendMsgPhotosPdf} disabled={msgPhotos.length===0||msgPhotoBusy}
-                            style={{ flex:1, padding:'10px', borderRadius:12, border:'none', background:msgPhotos.length>0?PALETTE.peach.deep:'#ccc', color:'#fff', fontSize:13, fontWeight:600, cursor:msgPhotos.length>0&&!msgPhotoBusy?'pointer':'not-allowed', opacity:msgPhotoBusy?0.6:1 }}>
+                            style={{ flex:1, padding:'10px', borderRadius:12, border:'none', background:msgPhotos.length>0?PALETTE.peach.deep:'var(--line2)', color:'#fff', fontSize:13, fontWeight:600, cursor:msgPhotos.length>0&&!msgPhotoBusy?'pointer':'not-allowed', opacity:msgPhotoBusy?0.6:1 }}>
                             {msgPhotoBusy?'Δημιουργία PDF…':`Αποστολή ως PDF${msgPhotos.length>0?` (${msgPhotos.length} σελ.)`:''}`}
                           </button>
                         </div>
@@ -3567,15 +3606,15 @@ export default function Home() {
                   <div style={{ display:'flex', gap:20, flexWrap:'wrap', alignItems:'flex-start' }}>
                     {showLeft && (
                       <div style={{ flex:'1 1 320px', minWidth:0 }}>
-                        <div style={{ fontSize:14, fontWeight:700, color:'#1a1a1a', marginBottom:10, display:'flex', alignItems:'center', gap:8 }}>📥 Εισερχόμενα {unseenInbox(leftList)>0 && <span style={{ background:'#dc2626', color:'#fff', borderRadius:999, padding:'1px 8px', fontSize:11 }}>{unseenInbox(leftList)}</span>}</div>
-                        {leftList.length===0 ? <div style={{ color:'#aeaeb8', fontSize:13, fontStyle:'italic', padding:16 }}>{f.type==='search'?'Πληκτρολόγησε για αναζήτηση.':'Κανένα εισερχόμενο.'}</div>
+                        <div style={{ fontSize:14, fontWeight:700, color:'var(--ink)', marginBottom:10, display:'flex', alignItems:'center', gap:8 }}>📥 Εισερχόμενα {unseenInbox(leftList)>0 && <span style={{ background:'#dc2626', color:'#fff', borderRadius:999, padding:'1px 8px', fontSize:11 }}>{unseenInbox(leftList)}</span>}</div>
+                        {leftList.length===0 ? <div style={{ color:'var(--faint)', fontSize:13, fontStyle:'italic', padding:16 }}>{f.type==='search'?'Πληκτρολόγησε για αναζήτηση.':'Κανένα εισερχόμενο.'}</div>
                           : leftList.map((x,i)=>renderInbox(x,'min_'+(x.fileId||'')+'_'+(x.fromEmail||'')+'_'+i))}
                       </div>
                     )}
                     {showRight && (
                       <div style={{ flex:'1 1 320px', minWidth:0 }}>
-                        <div style={{ fontSize:14, fontWeight:700, color:'#1a1a1a', marginBottom:10 }}>📤 Απεσταλμένα</div>
-                        {rightList.length===0 ? <div style={{ color:'#aeaeb8', fontSize:13, fontStyle:'italic', padding:16 }}>{f.type==='search'?'Πληκτρολόγησε για αναζήτηση.':'Κανένα απεσταλμένο.'}</div>
+                        <div style={{ fontSize:14, fontWeight:700, color:'var(--ink)', marginBottom:10 }}>📤 Απεσταλμένα</div>
+                        {rightList.length===0 ? <div style={{ color:'var(--faint)', fontSize:13, fontStyle:'italic', padding:16 }}>{f.type==='search'?'Πληκτρολόγησε για αναζήτηση.':'Κανένα απεσταλμένο.'}</div>
                           : rightList.map((x,i)=>renderSent(x,'mout_'+x.id+'_'+i))}
                       </div>
                     )}
@@ -3605,15 +3644,15 @@ export default function Home() {
                     <div style={{ position:'relative', marginBottom:24, paddingBottom:8 }}>
                       {renderWallet(fixed.map(o=>({type:'folder',view:o.key,name:o.name,icon:o.icon,tone:o.tone,desc:o.sub,fw:500,badge:o.badge,open:()=>openFixed(o)})), msgStatActive, (item,isExp)=>{ if(isExp){setMsgStatActive(null);item.open();} else setMsgStatActive(item.view); })}
                     </div>
-                    <div style={{ fontSize:15, fontWeight:700, color:'#1a1a1a', marginBottom:12 }}>Χρήστες & ομάδες</div>
-                    {folderItems.length===0 ? <div style={{ color:'#aeaeb8', fontSize:13, fontStyle:'italic' }}>Καμία σύνδεση/ομάδα. Πρόσθεσε από το «Δίκτυο».</div>
+                    <div style={{ fontSize:15, fontWeight:700, color:'var(--ink)', marginBottom:12 }}>Χρήστες & ομάδες</div>
+                    {folderItems.length===0 ? <div style={{ color:'var(--faint)', fontSize:13, fontStyle:'italic' }}>Καμία σύνδεση/ομάδα. Πρόσθεσε από το «Δίκτυο».</div>
                       : <div style={{ position:'relative', paddingBottom:8 }}>{renderWallet(folderItems.map(it=>({ ...it, name:trunc(it.name,18), fw:500 })), msgWalletActive, (item,isExp)=>{ if(isExp){setMsgWalletActive(null);item.open();} else setMsgWalletActive(item.view); })}</div>}
                   </>
                 ) : (
                   <>
                     <div style={{ ...S.statsGrid, gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))', gap:14, marginBottom:32 }}>
                       {fixed.map(o=>{ const p=PALETTE[o.tone]; return (
-                        <div key={o.key} className="ch" onClick={()=>openFixed(o)} style={{ ...S.statCard, minHeight:120, cursor:'pointer', background:'#ffffff', border:'1px solid #e8e4d8' }}>
+                        <div key={o.key} className="ch" onClick={()=>openFixed(o)} style={{ ...S.statCard, minHeight:120, cursor:'pointer', background:'var(--card)', border:'1px solid var(--line)' }}>
                           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
                             <div style={{ fontSize:30, marginBottom:8 }}>{o.icon}</div>
                             {o.badge>0 && <span style={{ background:'#dc2626', color:'#fff', borderRadius:999, padding:'2px 9px', fontSize:12, fontWeight:700 }}>{o.badge}</span>}
@@ -3623,11 +3662,11 @@ export default function Home() {
                         </div>
                       ); })}
                     </div>
-                    <div style={{ fontSize:17, fontWeight:600, color:'#1a1a1a', marginBottom:18 }}>Χρήστες & ομάδες</div>
-                    {folderItems.length===0 ? <div style={{ color:'#aeaeb8', fontSize:13, fontStyle:'italic' }}>Καμία σύνδεση/ομάδα. Πρόσθεσε από το «Δίκτυο».</div>
+                    <div style={{ fontSize:17, fontWeight:600, color:'var(--ink)', marginBottom:18 }}>Χρήστες & ομάδες</div>
+                    {folderItems.length===0 ? <div style={{ color:'var(--faint)', fontSize:13, fontStyle:'italic' }}>Καμία σύνδεση/ομάδα. Πρόσθεσε από το «Δίκτυο».</div>
                       : <div style={S.cardsGrid}>
                           {folderItems.map((it,i)=>{ const p=PALETTE[TONES[i%TONES.length]]; return (
-                            <div key={it.view} className="ch" onClick={it.open} style={{ ...S.folderCard, background:'#ffffff', border:'1px solid #e8e4d8' }}>
+                            <div key={it.view} className="ch" onClick={it.open} style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
                               <div style={S.folderTop}>
                                 <div style={{ ...S.folderIcon, background:p.accent, color:p.deep, fontSize:20 }}>{it.icon}</div>
                                 {it.badge>0 && <span style={{ background:'#dc2626', color:'#fff', borderRadius:999, padding:'2px 9px', fontSize:12, fontWeight:700 }}>{it.badge}</span>}
@@ -3667,7 +3706,7 @@ export default function Home() {
                 <h1 style={S.pageTitle}>Αναζήτηση με ετικέτες</h1>
               </div>
               {/* Κατηγορία: Κείμενα / Δίκτυα / Εφαρμογές */}
-              <div style={{ display:'flex', gap:0, marginBottom:14, borderRadius:12, overflow:'hidden', border:'1.5px solid #e0dcc8' }}>
+              <div style={{ display:'flex', gap:0, marginBottom:14, borderRadius:12, overflow:'hidden', border:'1.5px solid var(--line2)' }}>
                 {[
                   { key:'texts',    label:'📄 Κείμενα',   count:textOnlyFiles.length },
                   { key:'networks', label:'🔗 Δίκτυα',    count:networkOnlyFiles.length },
@@ -3682,7 +3721,7 @@ export default function Home() {
                         fontSize:12, fontWeight: on ? 700 : 500,
                         background: on ? PALETTE.cream.deep : 'transparent',
                         color: on ? '#fff' : PALETTE.cream.text,
-                        borderRight: ci < 2 ? '1.5px solid #e0dcc8' : 'none',
+                        borderRight: ci < 2 ? '1.5px solid var(--line2)' : 'none',
                       }}>
                       {cat.label} <span style={{ opacity:0.6, fontSize:11 }}>({cat.count})</span>
                     </button>
@@ -3690,7 +3729,7 @@ export default function Home() {
                 })}
               </div>
               <input type="search" placeholder="Αναζήτηση σε τίτλο ή ετικέτα…" value={searchText} onChange={(e)=>setSearchText(e.target.value)}
-                style={{ width:'100%', padding:'11px 16px', border:'1px solid #ebebeb', borderRadius:14, fontSize: isMobile ? 16 : 14, background:'#fff', marginBottom:14 }} />
+                style={{ width:'100%', padding:'11px 16px', border:'1px solid var(--line)', borderRadius:14, fontSize: isMobile ? 16 : 14, background:'var(--card)', marginBottom:14 }} />
               {searchPoolTags.length > 0 && (
                 <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:18 }}>
                   {searchPoolTags.map((t) => { const c=tagColor(t); const on=searchTags.includes(t);
@@ -3708,8 +3747,8 @@ export default function Home() {
           {activeView === 'liveCenter' && (
             <div style={{ maxWidth: 720 }}>
               <div style={{ marginBottom: 20 }}>
-                <h1 style={{ fontSize: isMobile?20:24, fontWeight:600, color:'#1a1a1a', margin:'0 0 6px' }}>📡 Δημιουργία Live</h1>
-                <p style={{ fontSize:13, color:'#6b6b80', margin:0 }}>Διάλεξε ένα ή περισσότερα στοιχεία (αρχεία, εφαρμογές, συνδέσμους) — θα παρουσιαστούν μαζί με έναν κωδικό PIN.</p>
+                <h1 style={{ fontSize: isMobile?20:24, fontWeight:600, color:'var(--ink)', margin:'0 0 6px' }}>📡 Δημιουργία Live</h1>
+                <p style={{ fontSize:13, color:'var(--muted)', margin:0 }}>Διάλεξε ένα ή περισσότερα στοιχεία (αρχεία, εφαρμογές, συνδέσμους) — θα παρουσιαστούν μαζί με έναν κωδικό PIN.</p>
               </div>
 
               {/* Επιλεγμένα στοιχεία */}
@@ -3718,14 +3757,14 @@ export default function Home() {
                   <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:8 }}>Στην παρουσίαση ({liveItems.length})</div>
                   <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
                     {liveItems.map((it, i) => (
-                      <div key={i} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 14px', background:'#fff', border:'1px solid #ebebeb', borderRadius:12, minWidth:0, maxWidth:'100%' }}>
+                      <div key={i} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 14px', background:'var(--card)', border:'1px solid var(--line)', borderRadius:12, minWidth:0, maxWidth:'100%' }}>
                         <span style={{ fontSize:16, flexShrink:0 }}>{it.kind==='url'?'🌐':it.kind==='app'?'🧩':'📄'}</span>
                         <span style={{ flex:1, fontSize:13, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{it.name}</span>
                         {i===0 && <span style={{ fontSize:10, color:PALETTE.cream.deep, fontWeight:700, flexShrink:0 }}>ΚΥΡΙΟ</span>}
                         {liveCenterCode && (isInLive(it)
-                          ? <span style={{ fontSize:10, color:'#15803d', background:'#dcfce7', fontWeight:700, flexShrink:0, padding:'2px 8px', borderRadius:999 }}>● ΣΕ LIVE</span>
+                          ? <span style={{ fontSize:10, color:'var(--okInk)', background:'#dcfce7', fontWeight:700, flexShrink:0, padding:'2px 8px', borderRadius:999 }}>● ΣΕ LIVE</span>
                           : <span style={{ fontSize:10, color:'#b45309', background:'#fef3c7', fontWeight:700, flexShrink:0, padding:'2px 8px', borderRadius:999 }}>ΝΕΟ</span>)}
-                        <button onClick={()=>removeLiveItem(i)} style={{ background:'none', border:'none', color:'#aeaeb8', cursor:'pointer', fontSize:13, flexShrink:0 }}>✕</button>
+                        <button onClick={()=>removeLiveItem(i)} style={{ background:'none', border:'none', color:'var(--faint)', cursor:'pointer', fontSize:13, flexShrink:0 }}>✕</button>
                       </div>
                     ))}
                   </div>
@@ -3733,10 +3772,10 @@ export default function Home() {
               )}
 
               {/* 📄 Αρχεία από τη συσκευή (PDF / Word) */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'var(--card)', border:'1px solid var(--line)', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📄 Αρχεία από τη συσκευή</div>
-                <div style={{ fontSize:12, color:'#6b6b80', marginBottom:10 }}>PDF ή Word από iCloud, «Αρχεία», Λήψεις ή φακέλους του υπολογιστή — ανεβαίνουν στο Drive και μπαίνουν στην παρουσίαση.</div>
-                <label style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'10px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, cursor: liveDocBusy ? 'default' : 'pointer', opacity: liveDocBusy ? 0.6 : 1 }}>
+                <div style={{ fontSize:12, color:'var(--muted)', marginBottom:10 }}>PDF ή Word από iCloud, «Αρχεία», Λήψεις ή φακέλους του υπολογιστή — ανεβαίνουν στο Drive και μπαίνουν στην παρουσίαση.</div>
+                <label style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'10px', borderRadius:10, border:'2px dashed var(--line)', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, cursor: liveDocBusy ? 'default' : 'pointer', opacity: liveDocBusy ? 0.6 : 1 }}>
                   {liveDocBusy ? `⏳ Ανέβασμα ${liveDocBusy}…` : '📂 Επιλογή αρχείων (PDF / Word)'}
                   <input type="file" multiple disabled={!!liveDocBusy}
                     accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -3745,7 +3784,7 @@ export default function Home() {
               </div>
 
               {/* 📁 Φάκελοι βιβλιοθήκης */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'var(--card)', border:'1px solid var(--line)', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📁 Φάκελοι βιβλιοθήκης</div>
                 <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
                   {folders.map((fld) => {
@@ -3755,10 +3794,10 @@ export default function Home() {
                     return (
                       <button key={fld.id} onClick={() => setLiveCenterSection(isOpen ? null : fld.id)}
                         style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
-                          border:'2px solid '+(isOpen ? PALETTE.cream.deep : '#e0e0e0'),
-                          background: isOpen ? PALETTE.cream.bgSoft : '#fafafa',
+                          border:'2px solid '+(isOpen ? PALETTE.cream.deep : 'var(--line2)'),
+                          background: isOpen ? PALETTE.cream.bgSoft : 'var(--soft)',
                           cursor:'pointer', fontSize:13, fontWeight:600,
-                          color: isOpen ? PALETTE.cream.deep : '#555' }}>
+                          color: isOpen ? PALETTE.cream.deep : 'var(--ink2)' }}>
                         📁 {fld.name} <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
                       </button>
                     );
@@ -3768,15 +3807,15 @@ export default function Home() {
                   const list = liveCenterSection === 'apps'
                     ? ghAppList.filter(x => !liveItems.some(it => it.url === ghUrl(x)))
                     : normalFiles.filter(x => x.folderId===liveCenterSection && !liveItems.some(it=>it.id===x.id));
-                  if (!list.length) return <div style={{ padding:10, color:'#aeaeb8', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
+                  if (!list.length) return <div style={{ padding:10, color:'var(--faint)', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
                   const kind = liveCenterSection === 'apps' ? 'app' : 'file';
                   return (
                     <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
                       {list.map((af) => (
                         <div key={af.id || af.path} onClick={() => addLiveItem(kind === 'app' ? { kind:'url', url:ghUrl(af), name:af.name } : { kind, id:af.id, name:af.name })}
-                          style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'#fff', border:'1px solid #e8e0c8' }}>
+                          style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'var(--card)', border:'1px solid var(--line)' }}>
                           <span style={{ fontSize:14 }}>{kind==='app'?'⚡':'📄'}</span>
-                          <span style={{ flex:1, fontSize:13, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{af.name}</span>
+                          <span style={{ flex:1, fontSize:13, fontWeight:500, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{af.name}</span>
                           <span style={{ fontSize:11, color:PALETTE.cream.deep, flexShrink:0 }}>+ Προσθήκη</span>
                         </div>
                       ))}
@@ -3786,13 +3825,13 @@ export default function Home() {
               </div>
 
               {/* 📷 Φωτογραφίες → ενιαίο PDF για την παρουσίαση */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'var(--card)', border:'1px solid var(--line)', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>📷 Φωτογραφίες</div>
-                <div style={{ fontSize:12, color:'#6b6b80', marginBottom:10 }}>Τράβηξε ή διάλεξε φωτογραφίες (π.χ. σελίδες βιβλίου, πίνακας) — συγχωνεύονται σε ένα PDF και μπαίνουν στην παρουσίαση.</div>
+                <div style={{ fontSize:12, color:'var(--muted)', marginBottom:10 }}>Τράβηξε ή διάλεξε φωτογραφίες (π.χ. σελίδες βιβλίου, πίνακας) — συγχωνεύονται σε ένα PDF και μπαίνουν στην παρουσίαση.</div>
                 {livePhotos.length > 0 && (
                   <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(80px,1fr))', gap:8, marginBottom:10 }}>
                     {livePhotos.map((p, i) => (
-                      <div key={p.url} style={{ position:'relative', border:'1px solid #e8e0c8', borderRadius:10, overflow:'hidden', background:'#fff' }}>
+                      <div key={p.url} style={{ position:'relative', border:'1px solid var(--line)', borderRadius:10, overflow:'hidden', background:'var(--card)' }}>
                         <img src={p.url} alt={'Σελίδα ' + (i + 1)} style={{ width:'100%', height:90, objectFit:'cover', display:'block' }} />
                         <span style={{ position:'absolute', top:4, left:4, background:'rgba(26,26,26,0.75)', color:'#fff', fontSize:10, fontWeight:700, borderRadius:6, padding:'1px 5px' }}>{i + 1}</span>
                         <button onClick={() => removeLivePhoto(i)} title="Αφαίρεση"
@@ -3802,24 +3841,24 @@ export default function Home() {
                   </div>
                 )}
                 <div style={{ display:'flex', gap:8 }}>
-                  <label style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'10px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, cursor:'pointer' }}>
+                  <label style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'10px', borderRadius:10, border:'2px dashed var(--line)', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, cursor:'pointer' }}>
                     📷 {livePhotos.length ? '+ φωτογραφία' : 'Λήψη / επιλογή φωτογραφιών'}
                     <input type="file" accept="image/*" multiple onChange={addLivePhoto} style={{ display:'none' }} />
                   </label>
                   {livePhotos.length > 0 && (
                     <button onClick={finishLivePhotos} disabled={livePhotoBusy}
-                      style={{ padding:'10px 16px', borderRadius:10, border:'none', background: livePhotoBusy ? '#e0e0e0' : '#1a1a1a', color:'#fff', fontSize:13, fontWeight:600, cursor: livePhotoBusy ? 'default' : 'pointer', whiteSpace:'nowrap' }}>
+                      style={{ padding:'10px 16px', borderRadius:10, border:'none', background: livePhotoBusy ? 'var(--line2)' : 'var(--ink)', color:'#fff', fontSize:13, fontWeight:600, cursor: livePhotoBusy ? 'default' : 'pointer', whiteSpace:'nowrap' }}>
                       {livePhotoBusy ? '⏳ PDF…' : `Συγχώνευση → PDF (${livePhotos.length} σελ.)`}
                     </button>
                   )}
                 </div>
                 {livePhotos.length > 0 && (
-                  <button onClick={clearLivePhotos} style={{ background:'none', border:'none', color:'#aeaeb8', fontSize:12, cursor:'pointer', marginTop:8, padding:0 }}>Καθαρισμός όλων</button>
+                  <button onClick={clearLivePhotos} style={{ background:'none', border:'none', color:'var(--faint)', fontSize:12, cursor:'pointer', marginTop:8, padding:0 }}>Καθαρισμός όλων</button>
                 )}
               </div>
 
               {/* ⚡ Εφαρμογές */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'var(--card)', border:'1px solid var(--line)', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>⚡ Εφαρμογές</div>
                 <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
                   {ghAppList.length > 0 && (() => {
@@ -3829,10 +3868,10 @@ export default function Home() {
                     return (
                       <button key="apps" onClick={() => setLiveCenterSection(isOpen ? null : 'apps')}
                         style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
-                          border:'2px solid '+(isOpen ? '#5c7a3a' : '#e0e0e0'),
-                          background: isOpen ? '#f0f5eb' : '#fafafa',
+                          border:'2px solid '+(isOpen ? '#5c7a3a' : 'var(--line2)'),
+                          background: isOpen ? 'var(--okSoft)' : 'var(--soft)',
                           cursor:'pointer', fontSize:13, fontWeight:600,
-                          color: isOpen ? '#5c7a3a' : '#555' }}>
+                          color: isOpen ? '#5c7a3a' : 'var(--ink2)' }}>
                         ⚡ Εφαρμογές <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
                       </button>
                     );
@@ -3842,15 +3881,15 @@ export default function Home() {
                   const list = liveCenterSection === 'apps'
                     ? ghAppList.filter(x => !liveItems.some(it => it.url === ghUrl(x)))
                     : normalFiles.filter(x => x.folderId===liveCenterSection && !liveItems.some(it=>it.id===x.id));
-                  if (!list.length) return <div style={{ padding:10, color:'#aeaeb8', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
+                  if (!list.length) return <div style={{ padding:10, color:'var(--faint)', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
                   const kind = liveCenterSection === 'apps' ? 'app' : 'file';
                   return (
                     <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
                       {list.map((af) => (
                         <div key={af.id || af.path} onClick={() => addLiveItem(kind === 'app' ? { kind:'url', url:ghUrl(af), name:af.name } : { kind, id:af.id, name:af.name })}
-                          style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'#fff', border:'1px solid #e8e0c8' }}>
+                          style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'var(--card)', border:'1px solid var(--line)' }}>
                           <span style={{ fontSize:14 }}>{kind==='app'?'⚡':'📄'}</span>
-                          <span style={{ flex:1, fontSize:13, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{af.name}</span>
+                          <span style={{ flex:1, fontSize:13, fontWeight:500, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{af.name}</span>
                           <span style={{ fontSize:11, color:PALETTE.cream.deep, flexShrink:0 }}>+ Προσθήκη</span>
                         </div>
                       ))}
@@ -3860,27 +3899,27 @@ export default function Home() {
               </div>
 
               {/* 🌐 Διεύθυνση στο διαδίκτυο */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'var(--card)', border:'1px solid var(--line)', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>🌐 Διεύθυνση στο διαδίκτυο</div>
                 {/* Χειροκίνητο URL */}
                 <input value={liveUrlInput} onChange={e=>setLiveUrlInput(e.target.value)} placeholder="Επικόλλησε διεύθυνση ιστοσελίδας (https://…)"
-                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
+                  style={{ width:'100%', padding:'10px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
                 <div style={{ display:'flex', gap:8 }}>
                   <input value={liveUrlName} onChange={e=>setLiveUrlName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
-                    style={{ flex:1, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
-                  <button onClick={addLiveUrl} disabled={!liveUrlInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveUrlInput.trim()?PALETTE.cream.deep:'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: liveUrlInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
+                    style={{ flex:1, padding:'10px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
+                  <button onClick={addLiveUrl} disabled={!liveUrlInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveUrlInput.trim()?PALETTE.cream.deep:'var(--line2)', color:'#fff', fontSize:13, fontWeight:600, cursor: liveUrlInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
                 </div>
               </div>
 
               {/* ▶️ Σύνδεσμος YouTube */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff', border:'1px solid #ebebeb', borderRadius:14 }}>
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'var(--card)', border:'1px solid var(--line)', borderRadius:14 }}>
                 <div style={{ fontSize:12, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.5, marginBottom:10 }}>▶️ Σύνδεσμος YouTube</div>
                 <input value={liveYtInput} onChange={e=>setLiveYtInput(e.target.value)} placeholder="Επικόλλησε σύνδεσμο YouTube (youtube.com/… ή youtu.be/…)"
-                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
+                  style={{ width:'100%', padding:'10px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
                 <div style={{ display:'flex', gap:8 }}>
                   <input value={liveYtName} onChange={e=>setLiveYtName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
-                    style={{ flex:1, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
-                  <button onClick={addLiveYt} disabled={!liveYtInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveYtInput.trim()?PALETTE.cream.deep:'#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: liveYtInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
+                    style={{ flex:1, padding:'10px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
+                  <button onClick={addLiveYt} disabled={!liveYtInput.trim()} style={{ padding:'10px 18px', borderRadius:10, border:'none', background: liveYtInput.trim()?PALETTE.cream.deep:'var(--line2)', color:'#fff', fontSize:13, fontWeight:600, cursor: liveYtInput.trim()?'pointer':'default' }}>+ Προσθήκη</button>
                 </div>
               </div>
 
@@ -3914,7 +3953,7 @@ export default function Home() {
                   </button>
                 </div>
                 {liveHistory && (liveHistory.items.length === 0
-                  ? <div style={{ fontSize:12, color:'#8a8574', marginTop:6 }}>Δεν υπάρχουν αποθηκευμένα αποτελέσματα.</div>
+                  ? <div style={{ fontSize:12, color:'var(--muted)', marginTop:6 }}>Δεν υπάρχουν αποθηκευμένα αποτελέσματα.</div>
                   : <div style={{ display:'flex', flexDirection:'column', gap:4, marginTop:6 }}>
                       {liveHistory.items.map(p => {
                         const isPoll = liveHistory.type === 'poll';
@@ -3923,9 +3962,9 @@ export default function Home() {
                         const meta = isPoll ? `${p.totalVotes || 0} ψ.` : `${Object.keys(p.students || {}).length} μαθ.`;
                         return (
                           <div key={p.code + ':' + p.createdAt} onClick={() => window.open(href, '_blank')}
-                            style={{ display:'flex', gap:8, padding:'8px 10px', background:'#fff', border:'1px solid #d5e3df', borderRadius:10, cursor:'pointer', fontSize:12 }}>
+                            style={{ display:'flex', gap:8, padding:'8px 10px', background:'var(--card)', border:'1px solid #d5e3df', borderRadius:10, cursor:'pointer', fontSize:12 }}>
                             <span style={{ flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{title || '—'}</span>
-                            <span style={{ color:'#8a8574', flexShrink:0 }}>{p.code} · {meta} · {new Date(p.createdAt).toLocaleDateString('el-GR')}</span>
+                            <span style={{ color:'var(--muted)', flexShrink:0 }}>{p.code} · {meta} · {new Date(p.createdAt).toLocaleDateString('el-GR')}</span>
                           </div>
                         );
                       })}
@@ -3933,8 +3972,8 @@ export default function Home() {
               </div>
 
               {/* 🎯 Κουίζ + Live αποτελέσματα (ξεχωριστό — κόκκινο) */}
-              <div style={{ marginBottom:16, padding:'14px 16px', background:'#fff5f5', border:'2px solid #dc2626', borderRadius:14 }}>
-                <div style={{ fontSize:12, fontWeight:700, color:'#b91c1c', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>🎯 Κουίζ + Ζωντανά αποτελέσματα</div>
+              <div style={{ marginBottom:16, padding:'14px 16px', background:'var(--badSoft)', border:'2px solid #dc2626', borderRadius:14 }}>
+                <div style={{ fontSize:12, fontWeight:700, color:'var(--badInk)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>🎯 Κουίζ + Ζωντανά αποτελέσματα</div>
                 <div style={{ fontSize:12, color:'#7a1d1d', marginBottom:10, lineHeight:1.5 }}>Επικόλλησε τον σύνδεσμο του κουίζ (κατά προτίμηση με σταθερό σετ <b>#set=…</b> ώστε όλοι να απαντούν τις ίδιες ερωτήσεις). Με το πάτημα ενεργοποιείται η συνεδρία και προστίθενται στην παρουσίαση <b>το κουίζ</b> (με QR για τα παιδιά) και <b>η σελίδα αποτελεσμάτων</b>.</div>
                 <input value={quizLinkInput} onChange={e=>setQuizLinkInput(e.target.value)} placeholder="…σύνδεσμος κουίζ (π.χ. …/tropikotita_egkliseis.html#set=T027,T052,…)"
                   style={{ width:'100%', padding:'10px 12px', border:'1px solid #f0b4b4', borderRadius:10, fontSize:isMobile?16:13, marginBottom:8, boxSizing:'border-box' }} />
@@ -3950,7 +3989,7 @@ export default function Home() {
                 if (!fresh.length) return null;
                 return (
                   <button onClick={addNewItemsToLive} disabled={liveAddBusy}
-                    style={{ width:'100%', padding:'14px', borderRadius:14, border:'none', background: liveAddBusy?'#e0e0e0':'#15803d', color:'#fff', fontSize:15, fontWeight:600, cursor: liveAddBusy?'default':'pointer', marginBottom:10 }}>
+                    style={{ width:'100%', padding:'14px', borderRadius:14, border:'none', background: liveAddBusy?'var(--line2)':'var(--okInk)', color:'#fff', fontSize:15, fontWeight:600, cursor: liveAddBusy?'default':'pointer', marginBottom:10 }}>
                     {liveAddBusy ? '⏳ Προσθήκη…' : `➕ Προσθήκη ${fresh.length} ${fresh.length===1?'στοιχείου':'στοιχείων'} στο ενεργό Live ${liveCenterCode}`}
                   </button>
                 );
@@ -3958,25 +3997,25 @@ export default function Home() {
 
               {/* Δημιουργία */}
               <button onClick={createLiveFromItems} disabled={!liveItems.length || liveCenterBusy}
-                style={{ width:'100%', padding:'14px', borderRadius:14, border:'none', background: liveItems.length&&!liveCenterBusy?'#1a1a1a':'#e0e0e0', color:'#fff', fontSize:15, fontWeight:600, cursor: liveItems.length&&!liveCenterBusy?'pointer':'default', marginBottom:16 }}>
+                style={{ width:'100%', padding:'14px', borderRadius:14, border:'none', background: liveItems.length&&!liveCenterBusy?'var(--ink)':'var(--line2)', color:'#fff', fontSize:15, fontWeight:600, cursor: liveItems.length&&!liveCenterBusy?'pointer':'default', marginBottom:16 }}>
                 {liveCenterBusy ? '⏳ Δημιουργία…' : (liveCenterCode ? '📡 Νέο Live (νέος κωδικός)' : '📡 Έναρξη Live')}
               </button>
 
               {/* Αποτέλεσμα: PIN — πίνακας ελέγχου ενεργού Live */}
               {liveCenterCode && (
-                <div style={{ padding:'24px', background:'linear-gradient(135deg,#1a1a1a,#2d2a1e)', borderRadius:18, textAlign:'center' }}>
+                <div style={{ padding:'24px', background:'linear-gradient(135deg,var(--ink),var(--ink))', borderRadius:18, textAlign:'center' }}>
                   <div style={{ fontSize:11, textTransform:'uppercase', letterSpacing:2, color:'#e8c96a', marginBottom:10 }}>
                     <span style={{ display:'inline-block', width:8, height:8, borderRadius:'50%', background:'#4ade80', marginRight:6, verticalAlign:'middle' }} />Ενεργό Live
                   </div>
                   <div style={{ fontSize:52, fontWeight:700, color:'#fff', letterSpacing:'0.15em', fontFamily:'monospace', marginBottom:10 }}>{liveCenterCode}</div>
-                  <div style={{ fontSize:12, color:'#8e8ea0', marginBottom:16 }}>
+                  <div style={{ fontSize:12, color:'var(--muted)', marginBottom:16 }}>
                     {liveSentItems.length} {liveSentItems.length===1?'στοιχείο':'στοιχεία'} στην παρουσίαση · οι θεατές βλέπουν κάθε προσθήκη αυτόματα (~5″)
                   </div>
                   <div style={{ display:'flex', gap:8, justifyContent:'center', flexWrap:'wrap' }}>
                     <button onClick={()=>{ navigator.clipboard?.writeText(`${window.location.origin}/live?code=${liveCenterCode}`).catch(()=>{}); }}
                       style={{ padding:'10px 18px', borderRadius:10, border:'1px solid rgba(255,255,255,0.2)', background:'transparent', color:'#e8c96a', fontSize:13, cursor:'pointer' }}>📋 Αντιγραφή συνδέσμου</button>
                     <button onClick={()=>window.open(`/live?code=${liveCenterCode}`,'_blank')}
-                      style={{ padding:'10px 18px', borderRadius:10, border:'none', background:'#e8c96a', color:'#1a1a1a', fontSize:13, fontWeight:600, cursor:'pointer' }}>Άνοιγμα →</button>
+                      style={{ padding:'10px 18px', borderRadius:10, border:'none', background:'#e8c96a', color:'var(--ink)', fontSize:13, fontWeight:600, cursor:'pointer' }}>Άνοιγμα →</button>
                     <button onClick={stopLive}
                       style={{ padding:'10px 18px', borderRadius:10, border:'1px solid rgba(239,68,68,0.5)', background:'transparent', color:'#f87171', fontSize:13, cursor:'pointer' }}>⏹ Τερματισμός</button>
                   </div>
@@ -3990,13 +4029,13 @@ export default function Home() {
       {/* Μενού Δημιουργίας: Νέο / Συγχώνευση */}
       {createMenu && (
         <div onClick={()=>setCreateMenu(false)} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:300, padding:20 }}>
-          <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:18, padding:'24px 22px', maxWidth:420, width:'100%', boxShadow:'0 20px 60px rgba(0,0,0,0.22)' }}>
-            <h2 style={{ fontSize:18, fontWeight:600, margin:'0 0 4px', color:'#1a1a1a' }}>Δημιουργία αρχείου</h2>
-            <p style={{ fontSize:13, color:'#6b6b80', margin:'0 0 20px' }}>Διάλεξε τι θέλεις να δημιουργήσεις.</p>
+          <div onClick={e=>e.stopPropagation()} style={{ background:'var(--card)', borderRadius:18, padding:'24px 22px', maxWidth:420, width:'100%', boxShadow:'0 20px 60px rgba(0,0,0,0.22)' }}>
+            <h2 style={{ fontSize:18, fontWeight:600, margin:'0 0 4px', color:'var(--ink)' }}>Δημιουργία αρχείου</h2>
+            <p style={{ fontSize:13, color:'var(--muted)', margin:'0 0 20px' }}>Διάλεξε τι θέλεις να δημιουργήσεις.</p>
             <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
               {/* Εικόνα / Αρχείο από συσκευή → ανέβασμα στον επιλεγμένο φάκελο */}
               <select value={createUpFolder} onChange={e=>setCreateUpFolder(e.target.value)} title="Φάκελος για εικόνα / αρχείο"
-                style={{ width:'100%', padding:'9px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, background:'#fff', color:'#3d3a2e', cursor:'pointer' }}>
+                style={{ width:'100%', padding:'9px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, background:'var(--card)', color:'var(--ink)', cursor:'pointer' }}>
                 {folders.length===0 && <option value="">(Δεν υπάρχουν φάκελοι)</option>}
                 {folders.map(f => <option key={f.id} value={f.id}>📂 {f.name}</option>)}
               </select>
@@ -4004,57 +4043,57 @@ export default function Home() {
               <input ref={galInputRef} type="file" accept="image/*" multiple style={{ display:'none' }} onChange={e=>onCreateUpload(e, false)} />
               <input ref={devInputRef} type="file" multiple style={{ display:'none' }} onChange={e=>onCreateUpload(e, false)} />
               <button onClick={()=>setCreateImgChoice(v=>!v)} disabled={!createUpFolder || !!busy}
-                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid '+(createImgChoice?'#8a7d4a':'#e0e0e0'), background:'#fafafa', cursor:createUpFolder&&!busy?'pointer':'default', textAlign:'left', opacity:createUpFolder?1:0.5 }}>
+                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid '+(createImgChoice?'var(--olive)':'var(--line2)'), background:'var(--soft)', cursor:createUpFolder&&!busy?'pointer':'default', textAlign:'left', opacity:createUpFolder?1:0.5 }}>
                 <span style={{ fontSize:24 }}>🖼️</span>
                 <span style={{ flex:1 }}>
-                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'#1a1a1a' }}>Εικόνα</span>
-                  <span style={{ display:'block', fontSize:12, color:'#6b6b80', marginTop:2 }}>Λήψη με την κάμερα ή επιλογή από τις φωτογραφίες</span>
+                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'var(--ink)' }}>Εικόνα</span>
+                  <span style={{ display:'block', fontSize:12, color:'var(--muted)', marginTop:2 }}>Λήψη με την κάμερα ή επιλογή από τις φωτογραφίες</span>
                 </span>
               </button>
               {createImgChoice && (
                 <div style={{ display:'flex', gap:8 }}>
                   <button onClick={()=>camInputRef.current?.click()}
-                    style={{ flex:1, padding:'12px', borderRadius:12, border:'1px solid #e8dfc4', background:'#f5f0e1', color:'#3d3a2e', fontSize:14, fontWeight:600, cursor:'pointer' }}>📷 Λήψη</button>
+                    style={{ flex:1, padding:'12px', borderRadius:12, border:'1px solid var(--line)', background:'var(--soft)', color:'var(--ink)', fontSize:14, fontWeight:600, cursor:'pointer' }}>📷 Λήψη</button>
                   <button onClick={()=>galInputRef.current?.click()}
-                    style={{ flex:1, padding:'12px', borderRadius:12, border:'1px solid #e8dfc4', background:'#f5f0e1', color:'#3d3a2e', fontSize:14, fontWeight:600, cursor:'pointer' }}>🖼️ Από φωτογραφίες</button>
+                    style={{ flex:1, padding:'12px', borderRadius:12, border:'1px solid var(--line)', background:'var(--soft)', color:'var(--ink)', fontSize:14, fontWeight:600, cursor:'pointer' }}>🖼️ Από φωτογραφίες</button>
                 </div>
               )}
               <button onClick={()=>devInputRef.current?.click()} disabled={!createUpFolder || !!busy}
-                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid #e0e0e0', background:'#fafafa', cursor:createUpFolder&&!busy?'pointer':'default', textAlign:'left', opacity:createUpFolder?1:0.5 }}>
+                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid var(--line2)', background:'var(--soft)', cursor:createUpFolder&&!busy?'pointer':'default', textAlign:'left', opacity:createUpFolder?1:0.5 }}>
                 <span style={{ fontSize:24 }}>📎</span>
                 <span style={{ flex:1 }}>
-                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'#1a1a1a' }}>Αρχείο από συσκευή</span>
-                  <span style={{ display:'block', fontSize:12, color:'#6b6b80', marginTop:2 }}>Ανέβασε PDF, Word, εικόνα ή άλλο αρχείο</span>
+                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'var(--ink)' }}>Αρχείο από συσκευή</span>
+                  <span style={{ display:'block', fontSize:12, color:'var(--muted)', marginTop:2 }}>Ανέβασε PDF, Word, εικόνα ή άλλο αρχείο</span>
                 </span>
               </button>
               <button onClick={()=>{ const fid=createUpFolder; setCreateMenu(false); openPicker(fid); }} disabled={!createUpFolder || !!busy}
-                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid #e0e0e0', background:'#fafafa', cursor:createUpFolder&&!busy?'pointer':'default', textAlign:'left', opacity:createUpFolder?1:0.5 }}>
+                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid var(--line2)', background:'var(--soft)', cursor:createUpFolder&&!busy?'pointer':'default', textAlign:'left', opacity:createUpFolder?1:0.5 }}>
                 <span style={{ fontSize:24 }}>📁</span>
                 <span style={{ flex:1 }}>
-                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'#1a1a1a' }}>Από Google Drive</span>
-                  <span style={{ display:'block', fontSize:12, color:'#6b6b80', marginTop:2 }}>Επίλεξε αρχεία που έχεις ήδη στο Drive σου</span>
+                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'var(--ink)' }}>Από Google Drive</span>
+                  <span style={{ display:'block', fontSize:12, color:'var(--muted)', marginTop:2 }}>Επίλεξε αρχεία που έχεις ήδη στο Drive σου</span>
                   <span style={{ display:'block', fontSize:11, color:'#b45309', marginTop:4 }}>⚠️ Στο Safari λειτουργεί μόνο αν επιτρέψεις τα cookies τρίτων (απενεργοποίηση «Αποτροπή παρακολούθησης μεταξύ ιστότοπων»)</span>
                 </span>
               </button>
-              <div style={{ height:1, background:'#ebebeb', margin:'4px 0' }} />
+              <div style={{ height:1, background:'var(--line)', margin:'4px 0' }} />
               <button onClick={()=>{ setCreateMenu(false); setNewDocFolder(createMenuFolder || folders[0]?.id||''); setNewDocTemplate(''); setNewDocForm(true); }}
-                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid #e0e0e0', background:'#fafafa', cursor:'pointer', textAlign:'left' }}>
+                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid var(--line2)', background:'var(--soft)', cursor:'pointer', textAlign:'left' }}>
                 <span style={{ fontSize:24 }}>📝</span>
                 <span style={{ flex:1 }}>
-                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'#1a1a1a' }}>Νέο έγγραφο</span>
-                  <span style={{ display:'block', fontSize:12, color:'#6b6b80', marginTop:2 }}>Γράψε ένα νέο κείμενο στο Google Docs</span>
+                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'var(--ink)' }}>Νέο έγγραφο</span>
+                  <span style={{ display:'block', fontSize:12, color:'var(--muted)', marginTop:2 }}>Γράψε ένα νέο κείμενο στο Google Docs</span>
                 </span>
               </button>
               <button onClick={()=>{ const fid=createMenuFolder; setCreateMenu(false); if(fid){ const fl=folders.find(f=>f.id===fid); setNewNetFolder(fid); setNewNetName((fl?.name||'')+' — συγχώνευση'); setShowNewNetForm(true); } else { setCurrentNetwork(null); } setActiveView('netBuilder'); setOpenFolder(null); }}
-                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid #e0e0e0', background:'#fafafa', cursor:'pointer', textAlign:'left' }}>
+                style={{ display:'flex', alignItems:'center', gap:14, padding:'16px 18px', borderRadius:14, border:'2px solid var(--line2)', background:'var(--soft)', cursor:'pointer', textAlign:'left' }}>
                 <span style={{ fontSize:24 }}>🔗</span>
                 <span style={{ flex:1 }}>
-                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'#1a1a1a' }}>Συγχώνευση</span>
-                  <span style={{ display:'block', fontSize:12, color:'#6b6b80', marginTop:2 }}>Ένωσε αρχεία/κείμενα σε ένα PDF, με ερωτήσεις</span>
+                  <span style={{ display:'block', fontSize:15, fontWeight:600, color:'var(--ink)' }}>Συγχώνευση</span>
+                  <span style={{ display:'block', fontSize:12, color:'var(--muted)', marginTop:2 }}>Ένωσε αρχεία/κείμενα σε ένα PDF, με ερωτήσεις</span>
                 </span>
               </button>
             </div>
-            <button onClick={()=>setCreateMenu(false)} style={{ marginTop:16, width:'100%', padding:'10px', borderRadius:10, border:'1px solid #ebebeb', background:'#fff', color:'#6b6b80', fontSize:13, cursor:'pointer' }}>Άκυρο</button>
+            <button onClick={()=>setCreateMenu(false)} style={{ marginTop:16, width:'100%', padding:'10px', borderRadius:10, border:'1px solid var(--line)', background:'var(--card)', color:'var(--muted)', fontSize:13, cursor:'pointer' }}>Άκυρο</button>
           </div>
         </div>
       )}
@@ -4062,23 +4101,23 @@ export default function Home() {
       {/* Φόρμα Νέου εγγράφου */}
       {newDocForm && (
         <div onClick={()=>setNewDocForm(false)} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:300, padding:20 }}>
-          <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:18, padding:'24px 22px', maxWidth:420, width:'100%', boxShadow:'0 20px 60px rgba(0,0,0,0.22)' }}>
-            <h2 style={{ fontSize:18, fontWeight:600, margin:'0 0 16px', color:'#1a1a1a' }}>📝 Νέο έγγραφο</h2>
-            <label style={{ display:'block', fontSize:12, fontWeight:600, color:'#6b6b80', marginBottom:6 }}>Τίτλος</label>
+          <div onClick={e=>e.stopPropagation()} style={{ background:'var(--card)', borderRadius:18, padding:'24px 22px', maxWidth:420, width:'100%', boxShadow:'0 20px 60px rgba(0,0,0,0.22)' }}>
+            <h2 style={{ fontSize:18, fontWeight:600, margin:'0 0 16px', color:'var(--ink)' }}>📝 Νέο έγγραφο</h2>
+            <label style={{ display:'block', fontSize:12, fontWeight:600, color:'var(--muted)', marginBottom:6 }}>Τίτλος</label>
             <input value={newDocName} onChange={e=>setNewDocName(e.target.value)} placeholder="π.χ. Κριτήριο αξιολόγησης" autoFocus
               onKeyDown={e=>{ if(e.key==='Enter' && newDocName.trim() && newDocFolder) createNewDoc(); }}
-              style={{ width:'100%', padding:'11px 13px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:14, marginBottom:16, boxSizing:'border-box' }} />
-            <label style={{ display:'block', fontSize:12, fontWeight:600, color:'#6b6b80', marginBottom:6 }}>Φάκελος αποθήκευσης</label>
+              style={{ width:'100%', padding:'11px 13px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:14, marginBottom:16, boxSizing:'border-box' }} />
+            <label style={{ display:'block', fontSize:12, fontWeight:600, color:'var(--muted)', marginBottom:6 }}>Φάκελος αποθήκευσης</label>
             <select value={newDocFolder} onChange={e=>setNewDocFolder(e.target.value)}
-              style={{ width:'100%', padding:'11px 13px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:14, marginBottom:16, background:'#fff', boxSizing:'border-box', cursor:'pointer' }}>
+              style={{ width:'100%', padding:'11px 13px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:14, marginBottom:16, background:'var(--card)', boxSizing:'border-box', cursor:'pointer' }}>
               {folders.length===0 && <option value="">(Δεν υπάρχουν φάκελοι)</option>}
               {folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
             {templateFiles.length > 0 && (
               <>
-                <label style={{ display:'block', fontSize:12, fontWeight:600, color:'#6b6b80', marginBottom:6 }}>Πρότυπο</label>
+                <label style={{ display:'block', fontSize:12, fontWeight:600, color:'var(--muted)', marginBottom:6 }}>Πρότυπο</label>
                 <select value={newDocTemplate} onChange={e=>setNewDocTemplate(e.target.value)}
-                  style={{ width:'100%', padding:'11px 13px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:14, marginBottom:20, background:'#fff', boxSizing:'border-box', cursor:'pointer' }}>
+                  style={{ width:'100%', padding:'11px 13px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:14, marginBottom:20, background:'var(--card)', boxSizing:'border-box', cursor:'pointer' }}>
                   <option value="">Κενό έγγραφο</option>
                   {templateFiles.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
@@ -4086,9 +4125,9 @@ export default function Home() {
             )}
             {templateFiles.length === 0 && <div style={{ height:4 }} />}
             <div style={{ display:'flex', gap:10 }}>
-              <button onClick={()=>setNewDocForm(false)} style={{ flex:1, padding:'12px', borderRadius:10, border:'1px solid #ebebeb', background:'#fff', color:'#6b6b80', fontSize:14, cursor:'pointer' }}>Άκυρο</button>
+              <button onClick={()=>setNewDocForm(false)} style={{ flex:1, padding:'12px', borderRadius:10, border:'1px solid var(--line)', background:'var(--card)', color:'var(--muted)', fontSize:14, cursor:'pointer' }}>Άκυρο</button>
               <button onClick={createNewDoc} disabled={!newDocName.trim() || !newDocFolder || newDocBusy}
-                style={{ flex:2, padding:'12px', borderRadius:10, border:'none', background:(newDocName.trim()&&newDocFolder&&!newDocBusy)?'#1a1a1a':'#e0e0e0', color:'#fff', fontSize:14, fontWeight:600, cursor:(newDocName.trim()&&newDocFolder&&!newDocBusy)?'pointer':'default' }}>
+                style={{ flex:2, padding:'12px', borderRadius:10, border:'none', background:(newDocName.trim()&&newDocFolder&&!newDocBusy)?'var(--ink)':'var(--line2)', color:'#fff', fontSize:14, fontWeight:600, cursor:(newDocName.trim()&&newDocFolder&&!newDocBusy)?'pointer':'default' }}>
                 {newDocBusy ? '⏳ Δημιουργία…' : 'Δημιουργία & άνοιγμα →'}
               </button>
             </div>
@@ -4098,9 +4137,9 @@ export default function Home() {
 
       {contactPicker && (
         <div onClick={()=>setContactPicker(null)} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:300, padding:20 }}>
-          <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:18, padding:'24px 22px', maxWidth:440, width:'100%', maxHeight:'88vh', overflowY:'auto', boxShadow:'0 20px 60px rgba(0,0,0,0.22)' }}>
-            <div style={{ fontSize:16, fontWeight:700, color:'#1a1a1a', marginBottom:4 }}>Στοιχεία επικοινωνίας</div>
-            <div style={{ fontSize:12, color:'#6b6b80', marginBottom:18 }}>{contactPicker}</div>
+          <div onClick={e=>e.stopPropagation()} style={{ background:'var(--card)', borderRadius:18, padding:'24px 22px', maxWidth:440, width:'100%', maxHeight:'88vh', overflowY:'auto', boxShadow:'0 20px 60px rgba(0,0,0,0.22)' }}>
+            <div style={{ fontSize:16, fontWeight:700, color:'var(--ink)', marginBottom:4 }}>Στοιχεία επικοινωνίας</div>
+            <div style={{ fontSize:12, color:'var(--muted)', marginBottom:18 }}>{contactPicker}</div>
             {[
               { key:'firstName', label:'Όνομα', ph:'Όνομα' },
               { key:'lastName',  label:'Επώνυμο', ph:'Επώνυμο' },
@@ -4111,16 +4150,16 @@ export default function Home() {
               <div key={f.key} style={{ marginBottom:12 }}>
                 <label style={{ display:'block', fontSize:11, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.4, marginBottom:5 }}>{f.label}</label>
                 <input value={contactDraft[f.key]||''} onChange={e=>setContactDraft(d=>({ ...d, [f.key]: e.target.value }))} placeholder={f.ph}
-                  style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, background:'#fff', boxSizing:'border-box' }} />
+                  style={{ width:'100%', padding:'10px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, background:'var(--card)', boxSizing:'border-box' }} />
               </div>
             ))}
             <div style={{ marginBottom:16 }}>
               <label style={{ display:'block', fontSize:11, fontWeight:700, color:PALETTE.cream.deep, textTransform:'uppercase', letterSpacing:0.4, marginBottom:5 }}>Άλλη πληροφορία</label>
               <textarea value={contactDraft.note||''} onChange={e=>setContactDraft(d=>({ ...d, note: e.target.value }))} placeholder="Σημειώσεις…" rows={3}
-                style={{ width:'100%', padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, background:'#fff', boxSizing:'border-box', resize:'vertical', fontFamily:'inherit' }} />
+                style={{ width:'100%', padding:'10px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, background:'var(--card)', boxSizing:'border-box', resize:'vertical', fontFamily:'inherit' }} />
             </div>
             <div style={{ display:'flex', gap:8 }}>
-              <button onClick={()=>setContactPicker(null)} style={{ flex:1, padding:'11px', borderRadius:12, border:'1px solid #e0e0e0', background:'#fff', fontSize:13, cursor:'pointer', color:'#6b6b80' }}>Ακύρωση</button>
+              <button onClick={()=>setContactPicker(null)} style={{ flex:1, padding:'11px', borderRadius:12, border:'1px solid var(--line2)', background:'var(--card)', fontSize:13, cursor:'pointer', color:'var(--muted)' }}>Ακύρωση</button>
               <button onClick={saveContact} style={{ flex:1, padding:'11px', borderRadius:12, border:'none', background:PALETTE.cream.deep, color:'#fff', fontSize:13, fontWeight:600, cursor:'pointer' }}>Αποθήκευση</button>
             </div>
           </div>
@@ -4131,18 +4170,18 @@ export default function Home() {
       {viewing && (
         isMobile ? (
           /* ── Mobile: fullscreen viewer with action bar ── */
-          <div style={{ position:'fixed', inset:0, background:'#fff', zIndex:200, display:'flex', flexDirection:'column' }}>
+          <div style={{ position:'fixed', inset:0, background:'var(--card)', zIndex:200, display:'flex', flexDirection:'column' }}>
             {/* Top bar: filename + zoom */}
-            <div style={{ display:'flex', alignItems:'center', padding:'8px 12px', borderBottom:'1px solid #ebebeb', gap:8, flexShrink:0 }}>
-              <button onClick={()=>setViewing(null)} style={{ background:'none', border:'none', fontSize:18, cursor:'pointer', color:'#444', padding:'4px' }}>←</button>
-              <strong style={{ fontSize:13, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, color:'#1a1a1a' }}>{viewing.name}</strong>
+            <div style={{ display:'flex', alignItems:'center', padding:'8px 12px', borderBottom:'1px solid var(--line)', gap:8, flexShrink:0 }}>
+              <button onClick={()=>setViewing(null)} style={{ background:'none', border:'none', fontSize:18, cursor:'pointer', color:'var(--ink2)', padding:'4px' }}>←</button>
+              <strong style={{ fontSize:13, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, color:'var(--ink)' }}>{viewing.name}</strong>
               <div style={{ display:'flex', alignItems:'center', gap:4, flexShrink:0 }}>
                 <button onClick={()=>setMobileZoom(z=>Math.max(0.3,z-0.1))} style={S.zoomBtn}>−</button>
-                <span style={{ fontSize:11, color:'#6b6b80', minWidth:32, textAlign:'center', cursor:'pointer' }} onClick={()=>setMobileZoom(1)}>{Math.round(mobileZoom*100)}%</span>
+                <span style={{ fontSize:11, color:'var(--muted)', minWidth:32, textAlign:'center', cursor:'pointer' }} onClick={()=>setMobileZoom(1)}>{Math.round(mobileZoom*100)}%</span>
                 <button onClick={()=>setMobileZoom(z=>Math.min(2,z+0.1))} style={S.zoomBtn}>+</button>
               </div>
               {netOfFile(viewing.id, viewing.name, viewing.networkId) && (
-                <button onClick={refreshViewingNetwork} disabled={!!netRefreshing} style={{ ...S.iconBtn, color:'#15803d' }}
+                <button onClick={refreshViewingNetwork} disabled={!!netRefreshing} style={{ ...S.iconBtn, color:'var(--okInk)' }}
                   title="Ανανέωση του συγχωνευμένου PDF με το τρέχον περιεχόμενο των κειμένων">
                   {netRefreshing ? '⏳' : '🔄'}
                 </button>
@@ -4150,7 +4189,7 @@ export default function Home() {
               <button onClick={()=>window.open(viewing.previewUrl||'/api/file/'+viewing.id,'_blank')} style={S.iconBtn} title="Νέα καρτέλα">↗</button>
             </div>
             {/* Action toolbar */}
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-around', padding:'6px 8px', borderBottom:'1px solid #f0f0f0', background:PALETTE.cream.bgSoft, flexShrink:0 }}>
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-around', padding:'6px 8px', borderBottom:'1px solid var(--line)', background:PALETTE.cream.bgSoft, flexShrink:0 }}>
               <button style={{ ...S.mobileAction, opacity:0.35 }} disabled title="Πληροφορίες">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 <span>Πληροφ.</span>
@@ -4187,10 +4226,10 @@ export default function Home() {
           </div>
         ) : viewing.isInbox ? (
           /* ── Desktop: full-page inline viewer for inbox items ── */
-          <div style={{ position:'fixed', inset:0, background:'#fff', zIndex:200, display:'flex', flexDirection:'column' }}>
-            <div style={{ display:'flex', alignItems:'center', padding:'10px 16px', borderBottom:'1px solid #ebebeb', gap:12, flexShrink:0 }}>
-              <button onClick={()=>setViewing(null)} style={{ background:'none', border:'none', fontSize:18, cursor:'pointer', color:'#444', padding:'4px 8px' }}>← Πίσω</button>
-              <strong style={{ fontSize:14, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, color:'#1a1a1a' }}>{viewing.name}</strong>
+          <div style={{ position:'fixed', inset:0, background:'var(--card)', zIndex:200, display:'flex', flexDirection:'column' }}>
+            <div style={{ display:'flex', alignItems:'center', padding:'10px 16px', borderBottom:'1px solid var(--line)', gap:12, flexShrink:0 }}>
+              <button onClick={()=>setViewing(null)} style={{ background:'none', border:'none', fontSize:18, cursor:'pointer', color:'var(--ink2)', padding:'4px 8px' }}>← Πίσω</button>
+              <strong style={{ fontSize:14, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, color:'var(--ink)' }}>{viewing.name}</strong>
               <button onClick={()=>window.open(viewing.previewUrl,'_blank')} style={S.iconBtn} title="Νέα καρτέλα">↗</button>
               <button onClick={()=>window.open(`https://drive.google.com/uc?id=${viewing.id}&export=download`,'_blank')} style={S.iconBtn} title="Λήψη">⬇</button>
             </div>
@@ -4199,13 +4238,13 @@ export default function Home() {
         ) : (
           /* ── Desktop: modal viewer ── */
           <div onClick={() => setViewing(null)} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:200, padding:'3vh 0' }}>
-            <div onClick={(e)=>e.stopPropagation()} style={{ background:'#fff', borderRadius:16, width: showMetaPanel?'90vw':'80vw', height:'94vh', display:'flex', flexDirection:'column', overflow:'hidden', transition:'width 0.18s ease' }}>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', borderBottom:'1px solid #ebebeb', gap:10 }}>
+            <div onClick={(e)=>e.stopPropagation()} style={{ background:'var(--card)', borderRadius:16, width: showMetaPanel?'90vw':'80vw', height:'94vh', display:'flex', flexDirection:'column', overflow:'hidden', transition:'width 0.18s ease' }}>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', borderBottom:'1px solid var(--line)', gap:10 }}>
                 <strong style={{ fontSize:14, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1 }}>{viewing.name}</strong>
                 <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                   {netOfFile(viewing.id, viewing.name, viewing.networkId) && (
                     <button onClick={refreshViewingNetwork} disabled={!!netRefreshing}
-                      style={{ ...S.iconBtn, color:'#15803d', width:'auto', padding:'0 10px', fontSize:12, fontWeight:600 }}
+                      style={{ ...S.iconBtn, color:'var(--okInk)', width:'auto', padding:'0 10px', fontSize:12, fontWeight:600 }}
                       title="Ανανέωση του συγχωνευμένου PDF με το τρέχον περιεχόμενο των κειμένων">
                       {netRefreshing ? '⏳' : '🔄 Ανανέωση'}
                     </button>
@@ -4214,7 +4253,7 @@ export default function Home() {
                   {!viewing.isInbox && getEditUrl(viewing) && <button onClick={()=>window.open(getEditUrl(viewing),'_blank')} style={{ ...S.iconBtn, color:'#1a73e8' }} title="Επεξεργασία στο Google">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                   </button>}
-                  {!viewing.isInbox && <button onClick={()=>setShowMetaPanel((p)=>!p)} style={{ ...S.iconBtn, background:showMetaPanel?PALETTE.peach.bgSoft:'#f4f4f4', borderColor:showMetaPanel?PALETTE.peach.deep:'#e0e0e0', color:showMetaPanel?PALETTE.peach.deep:'#444' }} title="Επεξεργασία">
+                  {!viewing.isInbox && <button onClick={()=>setShowMetaPanel((p)=>!p)} style={{ ...S.iconBtn, background:showMetaPanel?PALETTE.peach.bgSoft:'var(--soft)', borderColor:showMetaPanel?PALETTE.peach.deep:'var(--line2)', color:showMetaPanel?PALETTE.peach.deep:'var(--ink2)' }} title="Επεξεργασία">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                   </button>}
                   <button onClick={()=>setViewing(null)} style={S.closeBtn} title="Κλείσιμο">✕</button>
@@ -4223,8 +4262,8 @@ export default function Home() {
               <div style={{ flex:1, display:'flex', overflow:'hidden' }}>
                 <iframe src={viewing.previewUrl||'/api/file/'+viewing.id} style={{ flex:1, border:'none', minWidth:0 }} title={viewing.name} />
                 {showMetaPanel && (
-                  <div style={{ flex:'0 0 50%', borderLeft:'1px solid #ebebeb', display:'flex', flexDirection:'column', background:PALETTE.cream.bgSoft }}>
-                    <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', borderBottom:'1px solid #ebebeb' }}>
+                  <div style={{ flex:'0 0 50%', borderLeft:'1px solid var(--line)', display:'flex', flexDirection:'column', background:PALETTE.cream.bgSoft }}>
+                    <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', borderBottom:'1px solid var(--line)' }}>
                       <span style={{ fontSize:13, fontWeight:700 }}>{isAppFile(viewing) ? 'Πληροφορίες · Σχόλια · Συνδέσεις' : (isTeacher ? 'Ετικέτες · Πληροφορίες · Σχόλια · Ερωτήσεις · Συνδέσεις' : 'Ετικέτες · Πληροφορίες · Σχόλια · Σύνδεση')}</span>
                       {metaSaving && <span style={{ fontSize:11, color:PALETTE.peach.deep }}>Αποθήκευση…</span>}
                     </div>
@@ -4238,65 +4277,65 @@ export default function Home() {
                       </div>
                       <div style={{ display:'flex', gap:6, marginBottom:10 }}>
                         <input type="text" placeholder="Νέα ετικέτα…" value={tagInput} onChange={(e)=>setTagInput(e.target.value)} onKeyDown={(e)=>{ if(e.key==='Enter') addTag(viewing.id,tagInput); }}
-                          style={{ flex:1, padding:'7px 10px', border:'1px solid #e0e0e0', borderRadius:8, fontSize:13, background:'#fff' }} />
+                          style={{ flex:1, padding:'7px 10px', border:'1px solid var(--line2)', borderRadius:8, fontSize:13, background:'var(--card)' }} />
                         {tagInput.trim() && <button onClick={()=>addTag(viewing.id,tagInput)} style={{ ...btn('solid'), padding:'7px 12px' }}>+</button>}
                       </div>
-                      <div style={{ fontSize:11, color:'#aeaeb8', marginBottom:6 }}>Προτεινόμενες:</div>
+                      <div style={{ fontSize:11, color:'var(--faint)', marginBottom:6 }}>Προτεινόμενες:</div>
                       <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginBottom:18 }}>
                         {suggested.map((t) => { const c=tagColor(t); return <span key={t} onClick={()=>addTag(viewing.id,t)} style={{ cursor:'pointer', background:c.bg, color:c.text, borderRadius:999, padding:'3px 9px', fontSize:12 }}>+{t}</span>; })}
                       </div>
                       </>}
                       <div style={S.cpLabel}>Πληροφορίες</div>
                       <textarea placeholder="Πηγή, τίτλος, συγγραφέας…" value={fileInfo(viewing.id)} onChange={(e)=>updateInfo(viewing.id,e.target.value)}
-                        style={{ width:'100%', minHeight:60, padding:'8px 12px', border:'1px solid '+PALETTE.cream.accent, borderRadius:8, fontSize:13, lineHeight:1.5, background:'#fff', resize:'vertical', fontFamily:'inherit', boxSizing:'border-box' }} />
+                        style={{ width:'100%', minHeight:60, padding:'8px 12px', border:'1px solid '+PALETTE.cream.accent, borderRadius:8, fontSize:13, lineHeight:1.5, background:'var(--card)', resize:'vertical', fontFamily:'inherit', boxSizing:'border-box' }} />
                       <div style={{ ...S.cpLabel, marginTop:18 }}>Σχόλια</div>
                       <textarea placeholder="Σημειώσεις για το αρχείο…" value={fileComment(viewing.id)} onChange={(e)=>updateComment(viewing.id,e.target.value)}
-                        style={{ width:'100%', minHeight:200, padding:'10px 12px', border:'1px solid #e0e0e0', borderRadius:8, fontSize:14, lineHeight:1.6, background:'#fff', resize:'vertical', fontFamily:'inherit', boxSizing:'border-box' }} />
+                        style={{ width:'100%', minHeight:200, padding:'10px 12px', border:'1px solid var(--line2)', borderRadius:8, fontSize:14, lineHeight:1.6, background:'var(--card)', resize:'vertical', fontFamily:'inherit', boxSizing:'border-box' }} />
                       {isTeacher && !isAppFile(viewing) && <><div style={{ ...S.cpLabel, marginTop:18 }}>Ερωτήσεις/Απαντήσεις</div>
                       <QuestionsFields fileId={viewing.id} raw={fileQuestions(viewing.id)} onChange={updateQuestions} compact={false} readOnly={false} /></>}
 
                       <div style={{ ...S.cpLabel, marginTop:18 }}>Συνδέσεις</div>
                       {vLinks.map((lnk, li) => (
-                        <div key={li} style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6, padding:'6px 10px', background:'#fff', borderRadius:8, border:'1px solid #e8e0c8', minWidth:0 }}>
+                        <div key={li} style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6, padding:'6px 10px', background:'var(--card)', borderRadius:8, border:'1px solid var(--line)', minWidth:0 }}>
                           <span style={{ fontSize:14, flexShrink:0 }}>{lnk.type==='url'?'🌐':'📄'}</span>
                           <span style={{ flex:1, fontSize:13, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{lnk.name}</span>
                           <button onClick={() => removeLink(viewing.id, li)} style={S.delBtnSm}>✕</button>
                         </div>
                       ))}
 
-                      <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, margin:'10px 0 6px' }}>Διεύθυνση URL</div>
+                      <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5, margin:'10px 0 6px' }}>Διεύθυνση URL</div>
                       <div style={{ display:'flex', gap:6, marginBottom:10 }}>
                         <input placeholder="https://…" value={linkUrlInput} onChange={(e)=>setLinkUrlInput(e.target.value)}
-                          style={{ flex:2, padding:'7px 10px', border:'1px solid #e0e0e0', borderRadius:8, fontSize:13, background:'#fff' }} />
+                          style={{ flex:2, padding:'7px 10px', border:'1px solid var(--line2)', borderRadius:8, fontSize:13, background:'var(--card)' }} />
                         <input placeholder="Τίτλος…" value={linkNameInput} onChange={(e)=>setLinkNameInput(e.target.value)}
-                          style={{ flex:1, padding:'7px 10px', border:'1px solid #e0e0e0', borderRadius:8, fontSize:13, background:'#fff' }} />
+                          style={{ flex:1, padding:'7px 10px', border:'1px solid var(--line2)', borderRadius:8, fontSize:13, background:'var(--card)' }} />
                         <button onClick={() => { const u=linkUrlInput.trim(); if (u) { addLink(viewing.id, { type:'url', url:toPublicLink(u), name:linkNameInput.trim()||u }); setLinkUrlInput(''); setLinkNameInput(''); } }}
                           style={{ ...btn('solid'), padding:'7px 12px' }}>+</button>
                       </div>
 
                       <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:6 }}>
-                        <span style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5 }}>Ιστότοποι</span>
+                        <span style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5 }}>Ιστότοποι</span>
                         <button onClick={() => { const n=prompt('Τίτλος ιστοτόπου:'); if(!n) return; const u=prompt('Διεύθυνση (URL):'); if(!u) return; addCustomUrl(n, u.startsWith('http')?u:'https://'+u); }}
                           title="Προσθήκη σταθερού ιστοτόπου"
-                          style={{ width:20, height:20, borderRadius:6, border:'1px solid #d0d0d0', background:'#f4f4f4', cursor:'pointer', fontSize:13, lineHeight:1, color:'#888', display:'flex', alignItems:'center', justifyContent:'center' }}>＋</button>
+                          style={{ width:20, height:20, borderRadius:6, border:'1px solid var(--line2)', background:'var(--soft)', cursor:'pointer', fontSize:13, lineHeight:1, color:'var(--muted)', display:'flex', alignItems:'center', justifyContent:'center' }}>＋</button>
                         <button onClick={() => { if(confirm('Επαναφορά στους αρχικούς ιστοτόπους;')) resetCustomUrls(); }}
                           title="Επαναφορά προεπιλογών"
-                          style={{ width:20, height:20, borderRadius:6, border:'1px solid #d0d0d0', background:'#f4f4f4', cursor:'pointer', fontSize:11, lineHeight:1, color:'#888', display:'flex', alignItems:'center', justifyContent:'center' }}>↺</button>
+                          style={{ width:20, height:20, borderRadius:6, border:'1px solid var(--line2)', background:'var(--soft)', cursor:'pointer', fontSize:11, lineHeight:1, color:'var(--muted)', display:'flex', alignItems:'center', justifyContent:'center' }}>↺</button>
                       </div>
                       <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginBottom:12 }}>
                         {allSuggestedUrls.filter(s => !vLinks.some(l=>l.url===s.url)).map((s) => (
                           <span key={s.url} style={{ display:'inline-flex', alignItems:'center', gap:0 }}>
                             <button onClick={() => addLink(viewing.id, { type:'url', url:s.url, name:s.name })}
-                              style={{ display:'flex', alignItems:'center', gap:4, padding:'5px 10px', borderRadius:'10px 0 0 10px', border:'1px solid #e0e0e0', background:'#fafafa', cursor:'pointer', fontSize:11, fontWeight:500, color:'#333' }}>
+                              style={{ display:'flex', alignItems:'center', gap:4, padding:'5px 10px', borderRadius:'10px 0 0 10px', border:'1px solid var(--line2)', background:'var(--soft)', cursor:'pointer', fontSize:11, fontWeight:500, color:'var(--ink)' }}>
                               + {s.name}
                             </button>
                             <button onClick={() => removeCustomUrl(s.url)} title="Αφαίρεση από τη λίστα"
-                              style={{ padding:'5px 6px', borderRadius:'0 10px 10px 0', border:'1px solid #e0d0d0', borderLeft:'none', background:'#fef2f2', cursor:'pointer', fontSize:10, color:'#b91c1c', lineHeight:1 }}>✕</button>
+                              style={{ padding:'5px 6px', borderRadius:'0 10px 10px 0', border:'1px solid #e0d0d0', borderLeft:'none', background:'var(--badSoft)', cursor:'pointer', fontSize:10, color:'var(--badInk)', lineHeight:1 }}>✕</button>
                           </span>
                         ))}
                       </div>
 
-                      <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>Αρχεία & Εφαρμογές</div>
+                      <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>Αρχεία & Εφαρμογές</div>
                       <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
                         {folders.map((fld) => {
                           const cnt = normalFiles.filter(x => x.folderId===fld.id && x.id!==viewing.id && !vLinks.some(l=>l.targetId===x.id)).length;
@@ -4305,10 +4344,10 @@ export default function Home() {
                           return (
                             <button key={fld.id} onClick={() => setModalPickerSection(isOpen ? null : fld.id)}
                               style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
-                                border:'2px solid '+(isOpen ? PALETTE.cream.deep : '#e0e0e0'),
-                                background: isOpen ? PALETTE.cream.bgSoft : '#fafafa',
+                                border:'2px solid '+(isOpen ? PALETTE.cream.deep : 'var(--line2)'),
+                                background: isOpen ? PALETTE.cream.bgSoft : 'var(--soft)',
                                 cursor:'pointer', fontSize:13, fontWeight:600,
-                                color: isOpen ? PALETTE.cream.deep : '#555' }}>
+                                color: isOpen ? PALETTE.cream.deep : 'var(--ink2)' }}>
                               📁 {fld.name} <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
                             </button>
                           );
@@ -4320,10 +4359,10 @@ export default function Home() {
                           return (
                             <button key="apps" onClick={() => setModalPickerSection(isOpen ? null : 'apps')}
                               style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
-                                border:'2px solid '+(isOpen ? '#5c7a3a' : '#e0e0e0'),
-                                background: isOpen ? '#f0f5eb' : '#fafafa',
+                                border:'2px solid '+(isOpen ? '#5c7a3a' : 'var(--line2)'),
+                                background: isOpen ? 'var(--okSoft)' : 'var(--soft)',
                                 cursor:'pointer', fontSize:13, fontWeight:600,
-                                color: isOpen ? '#5c7a3a' : '#555' }}>
+                                color: isOpen ? '#5c7a3a' : 'var(--ink2)' }}>
                               ⚡ Εφαρμογές <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
                             </button>
                           );
@@ -4333,14 +4372,14 @@ export default function Home() {
                         const fldFiles = modalPickerSection === 'apps'
                           ? ghAppFiles.filter(x => !vLinks.some(l => l.targetId===x.id || l.url===x._ghUrl))
                           : normalFiles.filter(x => x.folderId===modalPickerSection && x.id!==viewing.id && !vLinks.some(l=>l.targetId===x.id));
-                        if (!fldFiles.length) return <div style={{ padding:10, color:'#aeaeb8', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
+                        if (!fldFiles.length) return <div style={{ padding:10, color:'var(--faint)', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
                         return (
                           <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
                             {fldFiles.map((af) => (
                               <div key={af.id} onClick={() => addLink(viewing.id, af._ghUrl ? { type:'url', url:af._ghUrl, name:af.name } : { type:'file', targetId:af.id, name:af.name })}
-                                style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'#fff', border:'1px solid #e8e0c8' }}>
+                                style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'var(--card)', border:'1px solid var(--line)' }}>
                                 <span style={{ fontSize:14 }}>📄</span>
-                                <span style={{ flex:1, fontSize:13, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{af.name}</span>
+                                <span style={{ flex:1, fontSize:13, fontWeight:500, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{af.name}</span>
                                 <span style={{ fontSize:11, color:PALETTE.cream.deep, flexShrink:0 }}>+ Σύνδεση</span>
                               </div>
                             ))}
@@ -4363,12 +4402,12 @@ export default function Home() {
         const curSrc = curLink ? (curLink.type === 'url' ? toEmbedUrl(curLink.url) : '/api/file/'+curLink.targetId) : null;
 
         if (isMobile) return (
-          <div style={{ position:'fixed', inset:0, background:'#fff', zIndex:210, display:'flex', flexDirection:'column' }}>
-            <div style={{ display:'flex', alignItems:'center', padding:'8px 12px', borderBottom:'1px solid #ebebeb', gap:8, flexShrink:0 }}>
-              <button onClick={()=>setLiveFile(null)} style={{ background:'none', border:'none', fontSize:18, cursor:'pointer', color:'#444', padding:'4px' }}>←</button>
-              <strong style={{ fontSize:12, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, color:'#1a1a1a' }}>{liveFile.name}</strong>
+          <div style={{ position:'fixed', inset:0, background:'var(--card)', zIndex:210, display:'flex', flexDirection:'column' }}>
+            <div style={{ display:'flex', alignItems:'center', padding:'8px 12px', borderBottom:'1px solid var(--line)', gap:8, flexShrink:0 }}>
+              <button onClick={()=>setLiveFile(null)} style={{ background:'none', border:'none', fontSize:18, cursor:'pointer', color:'var(--ink2)', padding:'4px' }}>←</button>
+              <strong style={{ fontSize:12, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, color:'var(--ink)' }}>{liveFile.name}</strong>
             </div>
-            <div style={{ display:'flex', gap:4, padding:'6px 10px', overflowX:'auto', borderBottom:'1px solid #f0f0f0', flexShrink:0, background:PALETTE.cream.bgSoft }}>
+            <div style={{ display:'flex', gap:4, padding:'6px 10px', overflowX:'auto', borderBottom:'1px solid var(--line)', flexShrink:0, background:PALETTE.cream.bgSoft }}>
               <button onClick={()=>setActiveLiveTab(-1)} style={{ ...btn('mini'), padding:'4px 10px', fontSize:11, background: activeLiveTab===-1?PALETTE.cream.deep:'transparent', color: activeLiveTab===-1?'#fff':PALETTE.cream.deep, whiteSpace:'nowrap', flexShrink:0 }}>📄 Αρχείο</button>
               {lLinks.map((lnk, i) => (
                 <button key={i} onClick={()=>setActiveLiveTab(i)} style={{ ...btn('mini'), padding:'4px 10px', fontSize:11, background: activeLiveTab===i?PALETTE.cream.deep:'transparent', color: activeLiveTab===i?'#fff':PALETTE.cream.deep, whiteSpace:'nowrap', flexShrink:0 }}>
@@ -4391,21 +4430,21 @@ export default function Home() {
 
         return (
           <div onClick={()=>setLiveFile(null)} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:210, padding:'2vh 0' }}>
-            <div onClick={(e)=>e.stopPropagation()} style={{ background:'#fff', borderRadius:16, width:'96vw', height:'94vh', display:'flex', overflow:'hidden' }}>
+            <div onClick={(e)=>e.stopPropagation()} style={{ background:'var(--card)', borderRadius:16, width:'96vw', height:'94vh', display:'flex', overflow:'hidden' }}>
               {/* Αριστερά: κύριο αρχείο */}
-              <div style={{ flex:1, display:'flex', flexDirection:'column', borderRight:'1px solid #ebebeb', minWidth:0 }}>
-                <div style={{ padding:'10px 14px', borderBottom:'1px solid #ebebeb', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
+              <div style={{ flex:1, display:'flex', flexDirection:'column', borderRight:'1px solid var(--line)', minWidth:0 }}>
+                <div style={{ padding:'10px 14px', borderBottom:'1px solid var(--line)', display:'flex', alignItems:'center', gap:10, flexShrink:0 }}>
                   <strong style={{ fontSize:14, flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>📄 {liveFile.name}</strong>
                 </div>
                 <iframe src={'/api/file/'+liveFile.id} style={{ flex:1, border:'none', minWidth:0 }} title={liveFile.name} />
               </div>
               {/* Δεξιά: συνδεδεμένα */}
               <div style={{ width:'42%', flexShrink:0, display:'flex', flexDirection:'column', background:PALETTE.cream.bgSoft }}>
-                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', borderBottom:'1px solid #ebebeb', flexShrink:0 }}>
+                <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', borderBottom:'1px solid var(--line)', flexShrink:0 }}>
                   <span style={{ fontSize:13, fontWeight:700 }}>Συνδεδεμένα</span>
                   <button onClick={()=>setLiveFile(null)} style={S.closeBtn}>✕</button>
                 </div>
-                <div style={{ display:'flex', gap:4, padding:'8px 10px', flexWrap:'wrap', borderBottom:'1px solid #ebebeb', flexShrink:0 }}>
+                <div style={{ display:'flex', gap:4, padding:'8px 10px', flexWrap:'wrap', borderBottom:'1px solid var(--line)', flexShrink:0 }}>
                   {lLinks.map((lnk, i) => (
                     <button key={i} onClick={()=>setActiveLiveTab(i)}
                       style={{ ...btn('mini'), padding:'4px 10px', fontSize:11, background: activeLiveTab===i?PALETTE.cream.deep:'transparent', color: activeLiveTab===i?'#fff':PALETTE.cream.deep }}>
@@ -4419,7 +4458,7 @@ export default function Home() {
                       ? <EmbedFrame src={curSrc} style={{ border:'none' }} title={curLink?.name||''} />
                       : <iframe src={curSrc} style={{ flex:1, border:'none', minWidth:0 }} title={curLink?.name||''} />
                   ) : (
-                    <div style={{ padding:20, textAlign:'center', color:'#aeaeb8', fontSize:13 }}>Επίλεξε μια σύνδεση</div>
+                    <div style={{ padding:20, textAlign:'center', color:'var(--faint)', fontSize:13 }}>Επίλεξε μια σύνδεση</div>
                   )}
                 </div>
               </div>
@@ -4430,14 +4469,14 @@ export default function Home() {
 
       {/* Live toast */}
       {liveToast && (
-        <div style={{ position:'fixed', bottom:isMobile?70:20, left:'50%', transform:'translateX(-50%)', background:'#1a1a1a', color:'#fff', borderRadius:16, padding:'14px 24px', zIndex:500, boxShadow:'0 8px 30px rgba(0,0,0,0.25)', display:'flex', flexDirection:'column', alignItems:'center', gap:8, minWidth:280, maxWidth:'90vw' }}>
+        <div style={{ position:'fixed', bottom:isMobile?70:20, left:'50%', transform:'translateX(-50%)', background:'var(--ink)', color:'#fff', borderRadius:16, padding:'14px 24px', zIndex:500, boxShadow:'0 8px 30px rgba(0,0,0,0.25)', display:'flex', flexDirection:'column', alignItems:'center', gap:8, minWidth:280, maxWidth:'90vw' }}>
           <div style={{ display:'flex', alignItems:'center', gap:8 }}>
             <span style={{ color:'#e8c96a', fontWeight:700, fontSize:12 }}>● LIVE</span>
             <span style={{ fontSize:14 }}>Κωδικός:</span>
             <span style={{ fontSize:22, fontWeight:700, letterSpacing:4, fontFamily:'monospace', color:'#e8c96a' }}>{liveToast.code}</span>
           </div>
-          <div style={{ fontSize:11, color:'#aeaeb8', textAlign:'center' }}>Ο σύνδεσμος αντιγράφηκε · Λήγει σε 2 ώρες</div>
-          <button onClick={()=>setLiveToast(null)} style={{ position:'absolute', top:6, right:10, background:'none', border:'none', color:'#666', fontSize:14, cursor:'pointer' }}>✕</button>
+          <div style={{ fontSize:11, color:'var(--faint)', textAlign:'center' }}>Ο σύνδεσμος αντιγράφηκε · Λήγει σε 2 ώρες</div>
+          <button onClick={()=>setLiveToast(null)} style={{ position:'absolute', top:6, right:10, background:'none', border:'none', color:'var(--muted)', fontSize:14, cursor:'pointer' }}>✕</button>
         </div>
       )}
 
@@ -4486,10 +4525,10 @@ export default function Home() {
 
         return (
           <div onClick={closePicker} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', zIndex:300, display:'flex', alignItems:'center', justifyContent:'center', padding:20 }}>
-            <style>{`.vp-opt{transition:transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;} .vp-opt:active{transform:scale(0.97);background:#e8f7ee !important;}`}</style>
-            <div onClick={e=>e.stopPropagation()} style={{ background:'#fff', borderRadius:20, padding:'24px 20px', maxWidth:360, width:'100%', boxShadow:'0 20px 60px rgba(0,0,0,0.25)', maxHeight:'90vh', overflowY:'auto' }}>
-              <div style={{ fontSize:16, fontWeight:700, color:'#1a1a1a', marginBottom:4 }}>Ορατό σε…</div>
-              <div style={{ fontSize:12, color:'#6b6b80', marginBottom:16 }}>Επίλεξε ποιος θα βλέπει αυτό το αρχείο — μπορείς πολλούς χρήστες μαζί — και πάτησε «Αποθήκευση».</div>
+            <style>{`.vp-opt{transition:transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;} .vp-opt:active{transform:scale(0.97);background:var(--okSoft) !important;}`}</style>
+            <div onClick={e=>e.stopPropagation()} style={{ background:'var(--card)', borderRadius:20, padding:'24px 20px', maxWidth:360, width:'100%', boxShadow:'0 20px 60px rgba(0,0,0,0.25)', maxHeight:'90vh', overflowY:'auto' }}>
+              <div style={{ fontSize:16, fontWeight:700, color:'var(--ink)', marginBottom:4 }}>Ορατό σε…</div>
+              <div style={{ fontSize:12, color:'var(--muted)', marginBottom:16 }}>Επίλεξε ποιος θα βλέπει αυτό το αρχείο — μπορείς πολλούς χρήστες μαζί — και πάτησε «Αποθήκευση».</div>
 
               {/* Όλοι / Συνδέσεις */}
               {[
@@ -4500,12 +4539,12 @@ export default function Home() {
                 return (
                   <button key={opt.value} className="vp-opt" onClick={()=>setVisibilityDraft(isActive ? 'none' : opt.value)}
                     style={{ display:'flex', alignItems:'center', gap:12, width:'100%', padding:'12px 14px', borderRadius:12,
-                      border: isActive ? '2px solid #16a34a' : '1px solid #ebebeb',
-                      background: isActive ? '#f0fdf4' : '#fafafa', cursor:'pointer', marginBottom:8, textAlign:'left' }}>
+                      border: isActive ? '2px solid #16a34a' : '1px solid var(--line)',
+                      background: isActive ? 'var(--okSoft)' : 'var(--soft)', cursor:'pointer', marginBottom:8, textAlign:'left' }}>
                     <span style={{ fontSize:22, flexShrink:0 }}>{opt.icon}</span>
                     <div style={{ flex:1 }}>
-                      <div style={{ fontSize:13, fontWeight:600, color:'#1a1a1a' }}>{opt.label}</div>
-                      <div style={{ fontSize:11, color:'#6b6b80' }}>{opt.desc}</div>
+                      <div style={{ fontSize:13, fontWeight:600, color:'var(--ink)' }}>{opt.label}</div>
+                      <div style={{ fontSize:11, color:'var(--muted)' }}>{opt.desc}</div>
                     </div>
                     {isActive && <span style={{ fontSize:16, color:'#16a34a', flexShrink:0 }}>✓</span>}
                   </button>
@@ -4514,15 +4553,15 @@ export default function Home() {
 
               {/* Ομάδες — ένα πάτημα επιλέγει/αποεπιλέγει όλα τα μέλη (συνδέσεις και ψευδομέιλ) */}
               {groups.length > 0 && <>
-                <div style={{ fontSize:11, color:'#aeaeb8', margin:'10px 0 6px', fontWeight:600, textTransform:'uppercase', letterSpacing:0.5 }}>👥 Ομάδες</div>
+                <div style={{ fontSize:11, color:'var(--faint)', margin:'10px 0 6px', fontWeight:600, textTransform:'uppercase', letterSpacing:0.5 }}>👥 Ομάδες</div>
                 {groups.map(g => { const mem = g.members || []; const allSel = mem.length > 0 && mem.every(e => curUsers.includes(e)); return (
                   <button key={g.id} className="vp-opt" onClick={()=>toggleGroupShare(g)}
                     style={{ display:'flex', alignItems:'center', gap:10, width:'100%', padding:'10px 14px', borderRadius:12,
-                      border: allSel ? '2px solid #16a34a' : '1px solid #ebebeb', background: allSel ? '#f0fdf4' : '#fafafa', cursor:'pointer', marginBottom:6, textAlign:'left' }}>
+                      border: allSel ? '2px solid #16a34a' : '1px solid var(--line)', background: allSel ? 'var(--okSoft)' : 'var(--soft)', cursor:'pointer', marginBottom:6, textAlign:'left' }}>
                     <span style={{ fontSize:18 }}>👥</span>
                     <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontSize:13, fontWeight:500, color:'#1a1a1a' }}>{g.name}</div>
-                      <div style={{ fontSize:11, color:'#6b6b80' }}>{mem.length} μέλη</div>
+                      <div style={{ fontSize:13, fontWeight:500, color:'var(--ink)' }}>{g.name}</div>
+                      <div style={{ fontSize:11, color:'var(--muted)' }}>{mem.length} μέλη</div>
                     </div>
                     {allSel && <span style={{ fontSize:16, color:'#16a34a', flexShrink:0 }}>✓</span>}
                   </button>
@@ -4531,36 +4570,36 @@ export default function Home() {
 
               {/* Συγκεκριμένοι χρήστες — additive, πολλαπλή επιλογή χωρίς κλείσιμο */}
               {(networkData.connections||[]).length > 0 && <>
-                <div style={{ fontSize:11, color:'#aeaeb8', margin:'10px 0 6px', fontWeight:600, textTransform:'uppercase', letterSpacing:0.5 }}>
-                  Συγκεκριμένοι χρήστες {curUsers.length > 0 && <span style={{ background:'#1a1a1a', color:'#fff', borderRadius:999, padding:'1px 7px', fontSize:10 }}>{curUsers.length}</span>}
+                <div style={{ fontSize:11, color:'var(--faint)', margin:'10px 0 6px', fontWeight:600, textTransform:'uppercase', letterSpacing:0.5 }}>
+                  Συγκεκριμένοι χρήστες {curUsers.length > 0 && <span style={{ background:'var(--ink)', color:'#fff', borderRadius:999, padding:'1px 7px', fontSize:10 }}>{curUsers.length}</span>}
                 </div>
                 {networkData.connections.map(conn => {
                   const isSelected = curUsers.includes(conn.email);
                   return (
                     <button key={conn.email} className="vp-opt" onClick={()=>toggleUser(conn.email)}
                       style={{ display:'flex', alignItems:'center', gap:10, width:'100%', padding:'10px 14px', borderRadius:12,
-                        border: isSelected ? '2px solid #16a34a' : '1px solid #ebebeb',
-                        background: isSelected ? '#f0fdf4' : '#fafafa', cursor:'pointer', marginBottom:6, textAlign:'left' }}>
+                        border: isSelected ? '2px solid #16a34a' : '1px solid var(--line)',
+                        background: isSelected ? 'var(--okSoft)' : 'var(--soft)', cursor:'pointer', marginBottom:6, textAlign:'left' }}>
                       <span style={{ fontSize:18 }}>👤</span>
                       <div style={{ flex:1 }}>
-                        <div style={{ fontSize:13, fontWeight:500, color:'#1a1a1a' }}>{conn.name||conn.email}</div>
-                        <div style={{ fontSize:11, color:'#6b6b80' }}>{conn.email}</div>
+                        <div style={{ fontSize:13, fontWeight:500, color:'var(--ink)' }}>{conn.name||conn.email}</div>
+                        <div style={{ fontSize:11, color:'var(--muted)' }}>{conn.email}</div>
                       </div>
                       {isSelected && <span style={{ fontSize:16, color:'#16a34a', flexShrink:0 }}>✓</span>}
                     </button>
                   );
                 })}
               </>}
-              {(networkData.connections||[]).length === 0 && <div style={{ fontSize:12, color:'#aeaeb8', fontStyle:'italic', padding:'4px 0 8px' }}>Δεν έχεις συνδέσεις — πήγαινε στα Δίκτυα.</div>}
+              {(networkData.connections||[]).length === 0 && <div style={{ fontSize:12, color:'var(--faint)', fontStyle:'italic', padding:'4px 0 8px' }}>Δεν έχεις συνδέσεις — πήγαινε στα Δίκτυα.</div>}
 
               {/* Ψευδομέιλ — αποστολή σε παραλήπτη ΕΚΤΟΣ συνδέσεων (θα το δει στη σελίδα μαθητή/class) */}
-              <div style={{ fontSize:11, color:'#aeaeb8', margin:'10px 0 6px', fontWeight:600, textTransform:'uppercase', letterSpacing:0.5 }}>✉️ Άλλος παραλήπτης (ψευδομέιλ)</div>
+              <div style={{ fontSize:11, color:'var(--faint)', margin:'10px 0 6px', fontWeight:600, textTransform:'uppercase', letterSpacing:0.5 }}>✉️ Άλλος παραλήπτης (ψευδομέιλ)</div>
               {customSelected.map((e) => (
                 <button key={e} className="vp-opt" onClick={()=>toggleUser(e)} title="Πάτησε για αφαίρεση"
                   style={{ display:'flex', alignItems:'center', gap:10, width:'100%', padding:'10px 14px', borderRadius:12,
-                    border:'2px solid #16a34a', background:'#f0fdf4', cursor:'pointer', marginBottom:6, textAlign:'left' }}>
+                    border:'2px solid #16a34a', background:'var(--okSoft)', cursor:'pointer', marginBottom:6, textAlign:'left' }}>
                   <span style={{ fontSize:18 }}>✉️</span>
-                  <div style={{ flex:1, fontSize:13, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{e}</div>
+                  <div style={{ flex:1, fontSize:13, fontWeight:500, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{e}</div>
                   <span style={{ fontSize:16, color:'#16a34a', flexShrink:0 }}>✓</span>
                 </button>
               ))}
@@ -4568,35 +4607,35 @@ export default function Home() {
                 <input value={customRecipient} onChange={(e)=>setCustomRecipient(e.target.value)}
                   onKeyDown={(e)=>{ if (e.key === 'Enter') { e.preventDefault(); addCustomRecipient(); } }}
                   placeholder="π.χ. mathitis1 ή email@gmail.com"
-                  style={{ flex:1, padding:'9px 12px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
+                  style={{ flex:1, padding:'9px 12px', border:'1px solid var(--line2)', borderRadius:10, fontSize:isMobile?16:13, boxSizing:'border-box' }} />
                 <button onClick={addCustomRecipient} disabled={!customRecipient.trim()}
-                  style={{ padding:'9px 14px', borderRadius:10, border:'none', background: customRecipient.trim() ? '#16a34a' : '#e0e0e0', color:'#fff', fontSize:13, fontWeight:600, cursor: customRecipient.trim() ? 'pointer' : 'default', flexShrink:0 }}>+</button>
+                  style={{ padding:'9px 14px', borderRadius:10, border:'none', background: customRecipient.trim() ? '#16a34a' : 'var(--line2)', color:'#fff', fontSize:13, fontWeight:600, cursor: customRecipient.trim() ? 'pointer' : 'default', flexShrink:0 }}>+</button>
               </div>
-              <div style={{ fontSize:10.5, color:'#aeaeb8', marginBottom:4 }}>Χωρίς @ συμπληρώνεται @gmail.com. Ο μαθητής το βλέπει βάζοντας το ψευδομέιλ του στη σελίδα της τάξης.</div>
+              <div style={{ fontSize:10.5, color:'var(--faint)', marginBottom:4 }}>Χωρίς @ συμπληρώνεται @gmail.com. Ο μαθητής το βλέπει βάζοντας το ψευδομέιλ του στη σελίδα της τάξης.</div>
 
               {/* Μήνυμα προς παραλήπτες */}
               <div style={{ marginTop:10 }}>
-                <div style={{ fontSize:11, color:'#6b6b80', fontWeight:600, marginBottom:4 }}>💬 Μήνυμα (προαιρετικό)</div>
+                <div style={{ fontSize:11, color:'var(--muted)', fontWeight:600, marginBottom:4 }}>💬 Μήνυμα (προαιρετικό)</div>
                 <textarea value={shareMessage} onChange={e => setShareMessage(e.target.value)}
                   placeholder="π.χ. Δείτε το κείμενο και ετοιμάστε σχόλια…"
-                  rows={2} style={{ width:'100%', padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize:13, resize:'vertical', fontFamily:'inherit', boxSizing:'border-box' }} />
+                  rows={2} style={{ width:'100%', padding:'8px 10px', border:'1px solid var(--line2)', borderRadius:10, fontSize:13, resize:'vertical', fontFamily:'inherit', boxSizing:'border-box' }} />
               </div>
 
-              <div style={{ height:1, background:'#f0f0f0', margin:'12px 0 8px' }} />
+              <div style={{ height:1, background:'var(--line)', margin:'12px 0 8px' }} />
               {(curV !== 'none' || savedV !== 'none') && (
                 <button className="vp-opt" onClick={()=>setVisibilityDraft('none')}
-                  style={{ display:'flex', alignItems:'center', gap:12, width:'100%', padding:'10px 14px', borderRadius:12, border: curV === 'none' ? '2px solid #dc2626' : '1px solid #fee2e2', background:'#fff', cursor:'pointer', marginBottom:8, textAlign:'left' }}>
+                  style={{ display:'flex', alignItems:'center', gap:12, width:'100%', padding:'10px 14px', borderRadius:12, border: curV === 'none' ? '2px solid #dc2626' : '1px solid var(--badSoft)', background:'var(--card)', cursor:'pointer', marginBottom:8, textAlign:'left' }}>
                   <span style={{ fontSize:20, flexShrink:0 }}>🔒</span>
                   <div style={{ flex:1 }}>
                     <div style={{ fontSize:13, fontWeight:600, color:'#dc2626' }}>Απόσυρση</div>
-                    <div style={{ fontSize:11, color:'#6b6b80' }}>Αφαίρεση από τη σελίδα Student</div>
+                    <div style={{ fontSize:11, color:'var(--muted)' }}>Αφαίρεση από τη σελίδα Student</div>
                   </div>
                   {curV === 'none' && savedV !== 'none' && <span style={{ fontSize:16, color:'#dc2626', flexShrink:0 }}>✓</span>}
                 </button>
               )}
               <div style={{ display:'flex', gap:8 }}>
                 <button onClick={closePicker} disabled={publishing}
-                  style={{ flex:1, padding:'11px', borderRadius:12, border:'1px solid #e0e0e0', background:'#fff', fontSize:13, cursor:'pointer', color:'#6b6b80', opacity:publishing?0.5:1 }}>Άκυρο</button>
+                  style={{ flex:1, padding:'11px', borderRadius:12, border:'1px solid var(--line2)', background:'var(--card)', fontSize:13, cursor:'pointer', color:'var(--muted)', opacity:publishing?0.5:1 }}>Άκυρο</button>
                 <button onClick={()=>setVisibility(shareId, curV, isAppShare ? { app:true, ghUrl:curFile._ghUrl, name:curFile.name } : null)} disabled={publishing || !isDirty}
                   style={{ flex:2, padding:'11px', borderRadius:12, border:'none', background: (!isDirty||publishing) ? '#a7d7b9' : '#16a34a', color:'#fff', fontSize:13, fontWeight:700, cursor:(publishing||!isDirty)?'default':'pointer' }}>
                   {publishing ? 'Αποθήκευση…' : 'Αποθήκευση'}
@@ -4610,18 +4649,18 @@ export default function Home() {
       {/* QR popup — για HTML εφαρμογές το QR/link ανοίγει τη ΖΩΝΤΑΝΗ εφαρμογή (μέσω /api/student-file) */}
       {qrFile && (
         <div onClick={() => setQrFile(null)} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.5)', zIndex:400, display:'flex', alignItems:'center', justifyContent:'center', padding:20 }}>
-          <div onClick={e => e.stopPropagation()} style={{ background:'#fff', borderRadius:20, padding:'28px 24px', maxWidth:320, width:'100%', textAlign:'center', boxShadow:'0 12px 40px rgba(0,0,0,0.15)' }}>
-            <div style={{ fontSize:15, fontWeight:700, color:'#1a1a1a', marginBottom:4 }}>QR Code</div>
-            <div style={{ fontSize:12, color:'#6b6b80', marginBottom:16, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{qrFile.name}</div>
+          <div onClick={e => e.stopPropagation()} style={{ background:'var(--card)', borderRadius:20, padding:'28px 24px', maxWidth:320, width:'100%', textAlign:'center', boxShadow:'0 12px 40px rgba(0,0,0,0.15)' }}>
+            <div style={{ fontSize:15, fontWeight:700, color:'var(--ink)', marginBottom:4 }}>QR Code</div>
+            <div style={{ fontSize:12, color:'var(--muted)', marginBottom:16, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{qrFile.name}</div>
             <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(getShareUrl(qrFile))}`}
-              alt="QR" width={200} height={200} style={{ borderRadius:8, border:'1px solid #eee', margin:'0 auto', display:'block' }} />
-            <p style={{ fontSize:11, color:'#aeaeb8', marginTop:12 }}>{isHtmlApp(qrFile) ? 'Σκανάρετε με κινητό — ανοίγει τη ζωντανή εφαρμογή' : 'Σκανάρετε με κινητό'}</p>
+              alt="QR" width={200} height={200} style={{ borderRadius:8, border:'1px solid var(--line)', margin:'0 auto', display:'block' }} />
+            <p style={{ fontSize:11, color:'var(--faint)', marginTop:12 }}>{isHtmlApp(qrFile) ? 'Σκανάρετε με κινητό — ανοίγει τη ζωντανή εφαρμογή' : 'Σκανάρετε με κινητό'}</p>
             <div style={{ display:'flex', gap:8, marginTop:12 }}>
               <button onClick={() => { try { navigator.clipboard.writeText(getShareUrl(qrFile)); setQrCopied(true); setTimeout(() => setQrCopied(false), 2000); } catch(e) {} }}
-                style={{ flex:1, padding:'10px 12px', borderRadius:10, border:'1px solid #e0e0e0', background: qrCopied ? '#f0fdf4' : '#fff', color: qrCopied ? '#16a34a' : '#1a1a1a', fontSize:13, fontWeight:600, cursor:'pointer' }}>
+                style={{ flex:1, padding:'10px 12px', borderRadius:10, border:'1px solid var(--line2)', background: qrCopied ? 'var(--okSoft)' : 'var(--card)', color: qrCopied ? '#16a34a' : 'var(--ink)', fontSize:13, fontWeight:600, cursor:'pointer' }}>
                 {qrCopied ? '✓ Αντιγράφηκε' : 'Αντιγραφή συνδέσμου'}
               </button>
-              <button onClick={() => setQrFile(null)} style={{ flex:1, padding:'10px 12px', borderRadius:10, border:'none', background:'#1a1a1a', color:'#fff', fontSize:13, fontWeight:600, cursor:'pointer' }}>Κλείσιμο</button>
+              <button onClick={() => setQrFile(null)} style={{ flex:1, padding:'10px 12px', borderRadius:10, border:'none', background:'var(--ink)', color:'#fff', fontSize:13, fontWeight:600, cursor:'pointer' }}>Κλείσιμο</button>
             </div>
           </div>
         </div>
@@ -4639,13 +4678,13 @@ function QuestionsFields({ fileId, raw, onChange, compact, readOnly }) {
   };
   if (readOnly) {
     const hasAny = items.some(q => q.text?.trim());
-    if (!hasAny) return <div style={{ fontSize:12, color:'#aeaeb8', fontStyle:'italic', padding:'4px 0' }}>Χωρίς ερωτήσεις — {compact ? 'πάτα ✏️ για επεξεργασία' : 'επεξεργασία από το modal (✏️)'}</div>;
+    if (!hasAny) return <div style={{ fontSize:12, color:'var(--faint)', fontStyle:'italic', padding:'4px 0' }}>Χωρίς ερωτήσεις — {compact ? 'πάτα ✏️ για επεξεργασία' : 'επεξεργασία από το modal (✏️)'}</div>;
     return (
       <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
         {items.filter(q => q.text?.trim()).map(q => (
           <div key={q.code} style={{ display:'flex', gap:8, alignItems:'flex-start' }}>
             <span style={{ fontSize:12, fontWeight:700, color:PALETTE.mustard.deep, minWidth:34, textAlign:'right', flexShrink:0 }}>{q.code}</span>
-            <div style={{ flex:1, fontSize: compact?12:13, color:'#3d3a2e', lineHeight:1.5, whiteSpace:'pre-wrap', wordBreak:'break-word' }}>{q.text}</div>
+            <div style={{ flex:1, fontSize: compact?12:13, color:'var(--ink)', lineHeight:1.5, whiteSpace:'pre-wrap', wordBreak:'break-word' }}>{q.text}</div>
           </div>
         ))}
       </div>
@@ -4659,8 +4698,8 @@ function QuestionsFields({ fileId, raw, onChange, compact, readOnly }) {
           <textarea value={q.text} onChange={e => { e.stopPropagation(); update(q.code, e.target.value); }}
             onClick={e => e.stopPropagation()} placeholder={`Ερώτηση ${q.code}…`}
             ref={(el) => { if (el) { el.style.height='auto'; el.style.height=el.scrollHeight+'px'; } }}
-            style={{ flex:1, padding:'6px 10px', border:'1px solid '+(q.text ? PALETTE.mustard.accent : '#e0e0e0'), borderRadius:8,
-              fontSize: compact ? 16 : 13, lineHeight:1.5, background: q.text ? 'rgba(255,255,255,0.9)' : '#fafafa',
+            style={{ flex:1, padding:'6px 10px', border:'1px solid '+(q.text ? PALETTE.mustard.accent : 'var(--line2)'), borderRadius:8,
+              fontSize: compact ? 16 : 13, lineHeight:1.5, background: q.text ? 'rgba(255,255,255,0.9)' : 'var(--soft)',
               resize:'none', fontFamily:'inherit', boxSizing:'border-box', minHeight:30, overflow:'hidden' }} />
         </div>
       ))}
@@ -4714,8 +4753,8 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
         const isLinksOpen = isExp && linksOpen === f.id;
         return (
           <div key={f.id} id={'fc-' + f.id} style={{
-            background: isExp ? PALETTE.peach.bgSoft : '#fff',
-            border: isExp ? `1.5px solid ${PALETTE.peach.accent}` : '1px solid #ebebeb',
+            background: isExp ? PALETTE.peach.bgSoft : 'var(--card)',
+            border: isExp ? `1.5px solid ${PALETTE.peach.accent}` : '1px solid var(--line)',
             borderRadius: isExp ? 18 : (compact ? 10 : 12),
             overflow: printOpen === f.id ? 'visible' : 'hidden', transition:'all 0.3s ease',
             position: printOpen === f.id ? 'relative' : undefined,
@@ -4726,35 +4765,35 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
             <div onClick={() => { setExpanded(isExp ? null : f.id); setCommentOpen(null); setInfoOpen(null); setQuestionsOpen(null); setLinksOpen(null); setEditMode(null); setPrintOpen(null); }}
               style={{ display:'flex', alignItems:'center', gap: compact ? 8 : 12, padding: compact ? '10px 10px' : '12px 14px', cursor:'pointer', minWidth:0 }}>
               <button onClick={(e)=>{e.stopPropagation();onFav(f.id,e);}} title={f.favorite?'Αφαίρεση':'Αγαπημένο'}
-                style={{ background:'none', border:'none', cursor:'pointer', fontSize: compact ? 15 : 17, color:f.favorite?'#eab308':'#d0d0d0', flexShrink:0, padding:0 }}>{f.favorite?'★':'☆'}</button>
+                style={{ background:'none', border:'none', cursor:'pointer', fontSize: compact ? 15 : 17, color:f.favorite?'#eab308':'var(--line2)', flexShrink:0, padding:0 }}>{f.favorite?'★':'☆'}</button>
               {!compact && <span style={{ fontSize:18 }}>📄</span>}
               <div style={{ flex:1, minWidth:0 }}>
                 <div style={{ fontSize: compact ? 13 : 14, fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{trunc(f.name, compact ? 15 : 25)}</div>
                 {!compact && (
                   <div style={{ display:'flex', alignItems:'center', gap:5, marginTop:4, flexWrap:'wrap' }}>
-                    {showFolder && folderName(f.folderId) && <span style={{ fontSize:10, color:'#aeaeb8' }}>📁 {folderName(f.folderId)}</span>}
+                    {showFolder && folderName(f.folderId) && <span style={{ fontSize:10, color:'var(--faint)' }}>📁 {folderName(f.folderId)}</span>}
                     {!isApp && tags.slice(0,3).map((t)=>{ const c=tagColor(t); return <span key={t} style={{ fontSize:10, padding:'1px 6px', borderRadius:999, background:c.bg, color:c.text }}>#{t}</span>; })}
-                    {!isApp && tags.length > 3 && <span style={{ fontSize:10, color:'#aeaeb8' }}>+{tags.length-3}</span>}
-                    {hasInfo && <span style={{ fontSize:10, color:'#aeaeb8' }}>ℹ️</span>}
-                    {!isApp && isTeacherRole && hasQuestions && <span style={{ fontSize:10, color:'#aeaeb8' }}>📝</span>}
-                    {hasLinks && <span style={{ fontSize:10, color:'#aeaeb8' }}>🔗{fLinks.length}</span>}
+                    {!isApp && tags.length > 3 && <span style={{ fontSize:10, color:'var(--faint)' }}>+{tags.length-3}</span>}
+                    {hasInfo && <span style={{ fontSize:10, color:'var(--faint)' }}>ℹ️</span>}
+                    {!isApp && isTeacherRole && hasQuestions && <span style={{ fontSize:10, color:'var(--faint)' }}>📝</span>}
+                    {hasLinks && <span style={{ fontSize:10, color:'var(--faint)' }}>🔗{fLinks.length}</span>}
                     {visIcon && <span style={{ fontSize:10 }}>{visIcon}</span>}
                   </div>
                 )}
                 {compact && showFolder && folderName(f.folderId) && (
-                  <div style={{ fontSize:10, color:'#aeaeb8', marginTop:2 }}>📁 {folderName(f.folderId)}</div>
+                  <div style={{ fontSize:10, color:'var(--faint)', marginTop:2 }}>📁 {folderName(f.folderId)}</div>
                 )}
                 {compact && (isPublished || hasLinks) && (
                   <div style={{ display:'flex', gap:4, marginTop:2 }}>
                     {visIcon && <span style={{ fontSize:10 }}>{visIcon}</span>}
-                    {hasLinks && <span style={{ fontSize:10, color:'#aeaeb8' }}>🔗{fLinks.length}</span>}
+                    {hasLinks && <span style={{ fontSize:10, color:'var(--faint)' }}>🔗{fLinks.length}</span>}
                   </div>
                 )}
               </div>
               {/* Κινητό: «Άνοιγμα» και ✎ μόνο όταν η κάρτα είναι ανοιχτή· η «Επεξεργασία» υπάρχει ήδη μέσα στην κάρτα */}
               {(!compact || isExp) && <button onClick={(e)=>{e.stopPropagation();onOpen(f);}} style={{ ...btn('mini'), padding: compact ? '4px 8px' : '5px 10px', fontSize: compact ? 11 : 12 }} title="Άνοιγμα σε πλήρη σελίδα">Άνοιγμα{compact ? '' : ' ↗'}</button>}
               {!compact && <button onClick={(e)=>{ e.stopPropagation(); if (onEdit) onEdit(f); }}
-                style={{ ...btn('mini'), padding:'5px 10px', fontSize:12, background:'#f6e6de', color:'#c96442', borderColor:'#ecd3c6' }}
+                style={{ ...btn('mini'), padding:'5px 10px', fontSize:12, background:'var(--accentSoft)', color:'var(--accent)', borderColor:'var(--accentLine)' }}
                 title="Καρτέλα αρχείου: ετικέτες, σχόλια, ερωτήσεις, συνδέσεις">Επεξεργασία</button>}
               {/* ✎ μόνο στο κινητό (με ανοιχτή κάρτα) και μόνο σε ό,τι αλλάζει μέσα στο Drive (Google Docs, Word, παρουσιάσεις)·
                   στον υπολογιστή υπάρχει το αντίστοιχο κουμπί μέσα στην Καρτέλα αρχείου */}
@@ -4765,7 +4804,7 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
               )}
               {isNet && onNetRefresh && (
                 <button onClick={(e)=>{e.stopPropagation(); onNetRefresh(f);}}
-                  style={{ ...btn('mini'), padding: compact ? '4px 7px' : '5px 9px', fontSize: compact ? 11 : 12, color:'#15803d' }}
+                  style={{ ...btn('mini'), padding: compact ? '4px 7px' : '5px 9px', fontSize: compact ? 11 : 12, color:'var(--okInk)' }}
                   title="Ανανέωση του συγχωνευμένου PDF με το τρέχον περιεχόμενο των κειμένων">🔄</button>
               )}
               {!isApp && (hasQuestions && onPrint && !isNet ? (
@@ -4774,13 +4813,13 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                     style={{ ...btn('mini'), padding: compact ? '4px 7px' : '5px 9px', fontSize: compact ? 11 : 12, background: printOpen===f.id ? PALETTE.cream.bgSoft : undefined }} title="Εκτύπωση">🖨️</button>
                   {printOpen === f.id && (
                     <div onClick={e => e.stopPropagation()}
-                      style={{ position:'absolute', top:'100%', right:0, marginTop:4, zIndex:50, background:'#fff', borderRadius:12, boxShadow:'0 6px 20px rgba(0,0,0,0.15)', border:'1px solid #e0e0e0', padding:6, display:'flex', flexDirection:'column', gap:4, minWidth:180 }}>
+                      style={{ position:'absolute', top:'100%', right:0, marginTop:4, zIndex:50, background:'var(--card)', borderRadius:12, boxShadow:'0 6px 20px rgba(0,0,0,0.15)', border:'1px solid var(--line2)', padding:6, display:'flex', flexDirection:'column', gap:4, minWidth:180 }}>
                       <button onClick={() => { setPrintOpen(null); printFileById(f); }}
-                        style={{ padding:'8px 12px', borderRadius:8, border:'none', background:'#fafafa', cursor:'pointer', fontSize:12, fontWeight:500, color:'#3d3a2e', textAlign:'left', display:'flex', alignItems:'center', gap:6 }}>
+                        style={{ padding:'8px 12px', borderRadius:8, border:'none', background:'var(--soft)', cursor:'pointer', fontSize:12, fontWeight:500, color:'var(--ink)', textAlign:'left', display:'flex', alignItems:'center', gap:6 }}>
                         📄 Μόνο κείμενο
                       </button>
                       <button onClick={() => { setPrintOpen(null); onPrint(f); }}
-                        style={{ padding:'8px 12px', borderRadius:8, border:'none', background:PALETTE.cream.bgSoft, cursor:'pointer', fontSize:12, fontWeight:600, color:PALETTE.mustard?.deep||'#8a7d4a', textAlign:'left', display:'flex', alignItems:'center', gap:6 }}>
+                        style={{ padding:'8px 12px', borderRadius:8, border:'none', background:PALETTE.cream.bgSoft, cursor:'pointer', fontSize:12, fontWeight:600, color:PALETTE.mustard?.deep||'var(--olive)', textAlign:'left', display:'flex', alignItems:'center', gap:6 }}>
                         📝 Με ερωτ./απαντ.
                       </button>
                     </div>
@@ -4791,25 +4830,25 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                   style={{ ...btn('mini'), padding: compact ? '4px 7px' : '5px 9px', fontSize: compact ? 11 : 12 }} title="Εκτύπωση">🖨️</button>
               ))}
               {onQr && <button onClick={(e)=>{e.stopPropagation();onQr(f);}} style={{ ...btn('mini'), padding: compact ? '4px 6px' : '5px 8px' }} title="QR Code">{QrIcon}</button>}
-              {!compact && onRename && <button onClick={(e)=>{e.stopPropagation();onRename(f);}} style={{ ...S.delBtn, color:'#8a7d4a' }} title="Μετονομασία">✎</button>}
+              {!compact && onRename && <button onClick={(e)=>{e.stopPropagation();onRename(f);}} style={{ ...S.delBtn, color:'var(--olive)' }} title="Μετονομασία">✎</button>}
               {!compact && <button onClick={(e)=>{e.stopPropagation();onRemove(f.id);}} className="del-h" style={S.delBtn} title="Διαγραφή">✕</button>}
             </div>
 
             {isExp && (
-              <div style={{ padding: compact ? '0 10px 14px' : '0 14px 14px', borderTop: compact ? 'none' : '1px solid #f0f0f0', background: compact ? 'transparent' : PALETTE.cream.bgSoft, maxWidth:'100%', overflow:'hidden', boxSizing:'border-box' }}>
+              <div style={{ padding: compact ? '0 10px 14px' : '0 14px 14px', borderTop: compact ? 'none' : '1px solid var(--line)', background: compact ? 'transparent' : PALETTE.cream.bgSoft, maxWidth:'100%', overflow:'hidden', boxSizing:'border-box' }}>
                 {compact && (
                   <div style={{ display:'flex', justifyContent:'flex-end', gap:6, marginBottom:6, paddingTop:4 }}>
                     {isEditing && onRename && (
                       <button onClick={(e) => { e.stopPropagation(); onRename(f); }}
-                        style={{ display:'inline-flex', alignItems:'center', gap:4, padding:'4px 12px', borderRadius:8, border:'1px solid #d0d0d0', background:'#fff', color:'#8a7d4a', fontSize:11, fontWeight:600, cursor:'pointer' }}>
+                        style={{ display:'inline-flex', alignItems:'center', gap:4, padding:'4px 12px', borderRadius:8, border:'1px solid var(--line2)', background:'var(--card)', color:'var(--olive)', fontSize:11, fontWeight:600, cursor:'pointer' }}>
                         ✎ Μετονομασία
                       </button>
                     )}
                     <button onClick={(e) => { e.stopPropagation(); setEditMode(isEditing ? null : f.id); }}
                       style={{ display:'inline-flex', alignItems:'center', gap:4, padding:'4px 12px', borderRadius:8,
-                        border: isEditing ? '1.5px solid '+PALETTE.peach.deep : '1px solid #d0d0d0',
-                        background: isEditing ? PALETTE.peach.bgSoft : '#f4f4f4',
-                        color: isEditing ? PALETTE.peach.deep : '#888',
+                        border: isEditing ? '1.5px solid '+PALETTE.peach.deep : '1px solid var(--line2)',
+                        background: isEditing ? PALETTE.peach.bgSoft : 'var(--soft)',
+                        color: isEditing ? PALETTE.peach.deep : 'var(--muted)',
                         fontSize:11, fontWeight:600, cursor:'pointer' }}>
                       ✏️ {isEditing ? 'Κλείδωμα' : 'Επεξεργασία'}
                     </button>
@@ -4822,7 +4861,7 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                 )}
                 {/* Πληροφορίες — σταθερό read-only πλαίσιο */}
                 {hasInfo && (
-                  <div style={{ padding:'8px 12px', background:'rgba(255,255,255,0.6)', borderRadius:10, marginBottom:8, fontSize: compact?11:12, color:'#3d3a2e', lineHeight:1.5, maxWidth:'100%', overflow:'hidden', wordBreak:'break-word', border: compact ? 'none' : '1px solid '+PALETTE.cream.accent }}>
+                  <div style={{ padding:'8px 12px', background:'rgba(255,255,255,0.6)', borderRadius:10, marginBottom:8, fontSize: compact?11:12, color:'var(--ink)', lineHeight:1.5, maxWidth:'100%', overflow:'hidden', wordBreak:'break-word', border: compact ? 'none' : '1px solid '+PALETTE.cream.accent }}>
                     ℹ️ {compact
                       ? (f.info.length > 80 ? f.info.slice(0,80)+'…' : f.info)
                       : f.info.split(/\s+/).slice(0,40).join(' ') + (f.info.split(/\s+/).length > 40 ? ' …' : '')
@@ -4865,11 +4904,11 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                     {canEdit ? (
                       <textarea value={f.comment || ''} onChange={(e) => { e.stopPropagation(); if (onComment) onComment(f.id, e.target.value); }}
                         onClick={(e) => e.stopPropagation()} placeholder="Σημειώσεις για το αρχείο…"
-                        style={{ width:'100%', padding:'10px 12px', border:'1px solid '+PALETTE.peach.accent, borderRadius:12, fontSize:16, lineHeight:1.6, color:'#3d3a2e', background:'rgba(255,255,255,0.7)', resize:'none', fontFamily:'inherit', boxSizing:'border-box', minHeight:60, overflow:'hidden' }}
+                        style={{ width:'100%', padding:'10px 12px', border:'1px solid '+PALETTE.peach.accent, borderRadius:12, fontSize:16, lineHeight:1.6, color:'var(--ink)', background:'rgba(255,255,255,0.7)', resize:'none', fontFamily:'inherit', boxSizing:'border-box', minHeight:60, overflow:'hidden' }}
                         ref={(el) => { if (el) { el.style.height='auto'; el.style.height=el.scrollHeight+'px'; } }} />
                     ) : (
-                      <div style={{ padding:'10px 14px', background:'rgba(255,255,255,0.7)', borderRadius:12, fontSize:13, color:'#5c3826', lineHeight:1.6, whiteSpace:'pre-wrap', border:'1px solid '+PALETTE.peach.accent }}>
-                        {(f.comment||'').trim() || <span style={{ color:'#aeaeb8', fontStyle:'italic' }}>{compact ? 'Χωρίς σχόλια — πάτα ✏️ για επεξεργασία' : 'Χωρίς σχόλια — επεξεργασία από το modal (✏️)'}</span>}
+                      <div style={{ padding:'10px 14px', background:'rgba(255,255,255,0.7)', borderRadius:12, fontSize:13, color:'var(--ink2)', lineHeight:1.6, whiteSpace:'pre-wrap', border:'1px solid '+PALETTE.peach.accent }}>
+                        {(f.comment||'').trim() || <span style={{ color:'var(--faint)', fontStyle:'italic' }}>{compact ? 'Χωρίς σχόλια — πάτα ✏️ για επεξεργασία' : 'Χωρίς σχόλια — επεξεργασία από το modal (✏️)'}</span>}
                       </div>
                     )}
                   </div>
@@ -4889,7 +4928,7 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                     {fLinks.length > 0 && (
                       <div style={{ display:'flex', flexDirection:'column', gap:4, marginBottom:10 }}>
                         {fLinks.map((lnk, li) => (
-                          <div key={li} style={{ display:'flex', alignItems:'center', gap:8, padding:'5px 10px', background:'rgba(255,255,255,0.7)', borderRadius:10, border:'1px solid #e8e0c8', minWidth:0 }}>
+                          <div key={li} style={{ display:'flex', alignItems:'center', gap:8, padding:'5px 10px', background:'rgba(255,255,255,0.7)', borderRadius:10, border:'1px solid var(--line)', minWidth:0 }}>
                             <span style={{ fontSize:13, flexShrink:0 }}>{lnk.type==='url'?'🌐':'📄'}</span>
                             <span onClick={() => { if (lnk.type==='url') window.open(lnk.url,'_blank'); else if (onOpen) onOpen({ id:lnk.targetId, name:lnk.name }); }}
                               style={{ flex:1, fontSize:12, color:PALETTE.cream.deep, cursor:'pointer', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', textDecoration:'underline dotted', minWidth:0 }}>
@@ -4903,15 +4942,15 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                     )}
 
                     {/* 📄 Αρχεία από τη συσκευή */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📄 Αρχεία από τη συσκευή</div>
-                    <label onClick={e=>e.stopPropagation()} style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'9px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, marginBottom:12, cursor: linkUpBusy ? 'default' : 'pointer', opacity: linkUpBusy ? 0.6 : 1 }}>
+                    <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📄 Αρχεία από τη συσκευή</div>
+                    <label onClick={e=>e.stopPropagation()} style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'9px', borderRadius:10, border:'2px dashed var(--line)', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, marginBottom:12, cursor: linkUpBusy ? 'default' : 'pointer', opacity: linkUpBusy ? 0.6 : 1 }}>
                       {linkUpBusy === 'docs' ? '⏳ Ανέβασμα…' : '📂 Επιλογή αρχείων (PDF / Word)'}
                       <input type="file" multiple disabled={!!linkUpBusy} accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                         onChange={async (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (!fl.length || !onLinkUpload) return; setLinkUpBusy('docs'); await onLinkUpload(f.id, fl, false); setLinkUpBusy(''); }} style={{ display:'none' }} />
                     </label>
 
                     {/* 📁 Φάκελοι βιβλιοθήκης */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📁 Φάκελοι βιβλιοθήκης</div>
+                    <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📁 Φάκελοι βιβλιοθήκης</div>
                     <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
                       {(folders||[]).map((fld) => {
                         const cnt = (allFiles||[]).filter(x => x.folderId===fld.id && x.id!==f.id && !fLinks.some(l=>l.targetId===x.id)).length;
@@ -4920,10 +4959,10 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                         return (
                           <button key={fld.id} onClick={() => setPickerSection(isOpen ? null : fld.id)}
                             style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
-                              border:'2px solid '+(isOpen ? PALETTE.cream.deep : '#e0e0e0'),
-                              background: isOpen ? PALETTE.cream.bgSoft : '#fafafa',
+                              border:'2px solid '+(isOpen ? PALETTE.cream.deep : 'var(--line2)'),
+                              background: isOpen ? PALETTE.cream.bgSoft : 'var(--soft)',
                               cursor:'pointer', fontSize:compact?12:13, fontWeight:600,
-                              color: isOpen ? PALETTE.cream.deep : '#555' }}>
+                              color: isOpen ? PALETTE.cream.deep : 'var(--ink2)' }}>
                             📁 {fld.name} <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
                           </button>
                         );
@@ -4935,14 +4974,14 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                       const fldFiles = pickerSection === 'apps'
                         ? (appFiles||[]).filter(x => x.id!==f.id && !fLinks.some(l=>l.targetId===x.id))
                         : (allFiles||[]).filter(x => x.folderId===pickerSection && x.id!==f.id && !fLinks.some(l=>l.targetId===x.id));
-                      if (!fldFiles.length) return <div style={{ padding:10, color:'#aeaeb8', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
+                      if (!fldFiles.length) return <div style={{ padding:10, color:'var(--faint)', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
                       return (
                         <div style={{ display:'flex', flexDirection:'column', gap:3, marginBottom:6 }}>
                           {fldFiles.map((af) => (
                             <div key={af.id} onClick={() => { if (onAddLink) onAddLink(f.id, af._ghUrl ? { type:'url', url:af._ghUrl, name:af.name } : { type:'file', targetId:af.id, name:af.name }); }}
-                              style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'rgba(255,255,255,0.6)', border:'1px solid #e8e0c8' }}>
+                              style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'rgba(255,255,255,0.6)', border:'1px solid var(--line)' }}>
                               <span style={{ fontSize:14 }}>{pickerSection === 'apps' ? '⚡' : '📄'}</span>
-                              <span style={{ flex:1, fontSize:12, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{af.name}</span>
+                              <span style={{ flex:1, fontSize:12, fontWeight:500, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{af.name}</span>
                               <span style={{ fontSize:11, color:PALETTE.cream.deep, flexShrink:0 }}>+ Σύνδεση</span>
                             </div>
                           ))}
@@ -4951,15 +4990,15 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                     })()}
 
                     {/* 📷 Φωτογραφίες → ένα PDF */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📷 Φωτογραφίες</div>
-                    <label onClick={e=>e.stopPropagation()} style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'9px', borderRadius:10, border:'2px dashed #e8e0c8', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, marginBottom:12, cursor: linkUpBusy ? 'default' : 'pointer', opacity: linkUpBusy ? 0.6 : 1 }}>
+                    <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>📷 Φωτογραφίες</div>
+                    <label onClick={e=>e.stopPropagation()} style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, padding:'9px', borderRadius:10, border:'2px dashed var(--line)', background:PALETTE.cream.bgSoft, color:PALETTE.cream.deep, fontSize:13, fontWeight:600, marginBottom:12, cursor: linkUpBusy ? 'default' : 'pointer', opacity: linkUpBusy ? 0.6 : 1 }}>
                       {linkUpBusy === 'photos' ? '⏳ Δημιουργία PDF…' : '📷 Λήψη / επιλογή φωτογραφιών (→ ένα PDF)'}
                       <input type="file" multiple accept="image/*" disabled={!!linkUpBusy}
                         onChange={async (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (!fl.length || !onLinkUpload) return; setLinkUpBusy('photos'); await onLinkUpload(f.id, fl, true); setLinkUpBusy(''); }} style={{ display:'none' }} />
                     </label>
 
                     {/* ⚡ Εφαρμογές */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>⚡ Εφαρμογές</div>
+                    <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>⚡ Εφαρμογές</div>
                     <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginBottom:8 }}>
                       {(appFiles||[]).length > 0 && (() => {
                         const availApps = (appFiles||[]).filter(x => x.id!==f.id && !fLinks.some(l=>l.targetId===x.id));
@@ -4968,10 +5007,10 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                         return (
                           <button key="apps" onClick={() => setPickerSection(isOpen ? null : 'apps')}
                             style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderRadius:10,
-                              border:'2px solid '+(isOpen ? '#5c7a3a' : '#e0e0e0'),
-                              background: isOpen ? '#f0f5eb' : '#fafafa',
+                              border:'2px solid '+(isOpen ? '#5c7a3a' : 'var(--line2)'),
+                              background: isOpen ? 'var(--okSoft)' : 'var(--soft)',
                               cursor:'pointer', fontSize:compact?12:13, fontWeight:600,
-                              color: isOpen ? '#5c7a3a' : '#555' }}>
+                              color: isOpen ? '#5c7a3a' : 'var(--ink2)' }}>
                             ⚡ Εφαρμογές <span style={{ fontSize:10 }}>{isOpen?'▾':'▸'}</span>
                           </button>
                         );
@@ -4982,14 +5021,14 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                       const fldFiles = pickerSection === 'apps'
                         ? (appFiles||[]).filter(x => x.id!==f.id && !fLinks.some(l=>l.targetId===x.id))
                         : (allFiles||[]).filter(x => x.folderId===pickerSection && x.id!==f.id && !fLinks.some(l=>l.targetId===x.id));
-                      if (!fldFiles.length) return <div style={{ padding:10, color:'#aeaeb8', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
+                      if (!fldFiles.length) return <div style={{ padding:10, color:'var(--faint)', fontSize:12, textAlign:'center' }}>Κανένα αρχείο</div>;
                       return (
                         <div style={{ display:'flex', flexDirection:'column', gap:3, marginBottom:6 }}>
                           {fldFiles.map((af) => (
                             <div key={af.id} onClick={() => { if (onAddLink) onAddLink(f.id, af._ghUrl ? { type:'url', url:af._ghUrl, name:af.name } : { type:'file', targetId:af.id, name:af.name }); }}
-                              style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'rgba(255,255,255,0.6)', border:'1px solid #e8e0c8' }}>
+                              style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', borderRadius:10, cursor:'pointer', background:'rgba(255,255,255,0.6)', border:'1px solid var(--line)' }}>
                               <span style={{ fontSize:14 }}>{pickerSection === 'apps' ? '⚡' : '📄'}</span>
-                              <span style={{ flex:1, fontSize:12, fontWeight:500, color:'#1a1a1a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{af.name}</span>
+                              <span style={{ flex:1, fontSize:12, fontWeight:500, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>{af.name}</span>
                               <span style={{ fontSize:11, color:PALETTE.cream.deep, flexShrink:0 }}>+ Σύνδεση</span>
                             </div>
                           ))}
@@ -4998,34 +5037,34 @@ function FileList({ onEdit, autoEditId, onAutoEditDone, files, loading, empty, o
                     })()}
 
                     {/* 🌐 Διεύθυνση στο διαδίκτυο */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>🌐 Διεύθυνση στο διαδίκτυο</div>
+                    <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>🌐 Διεύθυνση στο διαδίκτυο</div>
                     <div style={{ display:'flex', flexDirection: compact?'column':'row', gap:6, marginBottom:12 }}>
                       <input value={mLinkUrl} onChange={(e)=>setMLinkUrl(e.target.value)}
                         onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mLinkUrl.trim(); if(u && onAddLink){ onAddLink(f.id, {type:'url', url: toPublicLink(u), name:mLinkName.trim()||u}); setMLinkUrl(''); setMLinkName(''); }}}}
                         placeholder="https://…" onClick={e=>e.stopPropagation()}
-                        style={{ flex:compact?undefined:2, width:compact?'100%':undefined, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box' }} />
+                        style={{ flex:compact?undefined:2, width:compact?'100%':undefined, padding:'8px 10px', border:'1px solid var(--line2)', borderRadius:10, fontSize: compact?16:13, background:'var(--card)', boxSizing:'border-box' }} />
                       <div style={{ display:'flex', gap:6 }}>
                         <input value={mLinkName} onChange={(e)=>setMLinkName(e.target.value)}
                           onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mLinkUrl.trim(); if(u && onAddLink){ onAddLink(f.id, {type:'url', url: toPublicLink(u), name:mLinkName.trim()||u}); setMLinkUrl(''); setMLinkName(''); }}}}
                           placeholder="Τίτλος…" onClick={e=>e.stopPropagation()}
-                          style={{ flex:1, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box', minWidth:0 }} />
+                          style={{ flex:1, padding:'8px 10px', border:'1px solid var(--line2)', borderRadius:10, fontSize: compact?16:13, background:'var(--card)', boxSizing:'border-box', minWidth:0 }} />
                         <button onClick={(e) => { e.stopPropagation(); const u=mLinkUrl.trim(); if (u && onAddLink) { onAddLink(f.id, { type:'url', url: toPublicLink(u), name:mLinkName.trim()||u }); setMLinkUrl(''); setMLinkName(''); } }}
                           style={{ ...btn('solid'), padding:'8px 14px', flexShrink:0, fontSize:13 }}>+</button>
                       </div>
                     </div>
 
                     {/* ▶️ Σύνδεσμος YouTube */}
-                    <div style={{ fontSize:11, fontWeight:700, color:'#888', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>▶️ Σύνδεσμος YouTube</div>
+                    <div style={{ fontSize:11, fontWeight:700, color:'var(--muted)', textTransform:'uppercase', letterSpacing:0.5, marginBottom:6 }}>▶️ Σύνδεσμος YouTube</div>
                     <div style={{ display:'flex', flexDirection: compact?'column':'row', gap:6, marginBottom:12 }}>
                       <input value={mYtUrl} onChange={(e)=>setMYtUrl(e.target.value)}
                         onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mYtUrl.trim(); if(u && onAddLink){ const yu = ytLink(u); if(!yu){ alert('Ο σύνδεσμος δεν είναι του YouTube.'); return; } onAddLink(f.id, {type:'url', url: yu, name:mYtName.trim()||'▶️ YouTube'}); setMYtUrl(''); setMYtName(''); } }}}
                         placeholder="youtube.com/… ή youtu.be/…" onClick={e=>e.stopPropagation()}
-                        style={{ flex:compact?undefined:2, width:compact?'100%':undefined, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box' }} />
+                        style={{ flex:compact?undefined:2, width:compact?'100%':undefined, padding:'8px 10px', border:'1px solid var(--line2)', borderRadius:10, fontSize: compact?16:13, background:'var(--card)', boxSizing:'border-box' }} />
                       <div style={{ display:'flex', gap:6 }}>
                         <input value={mYtName} onChange={(e)=>setMYtName(e.target.value)}
                           onKeyDown={(e)=>{ if(e.key==='Enter'){ e.preventDefault(); const u=mYtUrl.trim(); if(u && onAddLink){ const yu = ytLink(u); if(!yu){ alert('Ο σύνδεσμος δεν είναι του YouTube.'); return; } onAddLink(f.id, {type:'url', url: yu, name:mYtName.trim()||'▶️ YouTube'}); setMYtUrl(''); setMYtName(''); } }}}
                           placeholder="Τίτλος…" onClick={e=>e.stopPropagation()}
-                          style={{ flex:1, padding:'8px 10px', border:'1px solid #e0e0e0', borderRadius:10, fontSize: compact?16:13, background:'#fff', boxSizing:'border-box', minWidth:0 }} />
+                          style={{ flex:1, padding:'8px 10px', border:'1px solid var(--line2)', borderRadius:10, fontSize: compact?16:13, background:'var(--card)', boxSizing:'border-box', minWidth:0 }} />
                         <button onClick={(e) => { e.stopPropagation(); const u=mYtUrl.trim(); if(u && onAddLink){ const yu = ytLink(u); if(!yu){ alert('Ο σύνδεσμος δεν είναι του YouTube.'); return; } onAddLink(f.id, {type:'url', url: yu, name:mYtName.trim()||'▶️ YouTube'}); setMYtUrl(''); setMYtName(''); } }}
                           style={{ ...btn('solid'), padding:'8px 14px', flexShrink:0, fontSize:13 }}>+</button>
                       </div>
@@ -5045,61 +5084,61 @@ function btn(kind) {
   const base = { borderRadius:10, fontSize:13, fontWeight:600, cursor:'pointer', padding:'8px 14px', border:'1.5px solid transparent' };
   if (kind === 'solid') return { ...base, background:PALETTE.peach.deep, color:'#fff' };
   if (kind === 'outline') return { ...base, background:'transparent', color:PALETTE.cream.deep, borderColor:PALETTE.cream.deep };
-  if (kind === 'mini') return { ...base, padding:'5px 10px', fontSize:12, background:'#fff', color:PALETTE.cream.deep, border:'1px solid #e8e4d8' };
+  if (kind === 'mini') return { ...base, padding:'5px 10px', fontSize:12, background:'var(--card)', color:PALETTE.cream.deep, border:'1px solid var(--line)' };
   return base;
 }
 
 const S = {
-  loading:{ minHeight:'100vh', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', background:'#faf9f5', color:'#2f2b22', fontFamily:'-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, \'Helvetica Neue\', sans-serif' },
-  spinner:{ width:'36px', height:'36px', border:'2px solid #e8e4d8', borderTop:'2px solid #c96442', borderRadius:'50%', animation:'spin 0.9s linear infinite', marginBottom:'16px' },
-  app:{ display:'flex', minHeight:'100vh', maxWidth:'100vw', overflowX:'hidden', background:'#faf9f5', fontFamily:'-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, \'Helvetica Neue\', sans-serif', color:'#2f2b22' },
-  sidebar:{ position:'fixed', left:0, top:0, bottom:0, background:'#f3f1ea', display:'flex', flexDirection:'column', transition:'width 0.2s ease', zIndex:100, borderRight:'1px solid #e8e4d8' },
-  sidebarHeader:{ padding:'16px 12px', display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:'1px solid #e8e4d8' },
-  collapseBtn:{ background:'transparent', border:'1px solid #e0dbcd', color:'#7a7464', width:28, height:28, borderRadius:8, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
+  loading:{ minHeight:'100vh', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', background:'var(--paper)', color:'var(--ink)', fontFamily:'-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, \'Helvetica Neue\', sans-serif' },
+  spinner:{ width:'36px', height:'36px', border:'2px solid var(--line)', borderTop:'2px solid var(--accent)', borderRadius:'50%', animation:'spin 0.9s linear infinite', marginBottom:'16px' },
+  app:{ display:'flex', minHeight:'100vh', maxWidth:'100vw', overflowX:'hidden', background:'var(--paper)', fontFamily:'-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, \'Helvetica Neue\', sans-serif', color:'var(--ink)' },
+  sidebar:{ position:'fixed', left:0, top:0, bottom:0, background:'var(--side)', display:'flex', flexDirection:'column', transition:'width 0.2s ease', zIndex:100, borderRight:'1px solid var(--line)' },
+  sidebarHeader:{ padding:'16px 12px', display:'flex', alignItems:'center', justifyContent:'space-between', borderBottom:'1px solid var(--line)' },
+  collapseBtn:{ background:'transparent', border:'1px solid var(--line2)', color:'var(--muted)', width:28, height:28, borderRadius:8, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
   nav:{ flex:1, padding:8, overflowY:'auto' },
-  navItem:{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'transparent', border:'none', borderRadius:10, color:'#5c564a', fontSize:13.5, cursor:'pointer', marginBottom:1, textAlign:'left' },
-  navActive:{ background:'#e8e4d8', color:'#2f2b22', fontWeight:600 },
+  navItem:{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'transparent', border:'none', borderRadius:10, color:'var(--ink2)', fontSize:13.5, cursor:'pointer', marginBottom:1, textAlign:'left' },
+  navActive:{ background:'var(--line)', color:'var(--ink)', fontWeight:600 },
   navIcon:{ flexShrink:0, width:18, display:'flex', alignItems:'center', justifyContent:'center' },
-  navDiv:{ height:1, background:'#e8e4d8', margin:'8px 4px' },
-  sidebarFooter:{ padding:10, borderTop:'1px solid #e8e4d8' },
-  userCard:{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'#ffffff', border:'1px solid #e8e4d8', borderRadius:10 },
-  userAvatar:{ width:30, height:30, borderRadius:'50%', background:'#c96442', display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:600, color:'#ffffff', flexShrink:0 },
+  navDiv:{ height:1, background:'var(--line)', margin:'8px 4px' },
+  sidebarFooter:{ padding:10, borderTop:'1px solid var(--line)' },
+  userCard:{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'var(--card)', border:'1px solid var(--line)', borderRadius:10 },
+  userAvatar:{ width:30, height:30, borderRadius:'50%', background:'var(--accent)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:600, color:'#ffffff', flexShrink:0 },
   userInfo:{ flex:1, minWidth:0 },
-  userName:{ fontSize:12.5, color:'#2f2b22', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' },
+  userName:{ fontSize:12.5, color:'var(--ink)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' },
   main:{ flex:1, minWidth:0, transition:'margin-left 0.2s ease' }, // minWidth:0 → δεν ξεχειλίζει στο κινητό από μεγάλα κείμενα μίας γραμμής
-  container:{ maxWidth:1280, margin:'0 auto', padding:'24px 16px' },
-  welcomeTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:30, fontWeight:400, color:'#2f2b22', margin:'0 0 6px 0', letterSpacing:'-0.01em' },
-  welcomeSub:{ fontSize:14, color:'#7a7464', lineHeight:1.5 },
+  container:{ position:'relative', maxWidth:1280, margin:'0 auto', padding:'24px 16px' },
+  welcomeTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:30, fontWeight:400, color:'var(--ink)', margin:'0 0 6px 0', letterSpacing:'-0.01em' },
+  welcomeSub:{ fontSize:14, color:'var(--muted)', lineHeight:1.5 },
   statsGrid:{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))', gap:14, marginBottom:40 },
-  statCard:{ borderRadius:16, padding:'20px 22px', border:'1px solid #e8e4d8', minHeight:140, transition:'transform 0.2s,box-shadow 0.2s' },
+  statCard:{ borderRadius:16, padding:'20px 22px', border:'1px solid var(--line)', minHeight:140, transition:'transform 0.2s,box-shadow 0.2s' },
   statInner:{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:12, height:'100%' },
   statLabel:{ fontSize:13, fontWeight:500, marginBottom:12 },
   statVal:{ fontSize:42, fontWeight:700, lineHeight:1, marginBottom:8, letterSpacing:'-0.02em' },
   statSub:{ fontSize:12, fontWeight:400, lineHeight:1.4 },
   statIcon:{ width:42, height:42, borderRadius:12, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 },
   section:{ marginBottom:44 },
-  secTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:20, fontWeight:400, color:'#2f2b22', marginBottom:16, letterSpacing:'-0.01em' },
+  secTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:20, fontWeight:400, color:'var(--ink)', marginBottom:16, letterSpacing:'-0.01em' },
   cardsGrid:{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))', gap:18 },
-  folderCard:{ borderRadius:16, padding:'20px 22px', border:'1px solid #e8e4d8', cursor:'pointer', minHeight:170, display:'flex', flexDirection:'column', transition:'transform 0.2s,box-shadow 0.2s' },
+  folderCard:{ borderRadius:16, padding:'20px 22px', border:'1px solid var(--line)', cursor:'pointer', minHeight:170, display:'flex', flexDirection:'column', transition:'transform 0.2s,box-shadow 0.2s' },
   folderTop:{ marginBottom:14, display:'flex', alignItems:'flex-start', justifyContent:'space-between' },
   folderIcon:{ width:42, height:42, borderRadius:12, display:'flex', alignItems:'center', justifyContent:'center' },
   folderTitle:{ fontSize:17, fontWeight:600, marginBottom:4, letterSpacing:'-0.01em' },
   folderDesc:{ fontSize:13, lineHeight:1.55, marginBottom:16, flex:1 },
   folderFoot:{ display:'flex', justifyContent:'flex-end', paddingTop:14, borderTop:'1px solid' },
   linkBtn:{ background:'transparent', border:'none', fontSize:13, fontWeight:600, cursor:'pointer' },
-  recentList:{ background:'#fff', borderRadius:16, border:'1px solid #e8e4d8', overflow:'hidden' },
+  recentList:{ background:'var(--card)', borderRadius:16, border:'1px solid var(--line)', overflow:'hidden' },
   recentItem:{ display:'flex', alignItems:'center', gap:10, padding:'14px 16px', cursor:'pointer', transition:'background 0.1s' },
   recentInfo:{ flex:1, minWidth:0 },
-  recentTitle:{ fontSize:13, fontWeight:500, color:'#2f2b22', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' },
-  empty:{ textAlign:'center', padding:'40px 20px', color:'#a59f8e', fontSize:13 },
+  recentTitle:{ fontSize:13, fontWeight:500, color:'var(--ink)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' },
+  empty:{ textAlign:'center', padding:'40px 20px', color:'var(--faint)', fontSize:13 },
   pageHeader:{ display:'flex', alignItems:'center', gap:14, marginBottom:20, flexWrap:'wrap' },
-  backBtn:{ background:'#fff', border:'1px solid #e8e4d8', color:'#7a7464', padding:'8px 16px', borderRadius:12, fontSize:13, cursor:'pointer' },
-  pageTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:28, fontWeight:400, color:'#2f2b22', letterSpacing:'-0.01em' },
-  iconBtn:{ width:34, height:34, borderRadius:10, border:'1px solid #e8e4d8', background:'#fff', cursor:'pointer', fontSize:15, display:'flex', alignItems:'center', justifyContent:'center' },
+  backBtn:{ background:'var(--card)', border:'1px solid var(--line)', color:'var(--muted)', padding:'8px 16px', borderRadius:12, fontSize:13, cursor:'pointer' },
+  pageTitle:{ fontFamily:'ui-serif, Georgia, \'Times New Roman\', serif', fontSize:28, fontWeight:400, color:'var(--ink)', letterSpacing:'-0.01em' },
+  iconBtn:{ width:34, height:34, borderRadius:10, border:'1px solid var(--line)', background:'var(--card)', cursor:'pointer', fontSize:15, display:'flex', alignItems:'center', justifyContent:'center' },
   closeBtn:{ width:34, height:34, borderRadius:9, border:'none', background:'#dc2626', color:'#fff', cursor:'pointer', fontSize:16, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center' },
   delBtn:{ width:30, height:30, borderRadius:8, border:'1.5px solid #e0d0d0', background:'transparent', color:'#c0a0a0', cursor:'pointer', fontSize:13, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 },
   delBtnSm:{ width:26, height:26, borderRadius:7, border:'none', background:'#dc2626', color:'#fff', cursor:'pointer', fontSize:12, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 },
   cpLabel:{ fontSize:11, fontWeight:700, color:PALETTE.cream.deep, marginBottom:8, textTransform:'uppercase', letterSpacing:0.5 },
   mobileAction:{ display:'flex', flexDirection:'column', alignItems:'center', gap:3, background:'none', border:'none', cursor:'pointer', padding:'6px 10px', color:PALETTE.peach.deep, fontSize:10, fontWeight:500, minWidth:50 },
-  zoomBtn:{ background:'#2f2b22', color:'#fff', border:'none', width:26, height:26, borderRadius:8, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
+  zoomBtn:{ background:'var(--ink)', color:'#fff', border:'none', width:26, height:26, borderRadius:8, fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' },
 };

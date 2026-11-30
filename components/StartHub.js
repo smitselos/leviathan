@@ -16,17 +16,17 @@ import { useState, useRef, useEffect } from 'react';
 
 // ── Χρώματα: ζεστό, ήρεμο ύφος (κρεμ φόντο, σερίφ τίτλοι, τερακότα έμφαση) ──
 const C = {
-  paper:  '#faf9f5',
-  card:   '#ffffff',
-  line:   '#e8e4d8',
-  lineHi: '#d9d3c1',
-  ink:    '#2f2b22',
-  muted:  '#7a7464',
-  faint:  '#a59f8e',
-  accent: '#c96442',
-  accentSoft: '#f6e6de',
-  sage:   '#5f7a5a',
-  sageSoft: '#e8efe4',
+  paper:  'var(--paper)',
+  card:   'var(--card)',
+  line:   'var(--line)',
+  lineHi: 'var(--lineHi)',
+  ink:    'var(--ink)',
+  muted:  'var(--muted)',
+  faint:  'var(--faint)',
+  accent: 'var(--accent)',
+  accentSoft: 'var(--accentSoft)',
+  sage:   'var(--sage)',
+  sageSoft: 'var(--sageSoft)',
 };
 const SERIF = "ui-serif, Georgia, 'Times New Roman', serif";
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif";
@@ -367,11 +367,11 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
             <input value={urlVal} onChange={e => setUrlVal(e.target.value)} autoFocus inputMode="url"
               onKeyDown={e => { if (e.key === 'Enter') add(); }}
               placeholder="https://…"
-              style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'#fff', marginBottom:8, boxSizing:'border-box', fontFamily:SANS }} />
+              style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'var(--card)', marginBottom:8, boxSizing:'border-box', fontFamily:SANS }} />
             <div style={{ display:'flex', gap:8 }}>
               <input value={urlName} onChange={e => setUrlName(e.target.value)} placeholder="Όνομα (προαιρετικό)"
                 onKeyDown={e => { if (e.key === 'Enter') add(); }}
-                style={{ flex:1, minWidth:0, padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'#fff', boxSizing:'border-box', fontFamily:SANS }} />
+                style={{ flex:1, minWidth:0, padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'var(--card)', boxSizing:'border-box', fontFamily:SANS }} />
               <button onClick={add} disabled={!urlVal.trim()}
                 style={{ padding:'10px 16px', borderRadius:10, border:'none', background: urlVal.trim() ? C.accent : C.lineHi, color:'#fff', fontSize:14, fontWeight:600, cursor: urlVal.trim() ? 'pointer' : 'default', fontFamily:SANS }}>Προσθήκη</button>
             </div>
@@ -440,7 +440,7 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
       </div>
       <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 6px' }}>…ή επικόλλησε σύνδεσμο κουίζ</div>
       <input value={quizUrl} onChange={e => { setQuizUrl(e.target.value); setQuizName(''); }} inputMode="url" placeholder="π.χ. …/tropikotita_egkliseis.html#set=T027,T052,…"
-        style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 13, background:'#fff', marginBottom:6, boxSizing:'border-box', fontFamily:SANS }} />
+        style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 13, background:'var(--card)', marginBottom:6, boxSizing:'border-box', fontFamily:SANS }} />
       <div style={{ fontSize:11.5, color:C.faint, margin:'0 2px 14px' }}>Με σταθερό σετ (#set=…) όλοι απαντούν τις ίδιες ερωτήσεις.</div>
       <div style={{ display:'flex', gap:8 }}>{primaryBtn('Έναρξη κουίζ', doQuiz, !!quizUrl.trim(), busy === 'quiz' && 'Έναρξη…')}</div>
       {histBlock('quiz')}
@@ -463,14 +463,14 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
       return <>
         <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 6px' }}>{lbl}</div>
         <textarea value={jText} onChange={e => setJText(e.target.value)} placeholder={ph} rows={2} autoFocus
-          style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'#fff', marginBottom:12, boxSizing:'border-box', fontFamily:SANS, resize:'vertical' }} />
+          style={{ width:'100%', padding:'10px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'var(--card)', marginBottom:12, boxSizing:'border-box', fontFamily:SANS, resize:'vertical' }} />
         {jType === 'poll' && <>
           <div style={{ fontSize:12, fontWeight:600, color:C.muted, margin:'0 2px 6px' }}>Επιλογές</div>
           <div style={{ display:'flex', flexDirection:'column', gap:6, marginBottom:8 }}>
             {jOpts.map((o, i) => (
               <div key={i} style={{ display:'flex', gap:6 }}>
                 <input value={o} onChange={e => setJOpts(p => p.map((x, j) => j === i ? e.target.value : x))} placeholder={'Επιλογή ' + (i + 1)}
-                  style={{ flex:1, minWidth:0, padding:'9px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'#fff', boxSizing:'border-box', fontFamily:SANS }} />
+                  style={{ flex:1, minWidth:0, padding:'9px 12px', border:`1px solid ${C.line}`, borderRadius:10, fontSize: isMobile ? 16 : 14, background:'var(--card)', boxSizing:'border-box', fontFamily:SANS }} />
                 {jOpts.length > 2 && <button onClick={() => setJOpts(p => p.filter((_, j) => j !== i))} title="Αφαίρεση"
                   style={{ border:'none', background:'none', color:C.faint, cursor:'pointer', fontSize:13, padding:'0 6px' }}>✕</button>}
               </div>
@@ -678,18 +678,18 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
         const url = (typeof window !== 'undefined' ? window.location.origin : '') + '/live?code=' + activeLive.code;
         const act = (label, onClick, danger) => (
           <button onClick={onClick}
-            style={{ flex:1, minWidth:0, padding:'9px 6px', borderRadius:10, border:`1px solid ${danger ? '#f1c4c4' : '#b9d8bf'}`, background:'#fff', color: danger ? '#b91c1c' : '#166534', fontSize:12.5, fontWeight:600, cursor:'pointer', fontFamily:SANS, whiteSpace:'nowrap' }}>{label}</button>
+            style={{ flex:1, minWidth:0, padding:'9px 6px', borderRadius:10, border:`1px solid ${danger ? 'var(--badLine)' : 'var(--okLine)'}`, background:'var(--card)', color: danger ? 'var(--badInk)' : 'var(--okInk)', fontSize:12.5, fontWeight:600, cursor:'pointer', fontFamily:SANS, whiteSpace:'nowrap' }}>{label}</button>
         );
         return (
-          <div style={{ margin: isMobile ? '-6px 0 20px' : '-10px auto 26px', maxWidth:520, background:'#eaf5ec', border:'1px solid #b9d8bf', borderRadius:14, overflow:'hidden' }}>
+          <div style={{ margin: isMobile ? '-6px 0 20px' : '-10px auto 26px', maxWidth:520, background:'var(--okSoft)', border:'1px solid var(--okLine)', borderRadius:14, overflow:'hidden' }}>
             <button onClick={() => setLivePill(v => !v)}
               style={{ display:'flex', alignItems:'center', gap:10, width:'100%', padding:'10px 14px', background:'none', border:'none', cursor:'pointer', fontFamily:SANS, textAlign:'left' }}>
               <span style={{ width:9, height:9, borderRadius:'50%', background:'#16a34a', flexShrink:0, animation:'hubPulse 1.5s infinite' }} />
-              <span style={{ fontSize:14, fontWeight:700, color:'#166534' }}>Live {activeLive.code}</span>
-              <span style={{ flex:1, fontSize:12, color:'#3f6b48', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+              <span style={{ fontSize:14, fontWeight:700, color:'var(--okInk)' }}>Live {activeLive.code}</span>
+              <span style={{ flex:1, fontSize:12, color:'var(--okInk)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                 {activeLive.count ? `· ${activeLive.count} ${activeLive.count === 1 ? 'στοιχείο' : 'στοιχεία'}` : ''}{leftTxt ? ' · ' + leftTxt : ''}
               </span>
-              <span style={{ color:'#3f6b48', fontSize:12 }}>{livePill ? '▾' : '▸'}</span>
+              <span style={{ color:'var(--okInk)', fontSize:12 }}>{livePill ? '▾' : '▸'}</span>
             </button>
             {livePill && (
               <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', gap:6, padding:'0 12px 12px' }}>
@@ -712,8 +712,8 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
         <Tile icon={I.pen} title="Επεξεργασία" sub="Καρτέλα αρχείου · Συγχώνευση · Εφαρμογή" onClick={() => start('edit')} />
         <Tile icon={I.doc} title="Δημιουργία" sub="Νέο αρχείο — κενό ή από πρότυπο, στο Google Docs" onClick={onNewDoc} tint={C.sageSoft} color={C.sage} />
         <Tile icon={I.appNew} title="Δημιουργία εφαρμογής" sub="Κουίζ και δραστηριότητες από πρότυπα" onClick={onNewApp} tint={C.sageSoft} color={C.sage} />
-        {onQuiz && <Tile icon={I.quiz} title="Live κουίζ" sub="Κουίζ με αποτελέσματα σε πραγματικό χρόνο" onClick={() => start('quiz')} tint="#f3e3f0" color="#8a4a7d" />}
-        {onLiveExtra && <Tile icon={I.poll} title="Ζωντανή συμμετοχή" sub="Ψηφοφορία · Νέφος λέξεων · Σύντομος λόγος" onClick={() => start('join')} tint="#f3e3f0" color="#8a4a7d" />}
+        {onQuiz && <Tile icon={I.quiz} title="Live κουίζ" sub="Κουίζ με αποτελέσματα σε πραγματικό χρόνο" onClick={() => start('quiz')} tint="var(--plumSoft)" color="var(--plum)" />}
+        {onLiveExtra && <Tile icon={I.poll} title="Ζωντανή συμμετοχή" sub="Ψηφοφορία · Νέφος λέξεων · Σύντομος λόγος" onClick={() => start('join')} tint="var(--plumSoft)" color="var(--plum)" />}
       </div>
       <div style={{ display:'flex', flexWrap:'wrap', gap:'4px 18px', justifyContent:'center', marginBottom:24 }}>
         {onLiveCenter && <LinkRow title="Κέντρο Live" onClick={onLiveCenter} />}
@@ -722,7 +722,7 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
 
       {/* Λογότυπο ΛΕΒΙΑΘΑΝ στο κάτω μέρος της Αρχικής */}
       <div style={{ textAlign:'center', padding: isMobile ? '8px 0 18px' : '16px 0 28px' }}>
-        <img src="/logo-hub.png" alt="Leviathan" style={{ height: isMobile ? 72 : 96, objectFit:'contain' }} />
+        <img className="lg-l" src="/logo-hub.png" alt="Leviathan" style={{ height: isMobile ? 72 : 96, objectFit:'contain' }} /><img className="lg-d" src="/logo-hub-dark.png" alt="Leviathan" style={{ height: isMobile ? 72 : 96, objectFit:'contain' }} />
         {/* Ο υπότιτλος ως κείμενο (όχι μέσα στην εικόνα) ώστε να διαβάζεται καθαρά σε κάθε μέγεθος */}
         <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, marginTop:6 }}>
           <span style={{ width: isMobile ? 26 : 36, height:1.5, background:C.sage, opacity:0.6 }} />
@@ -803,8 +803,8 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
           <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
             {showGroups && groups.map(g => (
               <button key={'g:' + g.key} onClick={() => setAppsSub({ key: g.key, name: g.name })}
-                style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 12px', borderRadius:12, border:`1px solid ${C.lineHi}`, background:'#fbf8ef', cursor:'pointer', textAlign:'left', fontFamily:SANS }}>
-                <span style={{ color:'#8a7d4a', flexShrink:0, display:'flex' }}>{I.folder}</span>
+                style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 12px', borderRadius:12, border:`1px solid ${C.lineHi}`, background:'var(--soft)', cursor:'pointer', textAlign:'left', fontFamily:SANS }}>
+                <span style={{ color:'var(--olive)', flexShrink:0, display:'flex' }}>{I.folder}</span>
                 <span style={{ flex:1, minWidth:0, fontSize:13.5, fontWeight:600, color:C.ink, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{g.name}</span>
                 <span style={{ fontSize:11.5, color:C.faint, flexShrink:0 }}>{g.n} ›</span>
               </button>
