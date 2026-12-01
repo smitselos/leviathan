@@ -959,7 +959,11 @@ export default function Creator() {
       const appsSub = files.filter((x) => isFolder(x) && x.folderId === f.appsFolderId);
       const apps = files.filter((x) => !isFolder(x) && (/\.html?$/i.test(x.name || '') || x.mimeType === 'text/html'))
         .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
-      setDrive({ appsFolderId: f.appsFolderId, folders: f.folders || [], appsSub, apps });
+      const libFolderIds = new Set((f.folders || []).map((x) => x.id));
+      const lib = files.filter((x) => !isFolder(x) && libFolderIds.has(x.folderId) && !x.linkUrl
+        && (/pdf|google-apps\.(document|presentation)|officedocument|msword|ms-powerpoint/i.test(x.mimeType || '') || /\.(pdf|docx?|pptx?)$/i.test(x.name || '')))
+        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'el'));
+      setDrive({ appsFolderId: f.appsFolderId, folders: f.folders || [], appsSub, apps, lib });
     } catch { setDrive({ error: true, folders: [], appsSub: [], apps: [] }); }
   }, []);
   useEffect(() => { if (status === 'authenticated') loadDrive(); }, [status, loadDrive]);
@@ -1234,6 +1238,9 @@ export default function Creator() {
         {/* ── Αριστερά: γενικά, ενότητες, λίστα ερωτήσεων ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, position: narrow ? 'static' : 'sticky', top: 70 }}>
           <button onClick={() => setPanel('general')} style={{ ...S.navBtn, ...(panel === 'general' ? S.navBtnOn : {}) }}>⚙︎ Γενικά στοιχεία εφαρμογής</button>
+          {tpl.id === 'quiz-paper-deck' && (
+            <button onClick={() => setPanel('texts')} style={{ ...S.navBtn, ...(panel === 'texts' ? S.navBtnOn : {}) }}>📎 Κείμενα αναφοράς ({(data.textFiles || []).length + (data.texts || []).length})</button>
+          )}
           {isXl(tpl.id) && (
             <button onClick={() => setPanel('theory')} style={{ ...S.navBtn, ...(panel === 'theory' ? S.navBtnOn : {}) }}>📘 Κάρτες θεωρίας ({(data.theory || []).length})</button>
           )}
@@ -1336,6 +1343,7 @@ export default function Creator() {
         <div style={{ ...S.card, padding: narrow ? 16 : 22, minWidth: 0 }}>
           {panel === 'general' && <GeneralForm data={data} upd={upd} isCw={isCw} kind={tpl.kind} xl={isXl(tpl.id)} />}
           {panel === 'theory' && <TheoryForm cards={data.theory || []} upd={upd} />}
+          {panel === 'texts' && <TextFilesForm items={data.textFiles || []} typed={(data.texts || []).length} lib={drive?.lib || []} folders={drive?.folders || []} upd={upd} />}
           {panel === 'deck' && <DeckForm deck={deck} index={sel.d} upd={(fn) => upd((n) => fn(n.decks[sel.d]))} onDelete={() => delDeck(sel.d)} onOpenQs={() => setPanel('question')} isCw={isCw} kind={tpl.kind} count={deckCount(deck)} />}
           {panel === 'question' && isSort && pItem && (
             <SortItemForm key={sel.d + ':' + sel.q} x={pItem} index={sel.q} total={deck.ps.length} setP={setP}
@@ -1445,6 +1453,50 @@ function ThPreview({ c }) {
     </div>
   );
 }
+// «Κείμενα αναφοράς»: σύνδεση με αρχεία της Βιβλιοθήκης — τυπώνονται (προαιρετικά) πριν από τις ερωτήσεις
+function TextFilesForm({ items, typed, lib, folders, upd }) {
+  const [pick, setPick] = useState('');
+  const setT = (i, patch) => upd((n) => { const t = (n.textFiles || []).slice(); t[i] = { ...t[i], ...patch }; n.textFiles = t; });
+  const del = (i) => upd((n) => { n.textFiles = (n.textFiles || []).filter((_, k) => k !== i); });
+  const move = (i, d) => upd((n) => { const t = (n.textFiles || []).slice(); const j = i + d; if (j < 0 || j >= t.length) return; [t[i], t[j]] = [t[j], t[i]]; n.textFiles = t; });
+  const add = () => { const f = lib.find((x) => x.id === pick); if (!f) return; upd((n) => { n.textFiles = [...(n.textFiles || []), { id: f.id, name: f.name, pages: '' }]; }); setPick(''); };
+  const used = new Set(items.map((x) => x.id));
+  const byFolder = folders.map((fl) => ({ fl, files: lib.filter((x) => x.folderId === fl.id && !used.has(x.id)) })).filter((g) => g.files.length);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div>
+        <div style={S.miniTitle}>📎 Κείμενα αναφοράς</div>
+        <p style={{ margin: 0, fontSize: 13, color: C.muted, lineHeight: 1.55 }}>
+          Σύνδεσε ένα ή περισσότερα αρχεία της <b>Βιβλιοθήκης</b> (PDF, Google Doc, Word). Στην εκτύπωση του φύλλου, ο διακόπτης
+          «Κείμενο/κείμενα αναφοράς» τα προσθέτει — ή όχι — ως ολόκληρες σελίδες πριν από τις ερωτήσεις. Η εφαρμογή κρατά μόνο τη σύνδεση:
+          αν διορθώσεις το αρχείο στη Βιβλιοθήκη, τυπώνεται η νέα μορφή. Λειτουργεί όταν η εφαρμογή ανοίγει μέσα από τον ΛΕΒΙΑΘΑΝ.
+        </p>
+        {typed > 0 && <p style={{ margin: '8px 0 0', fontSize: 12.5, color: C.muted }}>Η εφαρμογή έχει επίσης {typed} {typed === 1 ? 'γραμμένο κείμενο' : 'γραμμένα κείμενα'} — τυπώνονται κι αυτά με τον ίδιο διακόπτη.</p>}
+      </div>
+      {items.map((t, i) => (
+        <div key={t.id} style={{ ...S.card, padding: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontWeight: 600, flex: 1, minWidth: 180 }}>{i + 1}. {t.name || t.id}{!lib.some((x) => x.id === t.id) && lib.length > 0 && <span style={{ color: C.bad, fontWeight: 400, fontSize: 12 }}> — δεν βρίσκεται πια στη Βιβλιοθήκη</span>}</span>
+          <span style={{ fontSize: 12.5, color: C.muted }}>Σελίδες</span>
+          <input style={{ ...S.input, width: 110 }} value={t.pages || ''} onChange={(e) => setT(i, { pages: e.target.value })} placeholder="όλες · π.χ. 1 ή 1-2" />
+          <IconBtn title="Πάνω" disabled={i === 0} onClick={() => move(i, -1)}>↑</IconBtn>
+          <IconBtn title="Κάτω" disabled={i === items.length - 1} onClick={() => move(i, 1)}>↓</IconBtn>
+          <IconBtn title="Αφαίρεση σύνδεσης" danger onClick={() => del(i)}>🗑</IconBtn>
+        </div>
+      ))}
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <select style={{ ...S.input, flex: 1, minWidth: 220 }} value={pick} onChange={(e) => setPick(e.target.value)}>
+          <option value="">{lib.length ? '— Διάλεξε αρχείο της Βιβλιοθήκης —' : 'Δεν βρέθηκαν αρχεία PDF/Doc στη Βιβλιοθήκη'}</option>
+          {byFolder.map(({ fl, files }) => (
+            <optgroup key={fl.id} label={fl.name}>{files.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
+          ))}
+        </select>
+        <button style={S.btnPrimarySm} disabled={!pick} onClick={add}>＋ Σύνδεση</button>
+      </div>
+      <p style={{ margin: 0, fontSize: 12, color: C.muted }}>Έως 6 σελίδες ανά αρχείο. Οι σελίδες τυπώνονται όπως είναι στο αρχείο (δική τους γραμματοσειρά και διάταξη).</p>
+    </div>
+  );
+}
+
 function TheoryForm({ cards, upd }) {
   const setC = (i, patch) => upd((n) => { n.theory = (n.theory || []).slice(); n.theory[i] = { ...n.theory[i], ...patch }; });
   const add = () => upd((n) => { const t = (n.theory || []).slice(); const nums = t.map((c) => parseInt(c.k)).filter((x) => !isNaN(x)); t.push({ k: String((nums.length ? Math.max(...nums) : 0) + 1), title: '', points: [''] }); n.theory = t; });
