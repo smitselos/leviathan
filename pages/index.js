@@ -2487,7 +2487,7 @@ export default function Home() {
     <div style={S.app}>
       <style>{`
         *{box-sizing:border-box;}
-        html,body{margin:0;padding:0;background:var(--paper);}
+        html,body{margin:0;padding:0;background:var(--paper);overscroll-behavior:none;}
         input,textarea,select{color:var(--ink);background-color:var(--card);}
         input::placeholder,textarea::placeholder{color:var(--faint);}
         .ch:hover{transform:translateY(-1px);border-color:var(--lineHi)!important;box-shadow:0 4px 14px rgba(60,50,30,0.06)!important;}
@@ -2559,7 +2559,7 @@ export default function Home() {
 
       {/* ── Bottom Bar (mobile only) ── */}
       {isMobile && (
-        <nav style={{ position:'fixed', bottom:0, left:0, right:0, height:58, background:'var(--side)', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid var(--line)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
+        <nav style={{ position:'fixed', bottom:0, left:0, right:0, transform:'translateZ(0)', WebkitTransform:'translateZ(0)', height:58, background:'var(--side)', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid var(--line)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
           <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'var(--accent)':'var(--muted)', position:'relative' }}>
             {Icon.home}<span style={{ fontSize:10 }}>Αρχική</span>
             {liveCenterCode && <span style={{ position:'absolute', top:2, right:'30%', width:8, height:8, borderRadius:'50%', background:'#16a34a', animation:'pulse-live 1.5s infinite' }} />}
