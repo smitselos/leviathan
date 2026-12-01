@@ -2523,10 +2523,10 @@ export default function Home() {
     <div style={S.app}>
       <style>{`
         *{box-sizing:border-box;}
-        /* Κινητό: κυλίεται μόνο το περιεχόμενο, όχι η σελίδα — έτσι η κάτω μπάρα δεν μετακινείται ποτέ */
+        /* Κινητό: κυλίεται μόνο το περιεχόμενο, όχι η σελίδα — έτσι η κάτω μπάρα δεν μετακινείται ποτέ· χωρίς position:fixed, ώστε τα παράθυρα επιλογής να βγαίνουν ΠΑΝΩ από τη μπάρα */
         @media (max-width:767px){
           html,body{height:100%;overflow:hidden;}
-          .m-scroll{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+          .m-scroll{height:100vh;height:100lvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
         }
         html,body{margin:0;padding:0;background:var(--paper);overscroll-behavior:none;}
         input,textarea,select{color:var(--ink);background-color:var(--card);}
