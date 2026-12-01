@@ -977,7 +977,7 @@
     border-bottom: 1px dashed var(--gold-dim);
     transition: color 0.15s, border-color 0.15s;
   }
-  .w-click:hover { color: var(--gold); background: rgba(200,149,42,0.22); }
+  .w-click:hover { color: var(--gold); border-bottom-color: var(--gold); }
 
   /* ── MORPH POPUP ── */
   .morph-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 300; align-items: center; justify-content: center; }
@@ -1003,9 +1003,11 @@
   .syn-w { cursor: pointer; border-bottom: 1.5px dotted var(--gold-dim); border-radius: 2px; transition: background 0.15s; }
   .syn-w:hover { background: rgba(200,149,42,0.10); }
   .syn-w.on { background: rgba(200,149,42,0.22); border-bottom-style: solid; border-bottom-color: var(--gold); }
-  .syn-w.syn-fx, .w-click { border: 1.5px solid var(--gold); background: rgba(200,149,42,0.12); color: var(--gold-light, var(--gold));
-             border-radius: 4px; padding: 0 0.18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-  .syn-w.syn-fx.on { background: rgba(200,149,42,0.28); }
+  /* σημείο Εστίασης μέσα στην εξήγηση: έντονο πλαίσιο */
+  .syn-tip .focus-link { display: inline-flex; align-items: center; gap: 0.3em; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em;
+             color: var(--gold-light, var(--gold)); background: rgba(200,149,42,0.16); border: 1.5px solid var(--gold); border-radius: 6px;
+             padding: 0.12rem 0.55rem; margin: 0.1rem 0.15rem; cursor: pointer; vertical-align: middle; }
+  .syn-tip .focus-link:hover { background: rgba(200,149,42,0.3); }
   .syn-more { display: inline-block; margin-left: 0.4rem; font-family: 'Source Sans 3', sans-serif; font-style: normal; font-size: 0.72rem; font-weight: 600;
               color: var(--text-dim); border: 1px solid var(--border); padding: 0.05rem 0.45rem; cursor: pointer; vertical-align: middle; }
   .syn-tip { position: fixed; z-index: 150; max-width: min(440px, calc(100vw - 20px)); background: var(--bg2); color: var(--text);
@@ -1211,7 +1213,7 @@
     <div class="mode-note" id="mode-note" style="display:none"></div>
 
     <!-- TABLE -->
-    <p class="syn-hint" id="syn-hint" style="display:none">Πατήστε μια υπογραμμισμένη λέξη ή φράση για να δείτε τη σύνταξή της. Οι λέξεις <span class="syn-w syn-fx" style="cursor:default">σε πλαίσιο</span> οδηγούν σε σημείο Εστίασης.</p>
+    <p class="syn-hint" id="syn-hint" style="display:none">Πατήστε μια υπογραμμισμένη λέξη ή φράση για να δείτε τη σύνταξή της. Τα σημεία Εστίασης φαίνονται σε πλαίσιο μέσα στην εξήγηση.</p>
     <div class="syn-tip" id="syn-tip"><button class="syn-x" onclick="closeSynTip()" aria-label="Κλείσιμο">✕</button><div id="syn-tip-body"></div></div>
     <table class="bilingual-table" id="main-table">
       <thead>
@@ -3684,8 +3686,6 @@ function linkSyntax(td, row) {
     const t = toks[i]; if (!t.e.length && !t.al.length) continue;
     const mid = t.node.splitText(t.a); mid.splitText(t.b - t.a);
     const sp = document.createElement('span'); sp.className = 'syn-w'; sp.dataset.e = t.e.join(','); sp.dataset.a = t.al.join(',');
-    // αν κάποιο από τα σχόλια της λέξης έχει «Εστίαση», η λέξη μπαίνει σε πλαίσιο και οδηγεί εκεί
-    for (const ei of t.e) { const m = /openFocus\('(\w+)'\)/.exec(entries[ei].html); if (m) { sp.classList.add('syn-fx'); sp.dataset.fx = m[1]; break; } }
     mid.parentNode.insertBefore(sp, mid); sp.appendChild(mid);
   }
   if (unmatched.length) {
@@ -3721,7 +3721,6 @@ document.addEventListener('click', function (ev) {
   document.getElementById('syn-tip-body').innerHTML =
     ids.map(i => '<div class="syn-item">' + td._syn[i].html + '</div>').join('') + synTransHtml(td._row, aids);
   tip.classList.add('open');
-  if (w.dataset.fx && typeof openFocus === 'function') openFocus(w.dataset.fx);
   if (window.innerWidth > 700) {
     const r = w.getBoundingClientRect(); const tw = Math.min(440, window.innerWidth - 20);
     let left = Math.min(Math.max(10, r.left), window.innerWidth - tw - 10);
