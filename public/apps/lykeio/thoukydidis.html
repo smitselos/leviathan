@@ -994,6 +994,50 @@
   .morph-table td.hi { color: var(--gold-light); font-style: italic; font-weight: 500; }
   .morph-note { font-family: 'EB Garamond', serif; font-style: italic; font-size: 0.95rem; color: var(--text-dim); margin-top: 1rem; border-left: 2px solid var(--gold-dim); padding-left: 0.7rem; }
 
+  /* ── ΚΙΝΗΤΟ: πιο πρακτική εμφάνιση σε μικρές οθόνες ── */
+  .card-shell { height: 100dvh; max-height: 100dvh; }
+  @media (max-width: 700px) {
+    header { padding: 0.65rem 0.9rem; }
+    .header-title { font-size: 0.72rem; letter-spacing: 0.08em; line-height: 1.35; }
+    .header-title span { font-size: 0.6rem; letter-spacing: 0.05em; }
+    .home-btn { padding: 0.35rem 0.7rem; font-size: 0.68rem; }
+
+    .text-page { padding: 0.9rem 0.75rem 2rem; }
+    .text-page-header { margin-bottom: 0.6rem; gap: 0.5rem; }
+    .para-title { font-size: 1rem; line-height: 1.4; }
+    .nav-arrow { padding: 0.45rem 0.9rem; }
+
+    /* οι όψεις σε μία γραμμή που κυλά οριζόντια και μένει ορατή στην κύλιση */
+    .mode-bar { flex-wrap: nowrap; overflow-x: auto; position: sticky; top: var(--hdr-h, 52px); z-index: 50;
+                background: var(--bg); padding: 0.55rem 0; margin: 0 0 0.8rem; scrollbar-width: none; }
+    .mode-bar::-webkit-scrollbar { display: none; }
+    .mode-btn { flex: 0 0 auto; padding: 0.55rem 0.85rem; font-size: 0.72rem; letter-spacing: 0.03em; white-space: nowrap; }
+
+    /* πίνακας → κάρτες: πρώτα το αρχαίο κείμενο, από κάτω το σχόλιο */
+    .bilingual-table thead { display: none; }
+    .bilingual-table, .bilingual-table tbody, .bilingual-table tr, .bilingual-table td { display: block; width: 100% !important; }
+    .bilingual-table tbody tr { border: 1px solid var(--border); margin-bottom: 0.8rem; background: var(--bg2); }
+    .bilingual-table td { padding: 0.8rem 0.95rem; }
+    .td-greek { border-right: none; font-size: 1.2rem; line-height: 1.75; }
+    .td-right { border-top: 1px dashed var(--border); font-size: 1.08rem; line-height: 1.7; }
+    .td-right .label { font-size: 1.05rem; }
+
+    /* ασκήσεις */
+    .card-topbar { padding: 0.55rem 0.7rem; }
+    .print-btn { padding: 0.4rem 0.6rem; font-size: 0.68rem; }
+    .card-area { padding: 0.7rem 0.5rem; align-items: flex-start; }
+    .card-inner { padding: 1.3rem 1rem 1.2rem; }
+    .ex-question { font-size: 1.25rem; line-height: 1.5; }
+    .mc-opt { padding: 0.75rem 0.9rem; font-size: 1.1rem; }
+    .tf-row { font-size: 1.1rem; flex-wrap: wrap; gap: 0.4rem; }
+    .match-grid { gap: 0.4rem; }
+    .match-item { padding: 0.6rem 0.45rem; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
+    .card-nav { padding: 0.55rem 0.7rem; }
+    .card-nav-btn { padding: 0.5rem 0.8rem; }
+    .card-dots { max-width: 55%; gap: 0.3rem; }
+    .card-dot { width: 6px; height: 6px; }
+  }
+
   @media print {
     body { background: white; color: black; }
     header, .mode-bar, .exercises-bar, .nav-arrow, .para-nav, .home-btn, .check-btn, .mode-note { display: none !important; }
@@ -3323,6 +3367,12 @@ function printWorksheet(s) {
   window.open(url, '_blank');
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+
+// Κινητό: η γραμμή όψεων «κολλά» ακριβώς κάτω από την κεφαλίδα
+(function () {
+  function setH() { var h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); }
+  setH(); window.addEventListener('resize', setH); setTimeout(setH, 600);
+})();
 
 // Άνοιγμα απευθείας στις ασκήσεις ενός κεφαλαίου (σύνδεσμος/QR: #ex=71)
 (function () {
