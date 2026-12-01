@@ -381,6 +381,42 @@ export default function Home() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [minLoadDone, setMinLoadDone] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  // Κάτω μπάρα (κινητό): τοποθέτηση στο κάτω άκρο της ΟΡΑΤΗΣ οθόνης. Στο iOS (εγκατεστημένη εφαρμογή)
+  // η «σταθερή» περιοχή μένει μερικές φορές κοντύτερη (π.χ. μετά το πληκτρολόγιο ή την επιστροφή από άλλη σελίδα)
+  // και η μπάρα «ανεβαίνει» στη μέση της οθόνης — εδώ τη στερεώνουμε με βάση το visualViewport.
+  const bottomNavRef = useRef(null);
+  useEffect(() => {
+    if (!isMobile) return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+    let raf = 0;
+    const place = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = bottomNavRef.current; if (!el) return;
+        const tag = document.activeElement?.tagName;
+        const typing = (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') && vv.height < window.innerHeight * 0.8;
+        el.style.visibility = typing ? 'hidden' : '';
+        el.style.top = Math.round(vv.offsetTop + vv.height - el.offsetHeight) + 'px';
+        el.style.bottom = 'auto';
+      });
+    };
+    const nudge = () => { try { window.scrollTo(window.scrollX, window.scrollY); } catch {} place(); setTimeout(place, 350); };
+    vv.addEventListener('resize', place); vv.addEventListener('scroll', place);
+    window.addEventListener('resize', place); window.addEventListener('scroll', place, { passive:true });
+    window.addEventListener('orientationchange', nudge); window.addEventListener('pageshow', nudge);
+    window.addEventListener('focusout', nudge); window.addEventListener('focusin', place);
+    document.addEventListener('visibilitychange', nudge);
+    place();
+    return () => {
+      cancelAnimationFrame(raf);
+      vv.removeEventListener('resize', place); vv.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place); window.removeEventListener('scroll', place);
+      window.removeEventListener('orientationchange', nudge); window.removeEventListener('pageshow', nudge);
+      window.removeEventListener('focusout', nudge); window.removeEventListener('focusin', place);
+      document.removeEventListener('visibilitychange', nudge);
+    };
+  }, [isMobile]);
   const [themePref, setThemePref] = useState('auto'); // auto | light | dark
   const [walletActive, setWalletActive] = useState(null);
   const [statActive, setStatActive] = useState(null);
@@ -2487,6 +2523,11 @@ export default function Home() {
     <div style={S.app}>
       <style>{`
         *{box-sizing:border-box;}
+        /* Κινητό: κυλίεται μόνο το περιεχόμενο, όχι η σελίδα — έτσι η κάτω μπάρα δεν μετακινείται ποτέ */
+        @media (max-width:767px){
+          html,body{height:100%;overflow:hidden;}
+          .m-scroll{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+        }
         html,body{margin:0;padding:0;background:var(--paper);overscroll-behavior:none;}
         input,textarea,select{color:var(--ink);background-color:var(--card);}
         input::placeholder,textarea::placeholder{color:var(--faint);}
@@ -2559,7 +2600,7 @@ export default function Home() {
 
       {/* ── Bottom Bar (mobile only) ── */}
       {isMobile && (
-        <nav style={{ position:'fixed', bottom:0, left:0, right:0, transform:'translateZ(0)', WebkitTransform:'translateZ(0)', height:58, background:'var(--side)', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid var(--line)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
+        <nav ref={bottomNavRef} style={{ position:'fixed', bottom:0, left:0, right:0, transform:'translateZ(0)', WebkitTransform:'translateZ(0)', height:58, background:'var(--side)', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid var(--line)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
           <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'var(--accent)':'var(--muted)', position:'relative' }}>
             {Icon.home}<span style={{ fontSize:10 }}>Αρχική</span>
             {liveCenterCode && <span style={{ position:'absolute', top:2, right:'30%', width:8, height:8, borderRadius:'50%', background:'#16a34a', animation:'pulse-live 1.5s infinite' }} />}
@@ -2591,7 +2632,7 @@ export default function Home() {
       )}
 
       {/* ── Main ── */}
-      <main style={{ ...S.main, marginLeft: isMobile ? 0 : (sidebarCollapsed ? 70 : 260), paddingBottom: isMobile ? 68 : 0 }}>
+      <main className={isMobile ? 'm-scroll' : undefined} style={{ ...S.main, marginLeft: isMobile ? 0 : (sidebarCollapsed ? 70 : 260), paddingBottom: isMobile ? 'calc(78px + env(safe-area-inset-bottom, 0px))' : 0 }}>
         <div style={{ ...S.container, padding: isMobile ? '16px 12px' : '24px 16px' }}>
 
           {isMobile && activeView === 'start' && (
