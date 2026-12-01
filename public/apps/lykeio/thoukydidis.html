@@ -977,7 +977,7 @@
     border-bottom: 1px dashed var(--gold-dim);
     transition: color 0.15s, border-color 0.15s;
   }
-  .w-click:hover { color: var(--gold); border-bottom-color: var(--gold); }
+  .w-click:hover { color: var(--gold); background: rgba(200,149,42,0.22); }
 
   /* ── MORPH POPUP ── */
   .morph-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 300; align-items: center; justify-content: center; }
@@ -1001,6 +1001,9 @@
   .syn-w { cursor: pointer; border-bottom: 1.5px dotted var(--gold-dim); border-radius: 2px; transition: background 0.15s; }
   .syn-w:hover { background: rgba(200,149,42,0.10); }
   .syn-w.on { background: rgba(200,149,42,0.22); border-bottom-style: solid; border-bottom-color: var(--gold); }
+  .syn-w.syn-fx, .w-click { border: 1.5px solid var(--gold); background: rgba(200,149,42,0.12); color: var(--gold-light, var(--gold));
+             border-radius: 4px; padding: 0 0.18em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .syn-w.syn-fx.on { background: rgba(200,149,42,0.28); }
   .syn-more { display: inline-block; margin-left: 0.4rem; font-family: 'Source Sans 3', sans-serif; font-style: normal; font-size: 0.72rem; font-weight: 600;
               color: var(--text-dim); border: 1px solid var(--border); padding: 0.05rem 0.45rem; cursor: pointer; vertical-align: middle; }
   .syn-tip { position: fixed; z-index: 150; max-width: min(440px, calc(100vw - 20px)); background: var(--bg2); color: var(--text);
@@ -1206,7 +1209,7 @@
     <div class="mode-note" id="mode-note" style="display:none"></div>
 
     <!-- TABLE -->
-    <p class="syn-hint" id="syn-hint" style="display:none">Πατήστε μια υπογραμμισμένη λέξη ή φράση για να δείτε τη σύνταξή της.</p>
+    <p class="syn-hint" id="syn-hint" style="display:none">Πατήστε μια υπογραμμισμένη λέξη ή φράση για να δείτε τη σύνταξή της. Οι λέξεις <span class="syn-w syn-fx" style="cursor:default">σε πλαίσιο</span> οδηγούν σε σημείο Εστίασης.</p>
     <div class="syn-tip" id="syn-tip"><button class="syn-x" onclick="closeSynTip()" aria-label="Κλείσιμο">✕</button><div id="syn-tip-body"></div></div>
     <table class="bilingual-table" id="main-table">
       <thead>
@@ -1510,7 +1513,7 @@ const paragraphs = {
       {
         greek: '<strong>Tῇ δὲ ἐπιγιγνομένῃ ἡμέρᾳ</strong> Νικόστρατος ὁ Διειτρέφους Ἀθηναίων στρατηγὸς <strong>παραγίγνεται</strong> <strong>βοηθῶν</strong> ἐκ Ναυπάκτου δώδεκα ναυσὶ καὶ Μεσσηνίων πεντακοσίοις <strong>ὁπλίταις</strong>·',
         lexical: L('τῇ ἐπιγιγνομένῃ ἡμέρᾳ') + '= την επόμενη ημέρα ' + AR + ' επιγενόμενος<br>' + L('παραγίγνεται· παραγίγνομαι') + '= φτάνω, έρχομαι ' + AR + ' παρών, παρουσία<br>' + L('βοηθῶν· βοηθέω, -ῶ') + '= βοηθώ ' + AR + ' βοήθεια, βοηθός<br>' + L('ὁπλίτης') + '= βαριά οπλισμένος πεζός ' + AR + ' όπλο, οπλισμός',
-        syntactic: '<strong>Tῇ ἐπιγιγνομένῃ ἡμέρᾳ</strong>: δοτ. του χρόνου<br><strong>Νικόστρατος</strong>: υποκ. του παραγίγνεται (' + F('istorikos', 'ιστορικός ενεστώτας') + ')<br><strong>ὁ Διειτρέφους</strong>: ' + F('parathesi', 'παράθεση') + ' στο Νικόστρατος (ενν. υἱός) · <strong>Διειτρέφους</strong>: γεν. της καταγωγής<br><strong>στρατηγός</strong>: ' + F('parathesi', 'παράθεση') + ' στο Νικόστρατος · <strong>Ἀθηναίων</strong>: ' + F('gen_antik', 'γεν. αντικειμενική') + '<br><strong>βοηθῶν</strong>: τροπική μτχ., συνημμένη στο Νικόστρατος<br><strong>ἐκ Ναυπάκτου</strong>: εμπρόθ. προσδ. προέλευσης<br><strong>ναυσί, ὁπλίταις</strong>: ' + F('dot_synod', 'δοτ. στρατιωτική (της συνοδείας)') + ' · <strong>δώδεκα, πεντακοσίοις</strong>: επιθ. προσδ. · <strong>Μεσσηνίων</strong>: γεν. διαιρετική',
+        syntactic: '<strong>Tῇ ἐπιγιγνομένῃ ἡμέρᾳ</strong>: δοτ. του χρόνου<br><strong>Νικόστρατος</strong>: υποκ. του παραγίγνεται<br><strong>παραγίγνεται</strong>: ' + F('istorikos', 'ιστορικός ενεστώτας') + '<br><strong>ὁ Διειτρέφους</strong>: ' + F('parathesi', 'παράθεση') + ' στο Νικόστρατος (ενν. υἱός) · <strong>Διειτρέφους</strong>: γεν. της καταγωγής<br><strong>στρατηγός</strong>: ' + F('parathesi', 'παράθεση') + ' στο Νικόστρατος · <strong>Ἀθηναίων</strong>: ' + F('gen_antik', 'γεν. αντικειμενική') + '<br><strong>βοηθῶν</strong>: τροπική μτχ., συνημμένη στο Νικόστρατος<br><strong>ἐκ Ναυπάκτου</strong>: εμπρόθ. προσδ. προέλευσης<br><strong>ναυσί, ὁπλίταις</strong>: ' + F('dot_synod', 'δοτ. στρατιωτική (της συνοδείας)') + ' · <strong>δώδεκα, πεντακοσίοις</strong>: επιθ. προσδ. · <strong>Μεσσηνίων</strong>: γεν. διαιρετική',
         translation: 'Και την επόμενη ημέρα ο Νικόστρατος, ο γιος του Διειτρέφη, στρατηγός των Αθηναίων, φτάνει από τη Ναύπακτο για να βοηθήσει με δώδεκα πλοία και πεντακόσιους Μεσσηνίους οπλίτες.',
         align: [["Tῇ ἐπιγιγνομένῃ ἡμέρᾳ", "την επόμενη ημέρα"], ["Νικόστρατος", "ο Νικόστρατος"], ["ὁ Διειτρέφους", "ο γιος του Διειτρέφη"], ["Ἀθηναίων στρατηγὸς", "στρατηγός των Αθηναίων"], ["παραγίγνεται", "φτάνει"], ["βοηθῶν", "για να βοηθήσει"], ["ἐκ Ναυπάκτου", "από τη Ναύπακτο"], ["δώδεκα ναυσὶ", "με δώδεκα πλοία"], ["Μεσσηνίων πεντακοσίοις ὁπλίταις", "πεντακόσιους Μεσσηνίους οπλίτες"]],
         interpretive: 'Ο Αθηναίος στρατηγός θα επιδείξει ιδιαίτερη <strong>μετριοπάθεια</strong> στον χειρισμό της κρίσης. Στη Ναύπακτο αγκυροβολούσε μόνιμα μοίρα του αθηναϊκού στόλου, λόγω της καίριας θέσης της για τον έλεγχο του Κορινθιακού κόλπου και των θαλάσσιων δρόμων προς τη Δύση. Οι Μεσσήνιοι ήταν εξόριστοι που κατοικούσαν στη Ναύπακτο από το τέλος του γ΄ μεσσηνιακού πολέμου (459 π.Χ.).'
@@ -3616,34 +3619,44 @@ function parseSyntax(html) {
 }
 const SYN_WORD = /[A-Za-zͰ-Ͽἀ-῿]+[᾽’'ʼ]?/g;
 // ακολουθία λέξεων μέσα στις λέξεις του κειμένου (επιτρέπονται ενδιάμεσες λέξεις έως «gap»)
+// ίδια λέξη· η έκθλιψη (δ᾽ = δέ, ἀλλ᾽ = ἀλλά) θεωρείται ίδια με τον πλήρη τύπο
+function synEq(t, w) { return t.w === w || (t.el && w.length > t.w.length && w.length - t.w.length <= 2 && w.startsWith(t.w)); }
 function synSeq(words, toks, gap) {
+  // από όλες τις δυνατές θέσεις κρατάμε την πιο «σφιχτή» (μικρότερη απόσταση πρώτης–τελευταίας λέξης)
+  let best = null;
   for (let st = 0; st < toks.length; st++) {
-    if (toks[st].w !== words[0]) continue;
+    if (!synEq(toks[st], words[0])) continue;
     const idxs = [st]; let pos = st, ok = true;
     for (let k = 1; k < words.length; k++) {
       let hit = -1;
-      for (let q = pos + 1; q <= Math.min(toks.length - 1, pos + gap + 1); q++) if (toks[q].w === words[k]) { hit = q; break; }
+      for (let q = pos + 1; q <= Math.min(toks.length - 1, pos + gap + 1); q++) if (synEq(toks[q], words[k])) { hit = q; break; }
       if (hit < 0) { ok = false; break; }
       idxs.push(hit); pos = hit;
     }
-    if (ok) return idxs;
+    if (ok && (!best || (idxs[idxs.length - 1] - idxs[0]) < (best[best.length - 1] - best[0]))) best = idxs;
   }
-  return null;
+  return best;
 }
 function linkSyntax(td, row) {
   const entries = parseSyntax(row.syntactic || '');
   td._syn = entries; td._row = row;
   // 1. λέξεις του αρχαίου κειμένου (ανά κόμβο κειμένου)
   const toks = []; const walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT); let n;
-  while ((n = walker.nextNode())) { let m; SYN_WORD.lastIndex = 0; while ((m = SYN_WORD.exec(n.nodeValue))) toks.push({ node: n, a: m.index, b: m.index + m[0].length, w: synNorm(m[0]), e: [], al: [] }); }
+  while ((n = walker.nextNode())) { let m; SYN_WORD.lastIndex = 0; while ((m = SYN_WORD.exec(n.nodeValue))) toks.push({ node: n, a: m.index, b: m.index + m[0].length, w: synNorm(m[0]), el: /[᾽’'ʼ]$/.test(m[0]), e: [], al: [] }); }
   const wordsOf = str => (str.match(SYN_WORD) || []).map(synNorm);
   // 2. συντακτικά σχόλια → λέξεις
   const unmatched = [];
   entries.forEach((e, ei) => {
     if (!e.term) { unmatched.push(ei); return; }
-    const pieces = e.term.replace(/\([^)]*\)/g, ' ').split(/\s*(?:,|\.\.\.|…)\s*/).map(x => x.trim()).filter(Boolean);
+    // «Α, Β» = χωριστοί όροι · «Α... Β» = ένας όρος με κενό ανάμεσα (π.χ. «ὡς... διανοουμένων»)
+    const groups = e.term.replace(/\([^)]*\)/g, ' ').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean);
     let found = false;
-    pieces.forEach(pc => { const w = wordsOf(pc); const hit = w.length && synSeq(w, toks, 3); if (hit) { hit.forEach(q => toks[q].e.push(ei)); found = true; } });
+    groups.forEach(g => {
+      const gapped = /\.\.\.|…/.test(g);
+      const w = wordsOf(g.replace(/\.\.\.|…/g, ' '));
+      const hit = w.length && synSeq(w, toks, gapped ? 15 : 3);
+      if (hit) { hit.forEach(q => toks[q].e.push(ei)); found = true; }
+    });
     if (!found) unmatched.push(ei);
   });
   // 3. αντιστοιχίσεις μετάφρασης (όπου υπάρχουν) → λέξεις
@@ -3653,6 +3666,8 @@ function linkSyntax(td, row) {
     const t = toks[i]; if (!t.e.length && !t.al.length) continue;
     const mid = t.node.splitText(t.a); mid.splitText(t.b - t.a);
     const sp = document.createElement('span'); sp.className = 'syn-w'; sp.dataset.e = t.e.join(','); sp.dataset.a = t.al.join(',');
+    // αν κάποιο από τα σχόλια της λέξης έχει «Εστίαση», η λέξη μπαίνει σε πλαίσιο και οδηγεί εκεί
+    for (const ei of t.e) { const m = /openFocus\('(\w+)'\)/.exec(entries[ei].html); if (m) { sp.classList.add('syn-fx'); sp.dataset.fx = m[1]; break; } }
     mid.parentNode.insertBefore(sp, mid); sp.appendChild(mid);
   }
   if (unmatched.length) {
@@ -3688,6 +3703,7 @@ document.addEventListener('click', function (ev) {
   document.getElementById('syn-tip-body').innerHTML =
     ids.map(i => '<div class="syn-item">' + td._syn[i].html + '</div>').join('') + synTransHtml(td._row, aids);
   tip.classList.add('open');
+  if (w.dataset.fx && typeof openFocus === 'function') openFocus(w.dataset.fx);
   if (window.innerWidth > 700) {
     const r = w.getBoundingClientRect(); const tw = Math.min(440, window.innerWidth - 20);
     let left = Math.min(Math.max(10, r.left), window.innerWidth - tw - 10);
