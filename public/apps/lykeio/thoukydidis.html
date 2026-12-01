@@ -994,6 +994,33 @@
   .morph-table td.hi { color: var(--gold-light); font-style: italic; font-weight: 500; }
   .morph-note { font-family: 'EB Garamond', serif; font-style: italic; font-size: 0.95rem; color: var(--text-dim); margin-top: 1rem; border-left: 2px solid var(--gold-dim); padding-left: 0.7rem; }
 
+  /* ── ΣΥΝΤΑΚΤΙΚΑ: πατάς λέξη/φράση → ταμπελάκι με τη σύνταξη ── */
+  .bilingual-table.syn-mode thead th:last-child { display: none; }
+  .bilingual-table.syn-mode .td-greek { width: 100%; border-right: none; }
+  .syn-hint { font-family: 'Source Sans 3', sans-serif; font-size: 0.85rem; color: var(--text-dim); margin: -0.4rem 0 0.9rem; }
+  .syn-w { cursor: pointer; border-bottom: 1.5px dotted var(--gold-dim); border-radius: 2px; transition: background 0.15s; }
+  .syn-w:hover { background: rgba(200,149,42,0.10); }
+  .syn-w.on { background: rgba(200,149,42,0.22); border-bottom-style: solid; border-bottom-color: var(--gold); }
+  .syn-more { display: inline-block; margin-left: 0.4rem; font-family: 'Source Sans 3', sans-serif; font-style: normal; font-size: 0.72rem; font-weight: 600;
+              color: var(--text-dim); border: 1px solid var(--border); padding: 0.05rem 0.45rem; cursor: pointer; vertical-align: middle; }
+  .syn-tip { position: fixed; z-index: 150; max-width: min(440px, calc(100vw - 20px)); background: var(--bg2); color: var(--text);
+             border: 1px solid var(--gold-dim); border-top: 3px solid var(--gold); box-shadow: 0 10px 30px var(--shadow, rgba(0,0,0,0.25));
+             padding: 0.75rem 2.2rem 0.8rem 0.95rem; font-family: 'EB Garamond', serif; font-size: 1.08rem; line-height: 1.6; display: none; }
+  .syn-tip.open { display: block; animation: cardIn 0.15s ease; }
+  .syn-tip .syn-x { position: absolute; top: 0.3rem; right: 0.45rem; background: none; border: none; color: var(--text-dim); font-size: 1.1rem; cursor: pointer; }
+  .syn-tip .syn-item + .syn-item { margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px dashed var(--border); }
+  .syn-tip strong { font-style: italic; font-weight: 500; color: var(--gold-light, var(--gold)); }
+  .syn-tr { margin-top: 0.6rem; padding-top: 0.55rem; border-top: 1px solid var(--border); }
+  .syn-tr-h { font-family: 'Source Sans 3', sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.25rem; }
+  .syn-pair { margin-bottom: 0.3rem; }
+  .syn-pair em { color: var(--gold-light, var(--gold)); }
+  .syn-arr { color: var(--gold-dim); }
+  .syn-tr-full { font-size: 0.98rem; color: var(--text-dim); line-height: 1.55; }
+  .syn-tr-full mark { background: rgba(200,149,42,0.25); color: var(--text); padding: 0 0.1em; border-radius: 2px; }
+  @media (max-width: 700px) {
+    .syn-tip { left: 8px !important; right: 8px; max-width: none; bottom: calc(10px + env(safe-area-inset-bottom)); top: auto !important; max-height: 58vh; overflow-y: auto; }
+  }
+
   /* ── ΚΙΝΗΤΟ: πιο πρακτική εμφάνιση σε μικρές οθόνες ── */
   .card-shell { height: 100dvh; max-height: 100dvh; }
   @media (max-width: 700px) {
@@ -1177,6 +1204,8 @@
     <div class="mode-note" id="mode-note" style="display:none"></div>
 
     <!-- TABLE -->
+    <p class="syn-hint" id="syn-hint" style="display:none">Πατήστε μια υπογραμμισμένη λέξη ή φράση για να δείτε τη σύνταξή της.</p>
+    <div class="syn-tip" id="syn-tip"><button class="syn-x" onclick="closeSynTip()" aria-label="Κλείσιμο">✕</button><div id="syn-tip-body"></div></div>
     <table class="bilingual-table" id="main-table">
       <thead>
         <tr>
@@ -1461,6 +1490,7 @@ const paragraphs = {
         lexical: L('τῇ ἐπιγιγνομένῃ ἡμέρᾳ') + '= την επόμενη ημέρα ' + AR + ' επιγενόμενος<br>' + L('παραγίγνεται· παραγίγνομαι') + '= φτάνω, έρχομαι ' + AR + ' παρών, παρουσία<br>' + L('βοηθῶν· βοηθέω, -ῶ') + '= βοηθώ ' + AR + ' βοήθεια, βοηθός<br>' + L('ὁπλίτης') + '= βαριά οπλισμένος πεζός ' + AR + ' όπλο, οπλισμός',
         syntactic: '<strong>Tῇ ἐπιγιγνομένῃ ἡμέρᾳ</strong>: δοτ. του χρόνου<br><strong>Νικόστρατος</strong>: υποκ. του παραγίγνεται (' + F('istorikos', 'ιστορικός ενεστώτας') + ')<br><strong>ὁ Διειτρέφους</strong>: παράθεση στο Νικόστρατος (ενν. υἱός) · <strong>Διειτρέφους</strong>: γεν. της καταγωγής<br><strong>στρατηγός</strong>: παράθεση στο Νικόστρατος · <strong>Ἀθηναίων</strong>: γεν. αντικειμενική<br><strong>βοηθῶν</strong>: τροπική μτχ. (με απόχρωση σκοπού), συνημμένη στο Νικόστρατος<br><strong>ἐκ Ναυπάκτου</strong>: εμπρόθ. προσδ. προέλευσης<br><strong>ναυσί, ὁπλίταις</strong>: δοτ. στρατιωτική (της συνοδείας) · <strong>δώδεκα, πεντακοσίοις</strong>: επιθ. προσδ. · <strong>Μεσσηνίων</strong>: γεν. διαιρετική',
         translation: 'Και την επόμενη ημέρα ο Νικόστρατος, ο γιος του Διειτρέφη, στρατηγός των Αθηναίων, φτάνει από τη Ναύπακτο για να βοηθήσει με δώδεκα πλοία και πεντακόσιους Μεσσηνίους οπλίτες.',
+        align: [["Tῇ ἐπιγιγνομένῃ ἡμέρᾳ", "την επόμενη ημέρα"], ["Νικόστρατος", "ο Νικόστρατος"], ["ὁ Διειτρέφους", "ο γιος του Διειτρέφη"], ["Ἀθηναίων στρατηγὸς", "στρατηγός των Αθηναίων"], ["παραγίγνεται", "φτάνει"], ["βοηθῶν", "για να βοηθήσει"], ["ἐκ Ναυπάκτου", "από τη Ναύπακτο"], ["δώδεκα ναυσὶ", "με δώδεκα πλοία"], ["Μεσσηνίων πεντακοσίοις ὁπλίταις", "πεντακόσιους Μεσσηνίους οπλίτες"]],
         interpretive: 'Ο Αθηναίος στρατηγός θα επιδείξει ιδιαίτερη <strong>μετριοπάθεια</strong> στον χειρισμό της κρίσης. Στη Ναύπακτο αγκυροβολούσε μόνιμα μοίρα του αθηναϊκού στόλου, λόγω της καίριας θέσης της για τον έλεγχο του Κορινθιακού κόλπου και των θαλάσσιων δρόμων προς τη Δύση. Οι Μεσσήνιοι ήταν εξόριστοι που κατοικούσαν στη Ναύπακτο από το τέλος του γ΄ μεσσηνιακού πολέμου (459 π.Χ.).'
       },
       {
@@ -1468,6 +1498,7 @@ const paragraphs = {
         lexical: L('ξύμβασις') + '= συμφωνία, συμβιβασμός ' + AR + ' σύμβαση, συμβιβασμός<br>' + L('ξύμβασιν ἔπρασσε') + '= προσπαθούσε να πετύχει συμφωνία<br>' + L('ξυγχωρέω, -ῶ') + '= συμφωνώ, συναινώ ' + AR + ' συγχώρεση<br>' + L('αἰτιώτατος') + '(υπερθ. του αἴτιος) = ο κύριος υπαίτιος ' + AR + ' αιτία, αίτιο<br>' + L('κρῖναι· κρίνω') + '= δικάζω ' + AR + ' κρίση, κριτής<br>' + L('οὐκέτι') + '= όχι πια',
         syntactic: '<strong>ξύμβασιν</strong>: αντικ. του ἔπρασσε (παρατατικός: επίμονη προσπάθεια)<br><strong>πείθει</strong>: ιστορικός ενεστώτας· αντικ. ενν. τοὺς Κερκυραίους<br><strong>ὥστε ξυγχωρῆσαι</strong>: δευτ. επιρρηματική <strong>συμπερασματική απαρεμφατική</strong> πρόταση· εισάγεται με τον συμπερασματικό σύνδεσμο ὥστε και εκφέρεται με απαρέμφατο, γιατί το αποτέλεσμα είναι <em>αναμενόμενο</em> (όχι πραγματικό) · λειτουργεί ως επιρρ. προσδ. του αποτελέσματος στο πείθει · υποκ. του ξυγχωρῆσαι: ενν. τοὺς Κερκυραίους (ετεροπροσωπία)<br><strong>ἀλλήλοις</strong>: αντικ. του ξυγχωρῆσαι (δοτ.)<br><strong>κρῖναι</strong>: τελικό απαρ., αντικ. του ξυγχωρῆσαι (ταυτοπροσωπία)<br><strong>ἄνδρας</strong>: αντικ. του κρῖναι · <strong>δέκα</strong>: επιθ. προσδ. · <strong>τοὺς αἰτιωτάτους</strong>: παράθεση στο ἄνδρας<br><strong>οἳ οὐκέτι ἔμειναν</strong>: δευτ. αναφορική προσδιοριστική στο ἄνδρας · <strong>οἵ</strong>: υποκ. του ἔμειναν',
         translation: 'Και έκανε συμφωνία και τους πείθει να συμφωνήσουν μεταξύ τους να δικάσουν δέκα άντρες, τους κύριους υπαιτίους, οι οποίοι άλλωστε δεν έμεναν πλέον (στην Κέρκυρα),',
+        align: [["ξύμβασίν ἔπρασσε", "έκανε συμφωνία"], ["πείθει", "τους πείθει"], ["ὥστε ξυγχωρῆσαι ἀλλήλοις", "να συμφωνήσουν μεταξύ τους"], ["δέκα ἄνδρας", "δέκα άντρες"], ["τοὺς αἰτιωτάτους", "τους κύριους υπαιτίους"], ["κρῖναι", "να δικάσουν"], ["οἳ οὐκέτι ἔμειναν", "οι οποίοι άλλωστε δεν έμεναν πλέον"]],
         interpretive: 'Ο Νικόστρατος ακολουθεί <strong>συμβιβαστική πολιτική</strong>· ο παρατατικός <em>ἔπρασσε</em> δηλώνει τις επίπονες και μακρές προσπάθειές του. Οι δέκα είναι οι κατ᾽ εξοχήν υπαίτιοι —όσοι πήραν μέρος στη σφαγή του βουλευτηρίου και στις μάχες· ανάμεσά τους εύλογα οι πέντε που είχαν καταδικαστεί για το κόψιμο των χαράκων (70.4). Μετά τη συμφωνία δεν έμειναν για να δικαστούν, αλλά έφυγαν — πιθανόν πριν ακόμη ο Νικόστρατος κάνει τις προτάσεις του.'
       },
       {
@@ -1475,6 +1506,7 @@ const paragraphs = {
         lexical: L('οἰκεῖν· οἰκέω, -ῶ') + '= κατοικώ, παραμένω ' + AR + ' οίκος, οικισμός<br>' + L('σπονδαί') + '= συνθήκη ειρήνης ' + AR + ' σπονδή<br>' + L('νομίζω') + '= θεωρώ ' + AR + ' νόμος, νόμισμα',
         syntactic: '<strong>τοὺς ἄλλους</strong>: υποκ. του οἰκεῖν (ετεροπροσωπία)<br><strong>οἰκεῖν</strong>: τελικό απαρ., αντικ. του ξυγχωρῆσαι<br><strong>ποιησαμένους</strong>: χρονική μτχ., συνημμένη στο τοὺς ἄλλους · <strong>σπονδάς</strong>: αντικ. της μτχ.<br><strong>πρὸς ἀλλήλους, πρὸς Ἀθηναίους</strong>: εμπρόθ. προσδ. (σχέσης)<br><strong>ὥστε... νομίζειν</strong>: δευτ. επιρρηματική <strong>συμπερασματική απαρεμφατική</strong> πρόταση (ὥστε + απαρ.: αποτέλεσμα αναμενόμενο — εδώ με απόχρωση όρου της συμφωνίας) · λειτουργεί ως επιρρ. προσδ. του αποτελέσματος στο σπονδὰς ποιησαμένους · υποκ. του νομίζειν: ενν. τοὺς ἄλλους (ταυτοπροσωπία)<br><strong>τοὺς αὐτούς</strong>: αντικ. του νομίζειν · <strong>ἐχθροὺς καὶ φίλους</strong>: <strong>κατηγορούμενο στο αντικείμενο</strong> τοὺς αὐτούς (το νομίζω, ως ρήμα δοξαστικό, παίρνει αντικείμενο και κατηγορούμενο του αντικειμένου)',
         translation: 'και οι υπόλοιποι να παραμείνουν (στην Κέρκυρα), αφού κάνουν συμφωνία μεταξύ τους και με τους Αθηναίους, ώστε να θεωρούν τους ίδιους εχθρούς και φίλους.',
+        align: [["τοὺς ἄλλους", "οι υπόλοιποι"], ["οἰκεῖν", "να παραμείνουν"], ["σπονδὰς ποιησαμένους", "αφού κάνουν συμφωνία"], ["πρὸς ἀλλήλους", "μεταξύ τους"], ["πρὸς Ἀθηναίους", "με τους Αθηναίους"], ["ὥστε", "ώστε"], ["νομίζειν", "να θεωρούν"], ["τοὺς αὐτοὺς", "τους ίδιους"], ["ἐχθροὺς καὶ φίλους", "εχθρούς και φίλους"]],
         interpretive: 'Ο Νικόστρατος με <strong>διαλλακτικότητα</strong> και διπλωματική ευστροφία προσπαθεί να συμβιβάσει τις παρατάξεις και να ισχυροποιήσει τους δεσμούς Κερκυραίων και Αθηναίων, πάντοτε με γνώμονα το συμφέρον της πατρίδας του. Οι Αθηναίοι είχαν συμφέρον να ομονοούν οι Κερκυραίοι, ώστε να έχουν ακέραιες τις δυνάμεις τους στον πόλεμο κατά των Πελοποννησίων. Ο όρος «ίδιοι εχθροί και φίλοι» μετατρέπει την αμυντική συμμαχία (ἐπιμαχία) σε <strong>πλήρη συμμαχία</strong> (ξυμμαχία).'
       },
       {
@@ -1482,6 +1514,7 @@ const paragraphs = {
         lexical: L('ἔμελλεν ἀποπλεύσεσθαι') + '= επρόκειτο να αποπλεύσει · ἀποπλέω ' + AR + ' απόπλους<br>' + L('πράξας· πράττω') + '= κάνω ' + AR + ' πράξη, πρακτικός',
         syntactic: '<strong>ὁ μέν</strong>: υποκ. του ἔμελλεν (ο Νικόστρατος)<br><strong>πράξας</strong>: χρονική μτχ., συνημμένη στο ὁ μέν · <strong>ταῦτα</strong>: αντικ. της μτχ.<br><strong>ἀποπλεύσεσθαι</strong>: τελικό απαρ. (μέλλοντα), αντικ. του ἔμελλεν (ταυτοπροσωπία)<br><strong>μὲν... δέ</strong>: αντίθεση',
         translation: 'Και εκείνος λοιπόν, αφού έκανε αυτά, επρόκειτο να αποπλεύσει.',
+        align: [["ὁ μὲν", "εκείνος λοιπόν"], ["ταῦτα πράξας", "αφού έκανε αυτά"], ["ἔμελλεν ἀποπλεύσεσθαι", "επρόκειτο να αποπλεύσει"]],
         interpretive: 'Ο Νικόστρατος θεωρεί ότι η αποστολή του ολοκληρώθηκε· η συνέχεια όμως δείχνει ότι η συμφωνία ήταν εύθραυστη.'
       },
       {
@@ -1489,6 +1522,7 @@ const paragraphs = {
         lexical: L('οἱ τοῦ δήμου προστάται') + '= οι αρχηγοί των δημοκρατικών ' + AR + ' προστάτης<br>' + L('καταλιπεῖν· καταλείπω') + '= αφήνω πίσω ' + AR + ' κατάλοιπο<br>' + L('ἐν κινήσει εἶναι') + '= ξεσηκώνομαι, κάνω κίνημα ' + AR + ' κίνηση, κίνημα<br>' + L('οἱ ἐναντίοι') + '= οι αντίπαλοι<br>' + L('ἴσας') + '(ενν. ναῦς) = ισάριθμες, δηλ. πέντε ' + AR + ' ίσος<br>' + L('πληρόω, -ῶ') + '= επανδρώνω πλοίο ' + AR + ' πλήρωμα<br>' + L('ξυμπέμπω') + '= στέλνω μαζί ' + AR + ' συμπέμπω',
         syntactic: '<strong>οἱ προστάται</strong>: υποκ. του πείθουσιν (ιστ. ενεστ.) · <strong>τοῦ δήμου</strong>: γεν. αντικειμενική<br><strong>αὐτόν</strong>: αντικ. του πείθουσιν και υποκ. του καταλιπεῖν<br><strong>καταλιπεῖν</strong>: τελικό απαρ., αντικ. του πείθουσιν (ετεροπροσωπία) · <strong>ναῦς</strong>: αντικ. · <strong>τῶν αὐτοῦ</strong> (ενν. νεῶν): γεν. διαιρετική · <strong>σφίσι</strong>: δοτ. χαριστική (πλάγια αυτοπάθεια)<br><strong>ὅπως... ὦσιν</strong>: δευτ. τελική πρόταση (υποτακτική) · <strong>οἱ ἐναντίοι</strong>: υποκ. · <strong>ἧσσόν τι</strong>: επιρρ. προσδ. ποσού · <strong>ἐν κινήσει</strong>: εμπρόθ. τρόπου (κατάστασης)<br><strong>ξυμπέμψειν</strong>: τελικό απαρ., αντικ. του πείθουσιν · υποκ.: <strong>αὐτοί</strong> (ταυτοπροσωπία, γι᾽ αυτό σε ονομαστική)<br><strong>ἴσας</strong>: αντικ. του ξυμπέμψειν · <strong>πληρώσαντες</strong>: χρονική μτχ., συνημμένη στο αὐτοί · <strong>ἐκ σφῶν αὐτῶν</strong>: εμπρόθ. προέλευσης (ευθεία αυτοπάθεια)',
         translation: 'Οι αρχηγοί όμως των δημοκρατικών τον πείθουν να αφήσει σ᾽ αυτούς πέντε πλοία από τα δικά του, ώστε να αποθαρρυνθούν οι αντίπαλοί τους να κάνουν κίνημα, και να αποστείλουν μαζί του ισάριθμα πλοία, αφού τα επανδρώσουν με δικά τους πληρώματα.',
+        align: [["οἱ τοῦ δήμου προστάται", "Οι αρχηγοί όμως των δημοκρατικών"], ["πείθουσιν αὐτὸν", "τον πείθουν"], ["καταλιπεῖν", "να αφήσει"], ["σφίσι", "σ᾽ αυτούς"], ["πέντε ναῦς", "πέντε πλοία"], ["τῶν αὐτοῦ", "από τα δικά του"], ["ὅπως ἧσσόν τι ἐν κινήσει ὦσιν", ["ώστε να αποθαρρυνθούν", "να κάνουν κίνημα"]], ["οἱ ἐναντίοι", "οι αντίπαλοί τους"], ["ἴσας", "ισάριθμα πλοία"], ["πληρώσαντες ἐκ σφῶν αὐτῶν", "αφού τα επανδρώσουν με δικά τους πληρώματα"], ["αὐτοὶ", "(οι ίδιοι) — υποκ. του ξυμπέμψειν"], ["ξυμπέμψειν", "να αποστείλουν μαζί του"]],
         interpretive: 'Εκτός από τον Πειθία, που δολοφονήθηκε, υπήρχαν και άλλοι <em>προστάται</em> (ηγετικά στελέχη) του δήμου. Οι δημοκρατικοί θεωρούν την παρουσία των αθηναϊκών πλοίων <strong>αποτρεπτικό μέσο</strong> για την επιθετικότητα των αντιπάλων τους.'
       },
       {
@@ -1496,6 +1530,7 @@ const paragraphs = {
         lexical: L('ξυνεχώρησεν· ξυγχωρέω, -ῶ') + '= συμφωνώ<br>' + L('κατέλεγον· καταλέγω') + '= καταγράφω για ναυτική υπηρεσία, στρατολογώ ' + AR + ' κατάλογος',
         syntactic: '<strong>ὁ μέν, οἱ δέ</strong>: υποκείμενα (μὲν... δέ: αντίθεση)<br><strong>τοὺς ἐχθρούς</strong>: αντικ. του κατέλεγον<br><strong>ἐς τὰς ναῦς</strong>: εμπρόθ. προσδ. σκοπού',
         translation: 'Και εκείνος συμφώνησε, αυτοί όμως στρατολογούσαν ως πληρώματα για τα καράβια τους πολιτικούς τους αντιπάλους.',
+        align: [["ὁ μὲν ξυνεχώρησεν", "εκείνος συμφώνησε"], ["οἱ δὲ", "αυτοί όμως"], ["κατέλεγον", "στρατολογούσαν ως πληρώματα"], ["ἐς τὰς ναῦς", "για τα καράβια"], ["τοὺς ἐχθροὺς", "τους πολιτικούς τους αντιπάλους"]],
         interpretive: 'Οι δημοκρατικοί προσπαθούν να καταστήσουν <strong>ακίνδυνους</strong> τους αντιπάλους τους απομακρύνοντάς τους από το νησί. Ανάλογη τακτική —την εκτόπιση των πολιτικών του αντιπάλων— ακολούθησε και ο τύραννος της Σάμου Πολυκράτης, που τους έστειλε με σαράντα τριήρεις στον Καμβύση, ζητώντας να μην τους στείλει πίσω (Ηρόδ. 3.44).'
       },
       {
@@ -1503,6 +1538,7 @@ const paragraphs = {
         lexical: L('δείσαντες· δείδω') + '= φοβούμαι ' + AR + ' δέος<br>' + L('ἀποπεμφθῶσι· ἀποπέμπω') + '= στέλνω μακριά ' + AR + ' αποπομπή<br>' + L('καθίζω ἐς τὸ ἱερόν') + '= κάθομαι ως ικέτης στο ιερό<br>' + L('οἱ Διόσκοροι') + '= Κάστορας και Πολυδεύκης',
         syntactic: '<strong>ἐκεῖνοι</strong>: υποκ. του καθίζουσιν (ιστ. ενεστ.)<br><strong>Δείσαντες</strong>: αιτιολογική μτχ., συνημμένη στο ἐκεῖνοι<br><strong>μὴ... ἀποπεμφθῶσι</strong>: δευτ. ' + F('endoiastiki', 'ενδοιαστική πρόταση') + ', αντικ. του δείσαντες (υποτακτική)<br><strong>ἐς τὰς Ἀθήνας, ἐς τὸ ἱερόν</strong>: εμπρόθ. κίνηση σε τόπο · <strong>τῶν Διοσκόρων</strong>: γεν. κτητική',
         translation: 'Επειδή όμως εκείνοι φοβήθηκαν μήπως σταλούν στην Αθήνα, κάθονταν ως ικέτες στον ναό των Διοσκούρων.',
+        align: [["Δείσαντες", ["Επειδή όμως", "φοβήθηκαν"]], ["ἐκεῖνοι", "εκείνοι"], ["μὴ ἀποπεμφθῶσι", "μήπως σταλούν"], ["ἐς τὰς Ἀθήνας", "στην Αθήνα"], ["καθίζουσιν", "κάθονταν ως ικέτες"], ["ἐς τὸ τῶν Διοσκόρων ἱερόν", "στον ναό των Διοσκούρων"]],
         interpretive: 'Μετά τα προηγούμενα, οι ολιγαρχικοί αισθάνονται εύλογα <strong>δυσπιστία και φόβο</strong> για τις προθέσεις των δημοκρατικών και των Αθηναίων, που είχαν ήδη συλλάβει τους πρέσβεις τους ως νεωτερίζοντες (72.1). Η καταφυγή στο ιερό συνιστά <strong>ικεσία</strong>: οι ικέτες θεωρούνταν πρόσωπα ιερά και απαραβίαστα. Οι Διόσκουροι λατρεύονταν ως προστάτες της Σπάρτης αλλά και των ναυτικών — φυσικό να έχουν ιερό σε μια ναυτική πόλη.'
       },
       {
@@ -1510,6 +1546,7 @@ const paragraphs = {
         lexical: L('ἀνίστη· ἀνίστημι') + '= σηκώνω · εδώ: προσπαθούσε να σηκώσει (αποπειρατικός παρατατικός) ' + AR + ' ανάσταση, ανάστημα<br>' + L('παρεμυθεῖτο· παραμυθέομαι, -οῦμαι') + '= παρηγορώ, καθησυχάζω ' + AR + ' παρηγοριά, παραμυθία',
         syntactic: '<strong>Νικόστρατος</strong>: υποκ. των ἀνίστη, παρεμυθεῖτο<br><strong>αὐτούς</strong>: αντικ. και των δύο ρημάτων<br><strong>ἀνίστη, παρεμυθεῖτο</strong>: αποπειρατικός παρατατικός',
         translation: 'Και ο Νικόστρατος προσπαθούσε να τους σηκώσει και να τους καθησυχάσει.',
+        align: [["Νικόστρατος", "ο Νικόστρατος"], ["ἀνίστη", "προσπαθούσε να τους σηκώσει"], ["παρεμυθεῖτο", "να τους καθησυχάσει"]],
         interpretive: 'Το <em>ἀνίστη</em> έχει αποπειρατική σημασία, όπως δείχνει και το «ὡς δ᾽ οὐκ ἔπειθεν». Το <em>παρεμυθεῖτο</em> δηλώνει τις προσπάθειές του να απαλλάξει τους ολιγαρχικούς από τον φόβο — δείγμα του <strong>ήπιου και μετριοπαθούς</strong> χαρακτήρα του.'
       },
       {
@@ -1517,6 +1554,7 @@ const paragraphs = {
         lexical: L('ὁπλισθείς· ὁπλίζομαι') + '= εξοπλίζομαι ' + AR + ' οπλισμός<br>' + L('πρόφασις') + '= πρόσχημα, πρόφαση<br>' + L('ὑγιές') + '= (εδώ) καλός σκοπός ' + AR + ' υγεία<br>' + L('διανοέομαι, -οῦμαι') + '= σκέφτομαι, σχεδιάζω ' + AR + ' διάνοια<br>' + L('τῇ τοῦ μὴ ξυμπλεῖν ἀπιστίᾳ') + '= με τη δυσπιστία τους να μη θέλουν να αποπλεύσουν μαζί (με τον Νικόστρατο) ' + AR + ' απιστία',
         syntactic: '<strong>Ὡς οὐκ ἔπειθεν</strong>: δευτ. αιτιολογική πρόταση (ὡς + οριστική)<br><strong>ὁ δῆμος</strong>: υποκ. του ἔλαβε (και του διέφθειραν)<br><strong>ὁπλισθείς</strong>: χρονική μτχ., συνημμένη στο ὁ δῆμος<br><strong>ἐπὶ τῇ προφάσει</strong>: εμπρόθ. προσδ. αιτίας · <strong>ταύτῃ</strong>: επιθ. προσδ.<br><strong>ὡς... διανοουμένων</strong>: αιτιολογική μτχ. (υποκειμενική αιτιολογία), ' + F('gen_apol', 'γενική απόλυτη') + ' · επεξήγηση στο προφάσει<br><strong>αὐτῶν</strong>: υποκ. της μτχ. · <strong>οὐδὲν ὑγιές</strong>: αντικ. της μτχ.<br><strong>τῇ ἀπιστίᾳ</strong>: δοτ. της αιτίας · <strong>τοῦ μὴ ξυμπλεῖν</strong>: έναρθρο απαρ., γεν. επεξηγηματική στο ἀπιστίᾳ',
         translation: 'Επειδή όμως δεν τους έπειθε, οι δημοκρατικοί, αφού οπλίστηκαν με την πρόφαση αυτή, επειδή τάχα αυτοί δεν είχαν καθόλου καλούς σκοπούς στο μυαλό τους με τη δυσπιστία τους να μη θέλουν να αποπλεύσουν μαζί (με τον Νικόστρατο),',
+        align: [["Ὡς οὐκ ἔπειθεν", "Επειδή όμως δεν τους έπειθε"], ["ὁ δῆμος", "οι δημοκρατικοί"], ["ὁπλισθεὶς", "αφού οπλίστηκαν"], ["ἐπὶ τῇ προφάσει ταύτῃ", "με την πρόφαση αυτή"], ["ὡς διανοουμένων", ["επειδή τάχα", "είχαν", "στο μυαλό τους"]], ["αὐτῶν", "αυτοί"], ["οὐδὲν ὑγιὲς", "καθόλου καλούς σκοπούς"], ["τῇ ἀπιστίᾳ", "με τη δυσπιστία τους"], ["τοῦ μὴ ξυμπλεῖν", "να μη θέλουν να αποπλεύσουν μαζί"]],
         interpretive: 'Η άρνηση των ικετών να επιβιβαστούν, μέσα σε κλίμα φόβου και <strong>αμοιβαίας καχυποψίας</strong>, οδηγεί τους δημοκρατικούς στο συμπέρασμα ότι οι αντίπαλοί τους σκέφτονται ένοπλη αντεπίθεση. Ο Θουκυδίδης όμως τονίζει με τη λέξη <em>πρόφασις</em> και με το <em>ὡς</em> (= δήθεν, τάχα) ότι πρόκειται για <strong>πρόσχημα</strong>: οι δημοκρατικοί αναζητούσαν αφορμή.'
       },
       {
@@ -1524,6 +1562,7 @@ const paragraphs = {
         lexical: L('ἐπέτυχον· ἐπιτυγχάνω τινί') + '= συναντώ κατά τύχη ' + AR + ' επιτυχία, τύχη<br>' + L('κωλύω') + '= εμποδίζω ' + AR + ' κώλυμα, κωλυσιεργία<br>' + L('διαφθείρω') + '= σκοτώνω, καταστρέφω ' + AR + ' διαφθορά',
         syntactic: '<strong>τὰ ὅπλα</strong>: αντικ. του ἔλαβε · <strong>αὐτῶν</strong>: γεν. κτητική · <strong>ἐκ τῶν οἰκιῶν</strong>: εμπρόθ. προέλευσης<br><strong>τινάς</strong>: αντικ. του διέφθειραν · <strong>αὐτῶν</strong>: γεν. διαιρετική<br><strong>οἷς ἐπέτυχον</strong>: δευτ. αναφορική προσδιοριστική στο τινάς · <strong>οἷς</strong>: αντικ. του ἐπέτυχον (δοτ.)<br><strong>ἐπέτυχον, διέφθειραν</strong>: πληθυντικός μετά το περιληπτικό ὁ δῆμος (σχήμα κατά το νοούμενο)<br><strong>εἰ μὴ... ἐκώλυσε, διέφθειραν ἄν</strong>: ' + F('ypothetikos', 'υποθετικός λόγος — αντίθετο του πραγματικού') + ' · <strong>Νικόστρατος</strong>: υποκ. του ἐκώλυσε',
         translation: 'πήραν από τα σπίτια (των εχθρών) και τα όπλα τους και θα σκότωναν μερικούς απ᾽ αυτούς που κατά τύχη συνάντησαν, αν δεν τους εμπόδιζε ο Νικόστρατος.',
+        align: [["τὰ ὅπλα αὐτῶν", "τα όπλα τους"], ["ἐκ τῶν οἰκιῶν", "από τα σπίτια"], ["ἔλαβε", "πήραν"], ["αὐτῶν τινὰς", "μερικούς απ᾽ αυτούς"], ["οἷς ἐπέτυχον", "που κατά τύχη συνάντησαν"], ["εἰ μὴ Νικόστρατος ἐκώλυσε", "αν δεν τους εμπόδιζε ο Νικόστρατος"], ["διέφθειραν ἄν", "θα σκότωναν"]],
         interpretive: 'Οι δημοκρατικοί πήγαν στα σπίτια των αντιπάλων, τους αφαίρεσαν τα όπλα και θα σκότωναν όσους έβρισκαν μπροστά τους. Η πολιτική του Νικόστρατου υπήρξε <strong>διαλλακτική</strong> και η παρέμβασή του <strong>σωτήρια</strong> για αρκετούς ολιγαρχικούς· εξηγείται και από το ότι ο ίδιος δεν είχε άμεση ανάμειξη στα πολιτικά πάθη των Κερκυραίων.'
       },
       {
@@ -1531,6 +1570,7 @@ const paragraphs = {
         lexical: L('ὁρῶντες· ὁράω, -ῶ') + '= βλέπω ' + AR + ' όραμα, όραση<br>' + L('τὸ Ἥραιον') + '= ο ναός της Ήρας<br>' + L('ἱκέτης') + '= ικέτης ' + AR + ' ικεσία, ικετεύω<br>' + L('οὐκ ἐλάσσους τετρακοσίων') + '= όχι λιγότεροι από τετρακόσιοι (λιτότητα)',
         syntactic: '<strong>οἱ ἄλλοι</strong>: υποκ. του καθίζουσιν και του γίγνονται<br><strong>Ὁρῶντες</strong>: αιτιολογική μτχ., συνημμένη στο οἱ ἄλλοι · <strong>τὰ γιγνόμενα</strong>: επιθετική μτχ., αντικ. του ὁρῶντες<br><strong>ἐς τὸ Ἥραιον</strong>: εμπρόθ. κίνηση σε τόπο<br><strong>ἱκέται</strong>: επιρρηματικό κατηγορούμενο του τρόπου στο οἱ ἄλλοι<br><strong>ἐλάσσους</strong>: κατηγορούμενο στο υποκ. (μέσω του γίγνονται) · <strong>τετρακοσίων</strong>: γεν. συγκριτική',
         translation: 'Βλέποντας τι γίνεται οι άλλοι κατέφυγαν ικέτες στο ναό της Ήρας και συγκεντρώθηκαν περισσότεροι από τετρακόσιους.',
+        align: [["Ὁρῶντες", "Βλέποντας"], ["τὰ γιγνόμενα", "τι γίνεται"], ["οἱ ἄλλοι", "οι άλλοι"], ["καθίζουσιν ἱκέται", "κατέφυγαν ικέτες"], ["ἐς τὸ Ἥραιον", "στο ναό της Ήρας"], ["γίγνονται", "συγκεντρώθηκαν"], ["οὐκ ἐλάσσους τετρακοσίων", "περισσότεροι από τετρακόσιους"]],
         interpretive: 'Το «ἄλλοι» σημαίνει <strong>και άλλοι ολιγαρχικοί</strong>, εκτός από όσους στρατολογήθηκαν για τα πλοία και όσους κατέφυγαν στο ιερό των Διοσκούρων: 400 άτομα δεν χωρούσαν σε 5 πλοία, αφού κάθε πλοίο εκτός από τους κωπηλάτες χωρούσε μόνο 42 άνδρες.'
       },
       {
@@ -1538,6 +1578,7 @@ const paragraphs = {
         lexical: L('νεωτερίσωσιν· νεωτερίζω') + '= επιχειρώ πολιτικές μεταβολές ' + AR + ' νεωτερισμός, νεωτεριστής<br>' + L('διακομίζω') + '= μεταφέρω ' + AR + ' διακομιδή<br>' + L('τὰ ἐπιτήδεια') + '= τα αναγκαία, τρόφιμα ' + AR + ' επιτήδειος<br>' + L('ἐκεῖσε') + '= εκεί (δηλ. στο νησί)<br>' + L('διεπέμπετο· διαπέμπομαι') + '= στέλνομαι ' + AR + ' πομπή, πομπός',
         syntactic: '<strong>Ὁ δῆμος</strong>: υποκ. των ἀνίστησι, διακομίζει (ιστ. ενεστ.)<br><strong>δείσας</strong>: αιτιολογική μτχ. · <strong>μή τι νεωτερίσωσιν</strong>: δευτ. ' + F('endoiastiki', 'ενδοιαστική πρόταση') + ', αντικ. του δείσας · <strong>τι</strong>: αντικ. του νεωτερίσωσιν<br><strong>πείσας</strong>: τροπική μτχ., συνημμένη στο ὁ δῆμος · <strong>αὐτούς</strong>: αντικ.<br><strong>ἐς τὴν νῆσον</strong>: εμπρόθ. κίνηση σε τόπο · <strong>τὴν πρὸ τοῦ Ἡραίου</strong>: επιθ. προσδ.<br><strong>τὰ ἐπιτήδεια</strong>: υποκ. του διεπέμπετο (' + F('attiki', 'αττική σύνταξη') + ') · <strong>αὐτοῖς</strong>: δοτ. χαριστική · <strong>ἐκεῖσε</strong>: επιρρ. προσδ. τόπου',
         translation: 'Οι δημοκρατικοί επειδή φοβήθηκαν μήπως επιχειρήσουν πολιτική μεταβολή, τους έπεισαν να σηκωθούν και τους μετέφεραν στο νησί απέναντι από το Ηραίο, και τους έστελναν εκεί ό,τι χρειάζονταν.',
+        align: [["Ὁ δῆμος", "Οι δημοκρατικοί"], ["δείσας", "επειδή φοβήθηκαν"], ["μή τι νεωτερίσωσιν", "μήπως επιχειρήσουν πολιτική μεταβολή"], ["ἀνίστησί αὐτοὺς πείσας", ["τους έπεισαν", "να σηκωθούν"]], ["διακομίζει", "τους μετέφεραν"], ["ἐς τὴν πρὸ τοῦ Ἡραίου νῆσον", "στο νησί απέναντι από το Ηραίο"], ["τὰ ἐπιτήδεια", "ό,τι χρειάζονταν"], ["ἐκεῖσε", "εκεί"], ["αὐτοῖς διεπέμπετο", "τους έστελναν"]],
         interpretive: 'Ο Θουκυδίδης φωτίζει διαδοχικά τις πράξεις όλων των παραγόντων. Το νησί είναι πιθανότατα η <strong>Πτυχία</strong>, το σημερινό <strong>Βίδο</strong> (κατ᾽ άλλους, η θέση της σημερινής πόλης, που χωριζόταν τότε από την ξηρά με κανάλι). Οι δημοκρατικοί δεν βιαιοπραγούν εναντίον των ικετών, αλλά τους <strong>απομονώνουν</strong>, ώστε να γίνουν ακίνδυνοι.'
       }
     ]
@@ -1644,6 +1685,17 @@ function renderTable() {
   const data = paragraphs[currentPara];
   if (!data) return;
   const tbody = document.getElementById('table-body');
+  const table = document.getElementById('main-table');
+  if (typeof closeSynTip === 'function') closeSynTip();
+  if (currentMode === 'syntactic') {
+    table.classList.add('syn-mode');
+    document.getElementById('syn-hint').style.display = '';
+    tbody.innerHTML = data.rows.map((row, i) => '<tr><td class="td-greek" data-i="' + i + '">' + row.greek + '</td></tr>').join('');
+    tbody.querySelectorAll('td[data-i]').forEach(td => linkSyntax(td, data.rows[+td.dataset.i]));
+    return;
+  }
+  table.classList.remove('syn-mode');
+  document.getElementById('syn-hint').style.display = 'none';
   tbody.innerHTML = data.rows.map(row => {
     var greek = row.greek;
     if (currentMode === 'lexical') {
@@ -3367,6 +3419,123 @@ function printWorksheet(s) {
   window.open(url, '_blank');
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+
+
+// ══════════════════════════════════════════════
+// ΣΥΝΤΑΚΤΙΚΑ ΜΕ ΤΑΜΠΕΛΑΚΙ: κάθε «<strong>όρος</strong>: σχόλιο» συνδέεται με τον όρο μέσα στο αρχαίο κείμενο
+// ══════════════════════════════════════════════
+function synNorm(str) {
+  return str.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/ς/g, 'σ').replace(/t/g, 'τ').replace(/k/g, 'κ').replace(/[᾽’'ʼ]/g, '');
+}
+// «<strong>Α</strong>: ... · <strong>Β</strong>: ...<br>...» → [{ term, html }]
+function parseSyntax(html) {
+  const out = [];
+  html.split(/<br\s*\/?>/i).forEach(line => {
+    // «<strong>όρος</strong>:» ή «<strong>όρος</strong> (ενν. …):»
+    const re = /<strong>(.*?)<\/strong>\s*(?:\([^)]*\)\s*)?:/g; let m; const hits = [];
+    while ((m = re.exec(line))) hits.push({ term: m[1], start: m.index });
+    if (!hits.length) { if (line.trim()) out.push({ term: '', html: line }); return; }
+    if (hits[0].start > 0 && line.slice(0, hits[0].start).replace(/[·\s]/g, '')) out.push({ term: '', html: line.slice(0, hits[0].start) });
+    hits.forEach((h, j) => {
+      const seg = line.slice(h.start, j + 1 < hits.length ? hits[j + 1].start : line.length).replace(/\s*·\s*$/, '');
+      out.push({ term: h.term.replace(/<[^>]+>/g, ''), html: seg });
+    });
+  });
+  return out;
+}
+const SYN_WORD = /[A-Za-zͰ-Ͽἀ-῿]+[᾽’'ʼ]?/g;
+// ακολουθία λέξεων μέσα στις λέξεις του κειμένου (επιτρέπονται ενδιάμεσες λέξεις έως «gap»)
+function synSeq(words, toks, gap) {
+  for (let st = 0; st < toks.length; st++) {
+    if (toks[st].w !== words[0]) continue;
+    const idxs = [st]; let pos = st, ok = true;
+    for (let k = 1; k < words.length; k++) {
+      let hit = -1;
+      for (let q = pos + 1; q <= Math.min(toks.length - 1, pos + gap + 1); q++) if (toks[q].w === words[k]) { hit = q; break; }
+      if (hit < 0) { ok = false; break; }
+      idxs.push(hit); pos = hit;
+    }
+    if (ok) return idxs;
+  }
+  return null;
+}
+function linkSyntax(td, row) {
+  const entries = parseSyntax(row.syntactic || '');
+  td._syn = entries; td._row = row;
+  // 1. λέξεις του αρχαίου κειμένου (ανά κόμβο κειμένου)
+  const toks = []; const walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT); let n;
+  while ((n = walker.nextNode())) { let m; SYN_WORD.lastIndex = 0; while ((m = SYN_WORD.exec(n.nodeValue))) toks.push({ node: n, a: m.index, b: m.index + m[0].length, w: synNorm(m[0]), e: [], al: [] }); }
+  const wordsOf = str => (str.match(SYN_WORD) || []).map(synNorm);
+  // 2. συντακτικά σχόλια → λέξεις
+  const unmatched = [];
+  entries.forEach((e, ei) => {
+    if (!e.term) { unmatched.push(ei); return; }
+    const pieces = e.term.replace(/\([^)]*\)/g, ' ').split(/\s*(?:,|\.\.\.|…)\s*/).map(x => x.trim()).filter(Boolean);
+    let found = false;
+    pieces.forEach(pc => { const w = wordsOf(pc); const hit = w.length && synSeq(w, toks, 3); if (hit) { hit.forEach(q => toks[q].e.push(ei)); found = true; } });
+    if (!found) unmatched.push(ei);
+  });
+  // 3. αντιστοιχίσεις μετάφρασης (όπου υπάρχουν) → λέξεις
+  (row.align || []).forEach((pr, ai) => { const w = wordsOf(pr[0]); const hit = w.length && synSeq(w, toks, 6); if (hit) hit.forEach(q => toks[q].al.push(ai)); });
+  // 4. περιτύλιξη (από το τέλος, για να μένουν σωστές οι θέσεις)
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const t = toks[i]; if (!t.e.length && !t.al.length) continue;
+    const mid = t.node.splitText(t.a); mid.splitText(t.b - t.a);
+    const sp = document.createElement('span'); sp.className = 'syn-w'; sp.dataset.e = t.e.join(','); sp.dataset.a = t.al.join(',');
+    mid.parentNode.insertBefore(sp, mid); sp.appendChild(mid);
+  }
+  if (unmatched.length) {
+    const more = document.createElement('span'); more.className = 'syn-more'; more.textContent = 'ℹ λοιπά';
+    more.dataset.e = unmatched.join(','); more.dataset.a = ''; td.appendChild(more);
+  }
+}
+function synEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+// η μετάφραση της πρότασης, με τονισμένα τα τμήματα που αντιστοιχούν στη λέξη
+function synTransHtml(row, aids) {
+  if (!row || !row.translation) return '';
+  const segs = [];
+  aids.forEach(ai => { const t = row.align[ai][1]; (Array.isArray(t) ? t : [t]).forEach(x => { if (x && x[0] !== '(') segs.push(x); }); });
+  let html = synEsc(row.translation);
+  // τονισμός: από το μεγαλύτερο τμήμα προς το μικρότερο, μία φορά το καθένα
+  segs.sort((x, y) => y.length - x.length).forEach(sg => {
+    const e = synEsc(sg); const i = html.indexOf(e);
+    if (i >= 0 && html.lastIndexOf('<mark', i) <= html.lastIndexOf('</mark>', i)) html = html.slice(0, i) + '<mark>' + e + '</mark>' + html.slice(i + e.length);
+  });
+  let pairs = '';
+  if (aids.length) pairs = aids.map(ai => { const pr = row.align[ai]; const t = Array.isArray(pr[1]) ? pr[1].join(' … ') : pr[1];
+    return '<div class="syn-pair"><em>' + pr[0] + '</em> <span class="syn-arr">→</span> «' + t + '»</div>'; }).join('');
+  return '<div class="syn-tr"><div class="syn-tr-h">Μετάφραση</div>' + pairs + '<div class="syn-tr-full">' + html + '</div></div>';
+}
+function closeSynTip() {
+  const tip = document.getElementById('syn-tip'); if (tip) tip.classList.remove('open');
+  document.querySelectorAll('.syn-w.on').forEach(x => x.classList.remove('on'));
+}
+document.addEventListener('click', function (ev) {
+  const w = ev.target.closest && ev.target.closest('.syn-w, .syn-more');
+  const tip = document.getElementById('syn-tip');
+  if (!w) { if (tip && !tip.contains(ev.target)) closeSynTip(); return; }
+  const td = w.closest('td'); if (!td || !td._syn) return;
+  const ids = String(w.dataset.e || '').split(',').filter(x => x !== '').map(Number);
+  const aids = String(w.dataset.a || '').split(',').filter(x => x !== '').map(Number);
+  // όλες οι εγγραφές που αφορούν τη λέξη (π.χ. λέξη που ανήκει και σε ευρύτερη φράση)
+  closeSynTip();
+  td.querySelectorAll('.syn-w').forEach(x => {
+    const on = ids.length ? x.dataset.e.split(',').includes(String(ids[0])) : x.dataset.a.split(',').includes(String(aids[0]));
+    if (on) x.classList.add('on');
+  });
+  document.getElementById('syn-tip-body').innerHTML =
+    ids.map(i => '<div class="syn-item">' + td._syn[i].html + '</div>').join('') + synTransHtml(td._row, aids);
+  tip.classList.add('open');
+  if (window.innerWidth > 700) {
+    const r = w.getBoundingClientRect(); const tw = Math.min(440, window.innerWidth - 20);
+    let left = Math.min(Math.max(10, r.left), window.innerWidth - tw - 10);
+    tip.style.left = left + 'px';
+    const th = tip.offsetHeight;
+    tip.style.top = (r.bottom + 8 + th < window.innerHeight ? r.bottom + 8 : Math.max(10, r.top - th - 8)) + 'px';
+  }
+});
+window.addEventListener('scroll', function () { if (window.innerWidth > 700) closeSynTip(); }, { passive: true });
 
 // Κινητό: η γραμμή όψεων «κολλά» ακριβώς κάτω από την κεφαλίδα
 (function () {
