@@ -2526,7 +2526,9 @@ export default function Home() {
         /* Κινητό: κυλίεται μόνο το περιεχόμενο, όχι η σελίδα — έτσι η κάτω μπάρα δεν μετακινείται ποτέ· χωρίς position:fixed, ώστε τα παράθυρα επιλογής να βγαίνουν ΠΑΝΩ από τη μπάρα */
         @media (max-width:767px){
           html,body{height:100%;overflow:hidden;}
-          .m-scroll{height:100vh;height:100lvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+          .m-scroll{height:100vh;height:100lvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
+          /* όσο είναι ανοιχτό παράθυρο επιλογής της Αρχικής, η κάτω μπάρα κρύβεται */
+          body:has(.hub-sheet) .btm-nav{visibility:hidden;}
         }
         html,body{margin:0;padding:0;background:var(--paper);overscroll-behavior:none;}
         input,textarea,select{color:var(--ink);background-color:var(--card);}
@@ -2600,7 +2602,7 @@ export default function Home() {
 
       {/* ── Bottom Bar (mobile only) ── */}
       {isMobile && (
-        <nav ref={bottomNavRef} style={{ position:'fixed', bottom:0, left:0, right:0, transform:'translateZ(0)', WebkitTransform:'translateZ(0)', height:58, background:'var(--side)', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid var(--line)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
+        <nav ref={bottomNavRef} className="btm-nav" style={{ position:'fixed', bottom:0, left:0, right:0, transform:'translateZ(0)', WebkitTransform:'translateZ(0)', height:58, background:'var(--side)', display:'flex', alignItems:'center', justifyContent:'space-around', zIndex:150, borderTop:'1px solid var(--line)', paddingBottom:'env(safe-area-inset-bottom,0)' }}>
           <button className="btm-item" onClick={() => { setActiveView('start'); setOpenFolder(null); }} style={{ color: activeView==='start'?'var(--accent)':'var(--muted)', position:'relative' }}>
             {Icon.home}<span style={{ fontSize:10 }}>Αρχική</span>
             {liveCenterCode && <span style={{ position:'absolute', top:2, right:'30%', width:8, height:8, borderRadius:'50%', background:'#16a34a', animation:'pulse-live 1.5s infinite' }} />}
