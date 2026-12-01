@@ -1574,6 +1574,37 @@ export default function Home() {
       picker.setVisible(true);
     } catch (e) { alert('Σφάλμα Picker: ' + e.message + '\n\n(Αν χρησιμοποιείς Safari, ίσως χρειάζεται να επιτρέψεις cookies τρίτων. Εναλλακτικά, χρησιμοποίησε το «Ανέβασμα αρχείου».)'); setBusy(''); }
   };
+  // ── «Οι εφαρμογές μου» → «＋ Από Drive»: επιλογή υπαρχόντων αρχείων HTML ──
+  // Με drive.file ο ΛΕΒΙΑΘΑΝ βλέπει μόνο ό,τι δημιούργησε ο ίδιος. Η επιλογή μέσω Picker
+  // δίνει πρόσβαση στο συγκεκριμένο αρχείο· μετά το καταχωρίζουμε στον φάκελο-στόχο
+  // (ρίζα «Εφαρμογές» ή ανοιχτός υποφάκελος). Το αρχείο ΔΕΝ μετακινείται στο Drive.
+  const openAppsPicker = async (targetId) => {
+    const fid = targetId || appsFolderId;
+    if (!fid || !session?.accessToken) return;
+    try {
+      setBusy('picker'); await loadPickerApi();
+      const HTML = 'text/html';
+      const appsView = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
+        .setParent(appsFolderId || 'root').setIncludeFolders(true).setSelectFolderEnabled(false)
+        .setMimeTypes('application/vnd.google-apps.folder,' + HTML).setLabel('Εφαρμογές');
+      const allView = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS).setIncludeFolders(false)
+        .setMimeTypes(HTML).setLabel('Όλα τα HTML');
+      const picker = new window.google.picker.PickerBuilder().addView(appsView).addView(allView)
+        .enableFeature(window.google.picker.Feature.MULTISELECT_ENABLED)
+        .setOAuthToken(session.accessToken)
+        .setDeveloperKey(process.env.NEXT_PUBLIC_GOOGLE_API_KEY)
+        .setAppId(process.env.NEXT_PUBLIC_GOOGLE_APP_ID)
+        .setCallback(async (data) => {
+          if (data.action === window.google.picker.Action.PICKED) {
+            const items = (data.docs || []).filter((d) => /\.html?$/i.test(d.name || '') || d.mimeType === HTML)
+              .map((d) => ({ id:d.id, name:d.name, mimeType:d.mimeType || HTML, folderId: fid }));
+            if (items.length) await registerFiles(items);
+          }
+          setBusy('');
+        }).build();
+      picker.setVisible(true);
+    } catch (e) { alert('Σφάλμα Picker: ' + e.message + '\n\n(Αν χρησιμοποιείς Safari, ίσως χρειάζεται να επιτρέψεις cookies τρίτων.)'); setBusy(''); }
+  };
   const onUpload = async (e) => {
     const list = Array.from(e.target.files || []); e.target.value = '';
     if (!list.length || !openFolder) return;
@@ -2882,6 +2913,9 @@ export default function Home() {
                   </>
                 ) : (
                 <button onClick={() => router.push(ghOpenFolder === MY_APPS && myAppsSub ? '/creator?folder=' + encodeURIComponent(myAppsSub.id) : '/creator')} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap' }} title="Δημιουργία εφαρμογής από πρότυπο">＋ Νέα εφαρμογή</button>
+                )}
+                {ghOpenFolder === MY_APPS && (
+                  <button onClick={() => openAppsPicker(myAppsSub ? myAppsSub.id : appsFolderId)} disabled={!!busy || !appsFolderId} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap', opacity:0.85 }} title="Πρόσθεσε εφαρμογές HTML που έχεις ήδη στο Google Drive">{busy === 'picker' ? '…' : (isMobile ? '📁' : '＋ Από Drive')}</button>
                 )}
                 {!(isMobile && (ghOpenFolder === MEDIA || isExt)) && <span style={{ fontSize:11, fontWeight:700, color:'var(--olive)', background:'var(--line)', padding:'4px 10px', borderRadius:999, whiteSpace:'nowrap' }}>{(ghOpenFolder === MY_APPS || ghOpenFolder === MEDIA || isExt) ? '⭐ Drive' : '⚡ GitHub'}</span>}
               </div>
