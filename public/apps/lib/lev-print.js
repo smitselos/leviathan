@@ -206,12 +206,17 @@
         })).then(function () {
           paginate(d, Math.floor((297 - mg[0] - mg[2]) * 96 / 25.4));
           var name = fileName(d);
+          // iOS: όριο μεγέθους καμβά (≈16,7 εκ. pixel). Μεγάλα φύλλα (π.χ. πολλές ερωτήσεις + σελίδες κειμένου)
+          // το ξεπερνούσαν με scale 2 και το PDF αποτύγχανε σιωπηλά → μικραίνουμε την κλίμακα όσο χρειάζεται.
+          var fullH = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight, 1);
+          var scale = Math.max(0.8, Math.min(2, Math.sqrt(15000000 / (widthPx * fullH))));
+          scale = Math.floor(scale * 100) / 100;
           // οι ρυθμίσεις φτιάχνονται με το JSON του iframe (αλλιώς το html2pdf δεν αναγνωρίζει τους πίνακες)
           var opt = w.JSON.parse(JSON.stringify({
             margin: mg,
             filename: name,
             image: { type: 'jpeg', quality: 0.95 },
-            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: widthPx, logging: false },
+            html2canvas: { scale: scale, useCORS: true, backgroundColor: '#ffffff', windowWidth: widthPx, logging: false },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
             pagebreak: { mode: [] }   // η σελιδοποίηση έγινε ήδη από την paginate()
           }));

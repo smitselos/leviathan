@@ -472,6 +472,28 @@ select.gap-in{cursor:pointer;}
 .q-instr{font-size:12px;color:var(--muted);line-height:1.4;padding:2px 0;}
 @media(min-width:641px){.q-instr{font-size:clamp(12px,1.5vw,2vh);}}
 .dc-count{font-size:10.5px;font-weight:700;color:var(--purple-light);margin-top:6px;letter-spacing:.5px;}
+/* ── Κάρτα «Κείμενα αναφοράς» (πρώτη, άλλο χρώμα) + παράθυρο ανάγνωσης ── */
+.deck-card.text-card{background:#eef5f6!important;border:1px solid #b9d3d8!important;}
+.deck-card.text-card::before{background:#2f6f7e!important;width:5px;}
+.deck-card.text-card:hover{border-color:#2f6f7e!important;}
+.deck-card.text-card .dc-num{color:#2f6f7e;opacity:.55;}
+.deck-card.text-card .dc-title,.deck-card.text-card .dc-count{color:#2f6f7e;}
+.deck-card.text-card .dc-author{color:#245866;}
+.tx-overlay{position:fixed;inset:0;background:rgba(26,22,16,.55);z-index:2100;display:none;align-items:center;justify-content:center;padding:10px;}
+.tx-overlay.active{display:flex;}
+.tx-box{background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.25);width:100%;max-width:820px;height:94vh;height:94dvh;display:flex;flex-direction:column;overflow:hidden;color:var(--ink);text-align:left;}
+.tx-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #d9e6e9;background:#eef5f6;}
+.tx-hdr h2{flex:1;margin:0;font:700 16px 'Inter',system-ui,sans-serif;color:#245866;}
+.tx-close{border:none;background:#2f6f7e;color:#fff;border-radius:8px;padding:8px 14px;font:700 14px 'Inter',system-ui,sans-serif;cursor:pointer;}
+.tx-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 22px 30px;font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.65;}
+.tx-h{font:700 13px 'Inter',system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#2f6f7e;margin:18px 0 2px;}
+.tx-h:first-child{margin-top:0;}
+.tx-t{font-weight:700;font-size:19px;margin-bottom:2px;}
+.tx-src{font-style:italic;color:var(--muted);font-size:14px;margin-bottom:10px;}
+.tx-p{text-align:justify;text-indent:1.3em;margin:0 0 8px;}
+.tx-pg{display:block;width:100%;height:auto;margin:0 0 12px;border:1px solid #e3e3e3;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.tx-msg{font:14px 'Inter',system-ui,sans-serif;color:var(--muted);padding:8px 0;}
+.tx-warn{font:14px 'Inter',system-ui,sans-serif;background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:10px 12px;color:#7a4b00;margin:8px 0;}
 
 /* ═══ Μεγαλύτερα γράμματα στη δεξιά στήλη (απαντήσεις) — περίπου +45%, μετά −10% ═══ */
 .drag-instr,.q-instr{font-size:14.58px;}
@@ -683,6 +705,13 @@ body,#startScreen,.quiz-topbar,.quiz-bottom{background:var(--cream);}
   </div>
 </div>
 
+<div class="tx-overlay" id="txOverlay" role="dialog" aria-modal="true" aria-label="Κείμενα αναφοράς">
+  <div class="tx-box">
+    <div class="tx-hdr"><h2>📄 Κείμενα αναφοράς</h2><button class="tx-close" id="txClose" type="button">✕ Κλείσιμο</button></div>
+    <div class="tx-body" id="txBody"></div>
+  </div>
+</div>
+
 <!-- ══ QUIZ ══ -->
 <div id="quizScreen">
   <div class="quiz-topbar">
@@ -844,6 +873,17 @@ document.getElementById('sSub').innerHTML=fmt(QUIZ.subtitle||'');
 document.getElementById('sCredits').textContent=LEV_COPY;
 (function buildDecks(){
   const wrap=document.getElementById('deckPick');
+  if(TEXTS.length||TEXT_FILES.length){
+    const names=[...TEXTS.map(t=>t.title||'Κείμενο'),...TEXT_FILES.map(t=>t.name||'Κείμενο')];
+    const n=names.length;
+    const c=document.createElement('div');
+    c.className='deck-card text-card'; c.id='pickTexts';
+    c.onclick=()=>openTexts();
+    c.innerHTML=`<div class="dc-num">📄</div><div class="dc-title">${n>1?'Κείμενα αναφοράς':'Κείμενο αναφοράς'}</div>`+
+      names.slice(0,3).map(x=>`<div class="dc-ktitle">${fmt(x)}</div>`).join('')+(n>3?`<div class="dc-author">+ ${n-3} ακόμη</div>`:'')+
+      `<div class="dc-sub">Διάβασε ${n>1?'τα κείμενα':'το κείμενο'} πριν από τις ερωτήσεις</div><div class="dc-count">Άνοιγμα →</div>`;
+    wrap.appendChild(c);
+  }
   DECKS.forEach((d,i)=>{
     const c=document.createElement('div');
     c.className='deck-card';
@@ -859,6 +899,43 @@ document.getElementById('sCredits').textContent=LEV_COPY;
     wrap.appendChild(c);
   });
 })();
+
+/* ═════════════════════════════════════
+   ΚΕΙΜΕΝΑ ΑΝΑΦΟΡΑΣ — παράθυρο ανάγνωσης
+   Γραμμένα κείμενα (QUIZ.texts) + σελίδες συνδεδεμένων αρχείων Βιβλιοθήκης (QUIZ.textFiles)
+   ═════════════════════════════════════ */
+let txLoaded=false;
+function closeTexts(){ document.getElementById('txOverlay').classList.remove('active'); document.body.style.overflow=''; }
+async function openTexts(){
+  const ov=document.getElementById('txOverlay'), body=document.getElementById('txBody');
+  ov.classList.add('active'); document.body.style.overflow='hidden';
+  if(txLoaded) return;
+  txLoaded=true;
+  const label=(k,total)=>total>1?'ΚΕΙΜΕΝΟ '+(k+1):'ΚΕΙΜΕΝΟ';
+  const total=TEXTS.length+TEXT_FILES.length;
+  const typedHtml=()=>TEXTS.map((t,k)=>`<div class="tx-h">${label(k,TEXTS.length)}</div>`+
+    (t.title?`<div class="tx-t">${fmt(t.title)}</div>`:'')+(t.src?`<div class="tx-src">${fmt(t.src)}</div>`:'')+
+    String(t.body).split(/\n\s*\n/).map(par=>`<p class="tx-p">${fmt(par.trim())}</p>`).join('')).join('');
+  let html=typedHtml();
+  if(TEXT_FILES.length){
+    body.innerHTML='<div class="tx-msg" id="txLoading">⏳ Φόρτωση από τη Βιβλιοθήκη…</div>';
+    const say=m=>{ const el=document.getElementById('txLoading'); if(el) el.textContent='⏳ '+m; };
+    const parts=[];
+    for(const [j,t] of TEXT_FILES.entries()){
+      const one=await textFilePagesOf([t],say);
+      parts.push(`<div class="tx-h">${label(j,TEXT_FILES.length)}</div>`+
+        (one.imgs.length?one.imgs.map(src=>`<img class="tx-pg" src="${src}" alt="${esc(t.name||'Κείμενο')}">`).join('')
+          :`<div class="tx-warn">⚠️ Δεν άνοιξε «${esc(t.name||'κείμενο')}» — ${esc((one.miss[0]||{}).why||'άγνωστο σφάλμα')}.</div>`));
+    }
+    const anyOk=parts.some(x=>x.includes('tx-pg'));
+    if(anyOk) html=parts.join('');                       // φορτώθηκε → μόνο τα αρχεία (όχι διπλό κείμενο)
+    else { html=TEXTS.length?typedHtml():parts.join(''); txLoaded=false; } // εφεδρεία: γραμμένα κείμενα· ξαναδοκιμή στο επόμενο άνοιγμα
+  }
+  body.innerHTML=html; body.scrollTop=0;
+}
+document.getElementById('txClose').onclick=closeTexts;
+document.getElementById('txOverlay').addEventListener('click',e=>{ if(e.target.id==='txOverlay') closeTexts(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('txOverlay').classList.contains('active')) closeTexts(); });
 
 /* ═════════════════════════════════════
    STATE
@@ -1633,10 +1710,11 @@ function levBusy(m){ // μικρό μήνυμα μέσα στη σελίδα (ό
   el.textContent='⏳ '+m;
 }
 const withTimeout=(pr,ms,why)=>Promise.race([pr,new Promise((_,ko)=>setTimeout(()=>ko(new Error(why)),ms))]);
-async function textFilePages(progress){
+async function textFilePages(progress){ return textFilePagesOf(TEXT_FILES,progress); }
+async function textFilePagesOf(files,progress){
   const imgs=[], miss=[];
   let lib=null;
-  for(const t of TEXT_FILES){
+  for(const t of files){
     const nm=t.name||'κείμενο';
     try{
       progress&&progress('Λήψη «'+nm+'» από τη Βιβλιοθήκη…');
@@ -1688,7 +1766,9 @@ async function printWorksheet(s){
     b.qs.forEach(q=>{ num++; const r=prQuestion(q,num,s); body+=r.html; keys.push(`<div class="pkey"><b>${num}.</b> ${r.key||'—'}</div>`); });
   });
   let textsHtml='';
-  if(TEXTS.length && document.getElementById('pmTexts')?.checked){
+  // Κανόνας: αν φορτώθηκε συνδεδεμένο αρχείο της Βιβλιοθήκης, τα γραμμένα κείμενα παραλείπονται (όχι διπλό κείμενο)·
+  // τα γραμμένα είναι η «εφεδρεία» (π.χ. μαθητής χωρίς σύνδεση στον ΛΕΒΙΑΘΑΝ).
+  if(TEXTS.length && document.getElementById('pmTexts')?.checked && !filePages.imgs.length){
     textsHtml='<div class="ptexts">'+TEXTS.map((t,k)=>
       `<div class="ptext"><div class="ptext-h">${TEXTS.length>1?'ΚΕΙΜΕΝΟ '+(k+1):'ΚΕΙΜΕΝΟ'}${t.title?' — '+fmt(t.title):''}</div>`+
       (t.src?`<div class="ptext-src">${fmt(t.src)}</div>`:'')+
@@ -1756,7 +1836,7 @@ ${s.watermark?`.watermark{position:fixed;top:50%;left:50%;transform:translate(-5
 </style></head><body>
 ${s.watermark?`<div class="watermark">${esc(s.watermarkText)}</div>`:''}
 ${filePages.miss.length?`<div class="no-print" style="font-family:sans-serif;font-size:14px;background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:12px 14px;margin:0 0 16px;color:#7a4b00">⚠️ Δεν προστέθηκε ${filePages.miss.map(m=>`«${esc(m.name)}» — ${esc(m.why)}`).join('· ')}. Το φύλλο τυπώνεται χωρίς αυτό.</div>`:''}
-${filePages.imgs.map(src=>`<div class="ptext-pg pa-page"><img src="${src}" alt="Κείμενο αναφοράς"></div>`).join('')}
+${filePages.imgs.map(src=>`<div class="ptext-pg pa-page"><img src="${src}" alt="Κείμενο αναφοράς"></div>`).join('')}${filePages.imgs.length?'<div class="pa-page" style="height:0;margin:0;padding:0"></div>':''}
 ${hdr}
 <div class="print-title">${esc(s.title)}</div>
 ${s.instructions?`<p class="print-instr">${esc(s.instructions)}</p>`:''}
