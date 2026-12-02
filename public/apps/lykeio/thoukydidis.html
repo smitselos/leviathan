@@ -1134,9 +1134,315 @@
   .pm-btn-primary:hover{background:var(--accent-d);transform:translateY(-1px)}
   .pm-btn-secondary{background:var(--border);color:var(--ink)}
   .pm-btn-secondary:hover{filter:brightness(.95)}
+
+  /* ══════════════════════════════════════════════════════════════
+     ΑΙΣΘΗΤΙΚΗ CLAUDE — πλαϊνή μπάρα (κινητό: κάτω μπάρα), χρώματα,
+     στρογγυλεμένες γωνίες, καθαρή τυπογραφία. Επικαλύπτει τα παραπάνω.
+     ══════════════════════════════════════════════════════════════ */
+  :root {
+    --bg: #faf9f5; --bg2: #ffffff; --bg3: #f0eee6; --sb-bg: #f3f1ea;
+    --border: #e3e0d6; --border-2: #d1cec2;
+    --gold: #c15f3c; --gold-light: #a24b2e; --gold-dim: #d9a58c;
+    --parchment: #1f1e1b; --parchment-dim: #3d3d3a;
+    --text: #1f1e1b; --text-dim: #6f6d66;
+    --accent-light: #5a7fa8;
+    --hover: rgba(31,30,27,0.055); --sel: rgba(193,95,60,0.10);
+    --ok: #2f6b3a; --ok-bg: #e8f1e8; --ok-bd: #7fb187;
+    --err: #a3362a; --err-bg: #fbecea; --err-bd: #e09a8f;
+    --shadow: rgba(31,30,27,0.08);
+    --sb-w: 272px; --bb-h: 0px;
+    --sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --serif: 'EB Garamond', Georgia, serif;
+  }
+  [data-theme="night"] {
+    --bg: #262624; --bg2: #30302e; --bg3: #2b2a27; --sb-bg: #1f1e1d;
+    --border: #3d3c38; --border-2: #4d4b46;
+    --gold: #d97757; --gold-light: #ec9c7f; --gold-dim: #9a5a43;
+    --parchment: #f5f3ec; --parchment-dim: #c9c6bc;
+    --text: #f5f3ec; --text-dim: #a19f96;
+    --hover: rgba(255,255,255,0.06); --sel: rgba(217,119,87,0.16);
+    --ok: #93d3a0; --ok-bg: rgba(110,180,120,0.14); --ok-bd: #4f8a5a;
+    --err: #f0a596; --err-bg: rgba(200,80,60,0.15); --err-bd: #a5574a;
+    --shadow: rgba(0,0,0,0.35);
+  }
+  body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--sel); }
+
+  /* — τυπογραφία: χωρίς κεφαλαία-Cinzel, ήπιοι τίτλοι — */
+  .home-hero h1, .para-title, .popup-title, .card-counter, .ex-num, .header-title {
+    font-family: var(--serif); letter-spacing: 0; text-transform: none;
+  }
+  .home-btn, .para-btn, .ex-btn, .mc-letter, .tf-btn, .morph-table th, .bilingual-table thead th,
+  .mode-btn, .print-btn, .card-nav-btn, .check-btn, .nav-arrow {
+    font-family: var(--sans); letter-spacing: 0; text-transform: none;
+  }
+
+  /* — κουμπιά & επιφάνειες: στρογγυλεμένα, ήπια — */
+  .home-btn, .nav-arrow, .mode-btn, .print-btn, .card-nav-btn, .check-btn, .ex-btn, .tf-btn,
+  .theme-toggle, .popup-close, .morph-close, .focus-link, .syn-more { border-radius: 8px; }
+  .mc-opt, .match-item, .open-textarea, .feedback, .mode-note { border-radius: 10px; }
+  .card-inner, .popup-box, .morph-box, .syn-tip { border-radius: 14px; }
+  .nav-arrow, .card-nav-btn, .print-btn, .home-btn {
+    background: var(--bg2); border: 1px solid var(--border); color: var(--parchment-dim);
+    font-size: 0.88rem; font-weight: 500; padding: 0.42rem 0.9rem;
+  }
+  .nav-arrow:hover:not(:disabled), .card-nav-btn:hover:not(:disabled), .print-btn:hover, .home-btn:hover {
+    background: var(--hover); border-color: var(--border-2); color: var(--text);
+  }
+  .ex-btn { background: var(--gold); color: #fff; font-size: 0.92rem; font-weight: 600; padding: 0.62rem 1.4rem; }
+  .ex-btn:hover { background: var(--gold-light); transform: none; }
+  .check-btn { background: var(--gold); color: #fff; font-size: 0.92rem; text-transform: none; letter-spacing: 0; }
+  .check-btn:hover { background: var(--gold-light); }
+
+  /* — κεφαλίδα: την αντικαθιστά η πλαϊνή μπάρα — */
+  header { display: none !important; }
+
+  /* — ΠΛΑΪΝΗ ΜΠΑΡΑ — */
+  body { padding-left: var(--sb-w); transition: padding-left .2s ease; }
+  body.sb-collapsed { padding-left: 0; }
+  .sb { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sb-w); background: var(--sb-bg);
+        border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 160;
+        padding: 0.75rem 0.6rem 0.8rem; transition: transform .22s ease; overflow: hidden; }
+  body.sb-collapsed .sb { transform: translateX(-100%); }
+  .sb-top { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; padding: 0.15rem 0.2rem 0.7rem; }
+  .sb-brand { display: flex; align-items: center; gap: 0.6rem; background: none; border: 0; cursor: pointer; text-align: left; color: var(--text); padding: 0.2rem; border-radius: 8px; min-width: 0; }
+  .sb-logo { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px; background: var(--gold); color: #fff; display: grid; place-items: center;
+             font-family: var(--serif); font-size: 1.2rem; font-weight: 500; }
+  .sb-brand b { display: block; font-family: var(--serif); font-weight: 500; font-size: 1.15rem; line-height: 1.15; }
+  .sb-brand small { display: block; font-size: 0.76rem; color: var(--text-dim); }
+  .sb-ic { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--text-dim); cursor: pointer; }
+  .sb-ic:hover { background: var(--hover); color: var(--text); }
+  .sb-ic svg, .sb-item svg, .bb-btn svg, .sb-open svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  .sb-scroll { flex: 1; overflow-y: auto; margin: 0 -0.2rem; padding: 0 0.2rem; scrollbar-width: thin; }
+  .sb-item { display: flex; align-items: center; gap: 0.6rem; width: 100%; background: none; border: 0; border-radius: 8px; cursor: pointer;
+             padding: 0.5rem 0.6rem; color: var(--parchment-dim); font: 500 0.92rem/1.3 var(--sans); text-align: left; }
+  .sb-item:hover { background: var(--hover); color: var(--text); }
+  .sb-item.active { background: var(--hover); color: var(--text); font-weight: 600; }
+  .sb-label { font-size: 0.74rem; font-weight: 600; color: var(--text-dim); padding: 1rem 0.6rem 0.35rem; }
+  .sb-ch .sb-item { align-items: flex-start; }
+  .sb-num { flex: 0 0 auto; min-width: 2.1rem; font-size: 0.78rem; font-weight: 600; color: var(--text-dim); padding-top: 0.12rem; font-variant-numeric: tabular-nums; }
+  .sb-t { flex: 1; min-width: 0; font-weight: 500; }
+  .sb-ch.active > .sb-item .sb-num { color: var(--gold); }
+  .sb-tag { display: inline-block; margin-left: 0.3rem; font-size: 0.66rem; font-weight: 600; color: var(--accent-light); border: 1px solid currentColor; border-radius: 5px; padding: 0 0.3rem; vertical-align: 1px; }
+  .sb-sub { display: none; margin: 0.1rem 0 0.35rem 2.75rem; border-left: 1px solid var(--border-2); padding-left: 0.35rem; }
+  .sb-ch.active .sb-sub { display: block; }
+  .sb-sub .sb-item { font-size: 0.86rem; padding: 0.36rem 0.55rem; font-weight: 500; }
+  .sb-foot { border-top: 1px solid var(--border); padding-top: 0.5rem; margin-top: 0.4rem; }
+  .sb-open { position: fixed; left: 12px; top: 12px; z-index: 150; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+             background: var(--bg2); color: var(--parchment-dim); display: none; place-items: center; cursor: pointer; box-shadow: 0 2px 8px var(--shadow); }
+  body.sb-collapsed .sb-open { display: grid; }
+  .sb-scrim { display: none; }
+  .bb { display: none; }
+
+  /* — ΑΡΧΙΚΗ — */
+  .home-hero { min-height: auto; justify-content: flex-start; padding: clamp(2.5rem, 8vh, 5rem) 1.5rem 3rem; background: none; }
+  .home-hero h1 { color: var(--text); font-weight: 400; font-size: clamp(2rem, 4.2vw, 2.9rem); margin-bottom: 0.35rem; }
+  .home-hero h1 .home-mark { color: var(--gold); margin-right: 0.35rem; }
+  .home-hero h2 { font-family: var(--sans); font-style: normal; font-weight: 400; font-size: 1.02rem; color: var(--text-dim); margin-bottom: 2.2rem; }
+  .home-divider { display: none; }
+  .para-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.75rem; max-width: 820px; width: 100%; margin: 0 auto 2.2rem; }
+  .para-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; text-align: left; padding: 0.95rem 1.05rem 1rem;
+              background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); min-height: 104px; }
+  .para-btn.available, .para-btn:hover, .para-btn.available:hover { color: var(--text); }
+  .para-btn.available { border-color: var(--border); }
+  .para-btn:hover, .para-btn.available:hover { border-color: var(--border-2); background: var(--bg2); transform: none; box-shadow: 0 3px 14px var(--shadow); }
+  .pc-num { font-size: 0.78rem; font-weight: 600; color: var(--gold); }
+  .pc-t { font-family: var(--serif); font-size: 1.12rem; line-height: 1.3; color: var(--text); }
+  .pc-tag { font-size: 0.72rem; font-weight: 600; color: var(--accent-light); margin-top: auto; }
+  .home-info { font-family: var(--sans); font-size: 0.92rem; max-width: 560px; color: var(--text-dim); }
+
+  /* — ΣΕΛΙΔΑ ΚΕΙΜΕΝΟΥ — */
+  .text-page { max-width: 1120px; padding: 1.6rem 2rem 3rem; }
+  .text-page-header { margin-bottom: 1.2rem; }
+  .para-title { color: var(--text); font-size: 1.55rem; font-weight: 400; }
+  .mode-bar { gap: 0.3rem; background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 0.25rem; display: flex; margin-bottom: 1.2rem; }
+  .mode-btn { background: none; border: 1px solid transparent; color: var(--text-dim); font-size: 0.9rem; font-weight: 500; padding: 0.45rem 0.95rem; }
+  .mode-btn:hover { background: var(--hover); border-color: transparent; color: var(--text); }
+  .mode-btn.active { background: var(--bg2); border-color: var(--border); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }
+  .mode-btn .sm { display: none; }
+  .mode-note { background: var(--bg3); border-left: 3px solid var(--gold); font-family: var(--sans); font-style: normal; font-size: 0.92rem; }
+  .bilingual-table { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+  .bilingual-table thead tr { background: var(--bg3); border-bottom: 0; }
+  .bilingual-table thead th { color: var(--text-dim); font-size: 0.8rem; font-weight: 600; border-bottom: 1px solid var(--border); }
+  .bilingual-table tbody tr:hover { background: transparent; }
+  .bilingual-table tbody tr + tr td { border-top: 1px solid var(--border); }
+  .td-greek { font-style: normal; }
+  .td-greek strong { color: var(--gold-light); font-weight: 600; }
+  .td-right .label { color: var(--gold); }
+  .td-right strong { color: var(--parchment); }
+  .td-right .arrow { color: var(--text-dim); }
+  .exercises-bar { gap: 0.6rem; }
+  .exercises-bar .ex-btn[onclick^="openPrintModal"] { background: var(--bg2) !important; color: var(--parchment-dim) !important; border: 1px solid var(--border) !important; margin-right: 0 !important; }
+
+  /* — συντακτικά: ήπια υπογράμμιση, έντονη μόνο στο επιλεγμένο — */
+  .syn-w { border-bottom: 1px dotted var(--border-2); }
+  .syn-w:hover { background: var(--sel); border-bottom-color: var(--gold-dim); }
+  .syn-w.on { background: var(--sel); border-bottom: 1.5px solid var(--gold); }
+  .syn-tip { border: 1px solid var(--border); border-top: 3px solid var(--gold); box-shadow: 0 12px 36px var(--shadow); }
+  .syn-tip .focus-link, .focus-link { color: var(--gold-light); background: var(--sel); border: 1px solid var(--gold-dim); }
+  .syn-tip .focus-link:hover, .focus-link:hover { background: rgba(193,95,60,0.2); border-color: var(--gold); }
+  .w-click { border-bottom: 1px dashed var(--border-2); }
+
+  /* — αναδυόμενα — */
+  .popup-overlay, .morph-overlay { background: rgba(20,20,19,0.42); backdrop-filter: blur(2px); }
+  .popup-box, .morph-box { border: 1px solid var(--border); box-shadow: 0 18px 50px rgba(0,0,0,0.22); }
+  .popup-label { color: var(--gold); }
+  .popup-title { font-size: 1.45rem; font-weight: 500; }
+  .popup-section-title { font-family: var(--sans); font-style: normal; font-weight: 600; font-size: 0.82rem; color: var(--text-dim); }
+  .popup-note, .morph-note { font-style: normal; color: var(--parchment-dim); border-left-color: var(--gold); }
+  .popup-table td:first-child, .morph-lemma, .morph-table td.hi { color: var(--gold-light); }
+  .popup-close, .morph-close { border-color: transparent; }
+  .popup-close:hover, .morph-close:hover { background: var(--hover); border-color: transparent; color: var(--text); }
+
+  /* — ΑΣΚΗΣΕΙΣ — */
+  .card-shell { height: calc(100dvh - var(--bb-h)); max-height: calc(100dvh - var(--bb-h)); }
+  .card-topbar, .card-nav { background: var(--bg); }
+  .card-counter { color: var(--text); font-size: 1.05rem; }
+  .card-progress-wrap { height: 2px; }
+  .card-progress-bar { background: var(--gold); }
+  .card-inner { border: 1px solid var(--border); border-top: 1px solid var(--border); box-shadow: 0 2px 12px var(--shadow); }
+  .ex-num { color: var(--gold); font-family: var(--sans); font-size: 0.85rem; font-weight: 600; }
+  .ex-question em { color: var(--gold-light); }
+  .mc-opt, .match-item, .tf-btn { background: var(--bg2); border: 1px solid var(--border); }
+  .mc-opt:hover, .match-item:hover { background: var(--hover); border-color: var(--border-2); }
+  .mc-letter { color: var(--text-dim); font-weight: 600; }
+  .mc-opt.correct, .tf-btn.correct, .match-item.matched { border-color: var(--ok-bd); background: var(--ok-bg); color: var(--ok); }
+  .mc-opt.wrong, .tf-btn.wrong, .match-item.wrong-match { border-color: var(--err-bd); background: var(--err-bg); color: var(--err); }
+  .match-item.selected { border-color: var(--gold); background: var(--sel); color: var(--text); }
+  .blank-input { border-bottom-color: var(--border-2); color: var(--gold-light); }
+  .blank-input.correct { border-color: var(--ok-bd); color: var(--ok); }
+  .blank-input.wrong { border-color: var(--err-bd); color: var(--err); }
+  .feedback.ok { background: var(--ok-bg); color: var(--ok); border-left: 3px solid var(--ok-bd); }
+  .feedback.err { background: var(--err-bg); color: var(--err); border-left: 3px solid var(--err-bd); }
+  .card-dot.active { background: var(--gold); }
+  .card-dot.done { background: var(--gold-dim); }
+  .open-textarea { background: var(--bg2); }
+
+  /* — ΚΙΝΗΤΟ: η πλαϊνή μπάρα γίνεται συρτάρι, πλοήγηση κάτω — */
+  @media (max-width: 860px) {
+    :root { --bb-h: calc(60px + env(safe-area-inset-bottom)); }
+    body, body.sb-collapsed { padding-left: 0; padding-bottom: var(--bb-h); }
+    .sb { transform: translateX(-100%); width: min(86vw, 320px); z-index: 190; }
+    body.drawer-open .sb { transform: none; box-shadow: 0 0 40px rgba(0,0,0,0.25); }
+    .sb-scrim { display: block; position: fixed; inset: 0; background: rgba(20,20,19,0.38); z-index: 185; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    body.drawer-open .sb-scrim { opacity: 1; pointer-events: auto; }
+    .sb-open, body.sb-collapsed .sb-open { display: none; }
+    .sb-collapse-btn { display: none; }
+    .sb .bb-only { display: grid !important; }
+    .bb { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: var(--bb-h); padding-bottom: env(safe-area-inset-bottom);
+          background: var(--bg2); border-top: 1px solid var(--border); z-index: 170; }
+    .bb-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: 0;
+              color: var(--text-dim); font: 500 0.68rem/1 var(--sans); cursor: pointer; }
+    .bb-btn svg { width: 22px; height: 22px; }
+    .bb-btn.active { color: var(--gold); }
+    .bb-btn:disabled { opacity: 0.35; }
+    .syn-tip { bottom: calc(var(--bb-h) + 8px) !important; max-height: 52vh; }
+    .home-hero { padding: 2rem 1rem 2rem; }
+    .home-hero h2 { margin-bottom: 1.5rem; }
+    .para-grid { grid-template-columns: 1fr; gap: 0.6rem; }
+    .para-btn { min-height: 0; padding: 0.85rem 1rem; }
+    .text-page { padding: 1rem 0.75rem 2rem; }
+    .para-title { font-size: 1.25rem; }
+    .text-page-header { flex-wrap: nowrap; align-items: flex-start; }
+    .para-nav .nav-arrow { padding: 0.4rem 0.65rem; font-size: 0; }
+    .para-nav .nav-arrow::before { font-size: 1rem; }
+    #btn-prev::before { content: '←'; } #btn-next::before { content: '→'; }
+    .mode-bar { position: sticky; top: 0; z-index: 50; margin: 0 -0.75rem 0.9rem; border-radius: 0; border-left: 0; border-right: 0;
+                display: grid; grid-template-columns: repeat(4, 1fr); padding: 0.3rem; overflow: visible; }
+    .mode-btn { padding: 0.5rem 0.2rem; font-size: 0.8rem; text-align: center; }
+    .mode-btn .lg { display: none; } .mode-btn .sm { display: inline; }
+    .mode-bar .mode-btn[onclick^="openPrintModal"] { display: none; }
+    .bilingual-table { border: 0; background: none; border-radius: 0; overflow: visible; }
+    .bilingual-table tbody tr { border-radius: 12px; overflow: hidden; }
+    .bilingual-table tbody tr + tr td { border-top: 0; }
+    .td-right { border-top: 1px solid var(--border) !important; }
+    .card-inner { border-radius: 12px; }
+  }
+
+  /* — πλαϊνή μπάρα μαζεμένη σε λωρίδα (μόνο υπολογιστής) — */
+  @media (min-width: 861px) {
+    body.sb-collapsed { padding-left: 60px; }
+    body.sb-collapsed .sb { transform: none; width: 60px; padding-left: 0.45rem; padding-right: 0.45rem; }
+    body.sb-collapsed .sb-brand > span:last-child, body.sb-collapsed .sb-tx, body.sb-collapsed .sb-label,
+    body.sb-collapsed .sb-t, body.sb-collapsed .sb-sub { display: none !important; }
+    body.sb-collapsed .sb-top { flex-direction: column; align-items: center; padding: 0.15rem 0 0.6rem; }
+    body.sb-collapsed .sb-brand { padding: 0; }
+    body.sb-collapsed .sb-item { justify-content: center; padding: 0.55rem 0; }
+    body.sb-collapsed .sb-scroll { margin-top: 0.6rem; border-top: 1px solid var(--border); padding-top: 0.5rem; }
+    body.sb-collapsed .sb-num { min-width: 0; padding: 0; font-size: 0.82rem; text-align: center; }
+    body.sb-collapsed .sb-ch.active > .sb-item { background: var(--sel); }
+    .sb { transition: transform .22s ease, width .2s ease; }
+  }
+  .sb-open { display: none !important; }
+
+  /* — τμήμα-τμήμα: φαίνεται ένα τμήμα του κεφαλαίου κάθε φορά — */
+  #table-body tr.seg-hide { display: none !important; }
+  .seg-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0.9rem 0 0; }
+  .seg-bar .nav-arrow { min-width: 7.5rem; }
+  .seg-mid { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; flex: 1; min-width: 0; }
+  .seg-count { font-size: 0.85rem; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .seg-dots { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center; }
+  .seg-dot { width: 8px; height: 8px; border-radius: 50%; border: 0; padding: 0; background: var(--border-2); cursor: pointer; }
+  .seg-dot.on { background: var(--gold); transform: scale(1.25); }
+  .seg-switch { display: flex; justify-content: center; margin-top: 0.7rem; }
+  .seg-all { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--bg2); border: 1px solid var(--border); border-radius: 999px;
+             color: var(--parchment-dim); font: 500 0.88rem var(--sans); padding: 0.42rem 1rem; cursor: pointer; }
+  .seg-all::before { content: '☰'; font-size: 0.85rem; color: var(--gold); }
+  .seg-all:hover { background: var(--hover); color: var(--text); border-color: var(--border-2); }
+  body.seg-full .seg-all::before { content: '◧'; }
+  body.seg-full .seg-bar { display: none; }
+  .sb-seg { display: flex; gap: 0.45rem; }
+  .sb-seg b { flex: 0 0 auto; font-weight: 600; color: var(--text-dim); min-width: 1rem; }
+  .sb-seg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); font-size: 0.95rem; }
+  .sb-sub .sb-ex { margin-top: 0.15rem; border-top: 1px dashed var(--border); border-radius: 0 0 8px 8px; }
+  @media (max-width: 860px) {
+    .seg-bar { position: sticky; bottom: calc(var(--bb-h) + 6px); background: var(--bg); padding: 0.45rem 0; z-index: 40; }
+    .seg-bar .nav-arrow { min-width: 0; font-size: 0.85rem; }
+  }
+
+  @media print {
+    body { padding: 0 !important; }
+    .sb, .bb, .sb-open, .sb-scrim, .seg-bar { display: none !important; }
+    #table-body tr.seg-hide { display: table-row !important; }
+  }
 </style>
 </head>
 <body>
+
+<!-- ΠΛΑΪΝΗ ΜΠΑΡΑ (κινητό: συρτάρι) -->
+<aside class="sb" id="sb" aria-label="Πλοήγηση">
+  <div class="sb-top">
+    <button class="sb-brand" onclick="goHome()" title="Αρχική">
+      <span class="sb-logo">Θ</span>
+      <span><b>Θουκυδίδης</b><small>Ἱστορίαι Γ΄ 70–75 · Κέρκυρα</small></span>
+    </button>
+    <button class="sb-ic sb-collapse-btn" onclick="toggleSidebar()" title="Απόκρυψη πλαϊνής μπάρας" aria-label="Απόκρυψη πλαϊνής μπάρας">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+    </button>
+    <button class="sb-ic bb-only" onclick="closeDrawer()" aria-label="Κλείσιμο" style="display:none">✕</button>
+  </div>
+  <button class="sb-item" id="sb-home" onclick="goHome()" title="Αρχική">
+    <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg><span class="sb-tx">Αρχική</span>
+  </button>
+  <div class="sb-label">Κεφάλαια</div>
+  <div class="sb-scroll"><nav id="sb-list"></nav></div>
+  <div class="sb-foot">
+    <button class="sb-item" onclick="toggleTheme()" title="Φωτεινό / σκούρο θέμα">
+      <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+      <span class="sb-tx" id="sb-theme-tx">Σκούρο θέμα</span>
+    </button>
+  </div>
+</aside>
+<div class="sb-scrim" onclick="closeDrawer()"></div>
+
+<!-- ΚΑΤΩ ΜΠΑΡΑ (μόνο κινητό) -->
+<nav class="bb" aria-label="Πλοήγηση">
+  <button class="bb-btn" id="bb-home" onclick="goHome()"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>Αρχική</button>
+  <button class="bb-btn" id="bb-chapters" onclick="openDrawer()"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/></svg>Κεφάλαια</button>
+  <button class="bb-btn" id="bb-text" onclick="showPage('text')"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Κείμενο</button>
+  <button class="bb-btn" id="bb-ex" onclick="showPage('exercises')"><svg viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/></svg>Ασκήσεις</button>
+  <button class="bb-btn" id="bb-theme" onclick="toggleTheme()"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Θέμα</button>
+</nav>
 
 <!-- HEADER -->
 <header>
@@ -1203,10 +1509,10 @@
 
     <!-- MODE SELECTOR -->
     <div class="mode-bar">
-      <button class="mode-btn active" id="mode-lexical" onclick="setMode('lexical')">Λεξιλογικά · Γραμματικά</button>
-      <button class="mode-btn" id="mode-syntactic" onclick="setMode('syntactic')">Συντακτικά</button>
-      <button class="mode-btn" id="mode-translation" onclick="setMode('translation')">Μετάφραση</button>
-      <button class="mode-btn" id="mode-interpretive" onclick="setMode('interpretive')">Ερμηνευτικά</button>
+      <button class="mode-btn active" id="mode-lexical" onclick="setMode('lexical')"><span class="lg">Λεξιλογικά · Γραμματικά</span><span class="sm">Λεξιλ.</span></button>
+      <button class="mode-btn" id="mode-syntactic" onclick="setMode('syntactic')"><span class="lg">Συντακτικά</span><span class="sm">Συντακτ.</span></button>
+      <button class="mode-btn" id="mode-translation" onclick="setMode('translation')"><span class="lg">Μετάφραση</span><span class="sm">Μετάφρ.</span></button>
+      <button class="mode-btn" id="mode-interpretive" onclick="setMode('interpretive')"><span class="lg">Ερμηνευτικά</span><span class="sm">Ερμην.</span></button>
       <button class="mode-btn" onclick="openPrintModal('translation')" title="Εκτύπωση κειμένου και μετάφρασης" style="margin-left:auto">🖨️ Εκτύπωση μετάφρασης</button>
     </div>
 
@@ -1224,6 +1530,17 @@
       </thead>
       <tbody id="table-body"></tbody>
     </table>
+
+    <div class="seg-bar" id="seg-bar">
+      <button class="nav-arrow" id="seg-prev" onclick="segNav(-1)">← Προηγούμενο</button>
+      <div class="seg-mid">
+        <div class="seg-count" id="seg-count">Τμήμα 1 / 1</div>
+        <div class="seg-dots" id="seg-dots"></div>
+
+      </div>
+      <button class="nav-arrow" id="seg-next" onclick="segNav(1)">Επόμενο →</button>
+    </div>
+    <div class="seg-switch"><button class="seg-all" id="seg-all" onclick="toggleSegAll()">Όλο το κεφάλαιο</button></div>
 
     <div class="exercises-bar">
       <button class="ex-btn" onclick="openPrintModal('translation')" style="background:var(--bg3);color:var(--parchment-dim);border:1px solid var(--border);margin-right:0.6rem">🖨️ Εκτύπωση μετάφρασης</button>
@@ -3743,6 +4060,116 @@ window.addEventListener('scroll', function () { if (window.innerWidth > 700) clo
   if (m && paragraphs[+m[1]]) { loadParagraph(+m[1]); showPage('exercises'); }
   const c = (location.hash || '').match(/ch=(\d+)/);
   if (c && paragraphs[+c[1]]) { loadParagraph(+c[1]); setMode('translation'); showPage('text'); }
+})();
+
+// ══════════════════════════════════════════════
+// ΠΛΟΗΓΗΣΗ τύπου Claude: πλαϊνή μπάρα / κάτω μπάρα
+// ══════════════════════════════════════════════
+function paraParts(n) {
+  var t = paragraphs[n].title, i = t.indexOf(' · ');
+  return { num: i > 0 ? t.slice(0, i) : '§ ' + n, name: i > 0 ? t.slice(i + 3) : t };
+}
+function goHome() { showPage('home'); closeDrawer(); }
+function openChapter(n, page) {
+  if (n !== currentPara) loadParagraph(n);
+  showPage(page || 'text');
+  closeDrawer();
+}
+function openDrawer() { document.body.classList.add('drawer-open'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); }
+function toggleSidebar() {
+  document.body.classList.toggle('sb-collapsed');
+  try { localStorage.setItem('thouk_sb', document.body.classList.contains('sb-collapsed') ? '0' : '1'); } catch (e) {}
+}
+function buildNav() {
+  var list = document.getElementById('sb-list'), grid = document.querySelector('#page-home .para-grid');
+  var sb = '', home = '';
+  PARA_LIST.forEach(function (n) {
+    var p = paraParts(n), tr = paragraphs[n].translationOnly;
+    sb += '<div class="sb-ch" data-p="' + n + '">' +
+      '<button class="sb-item" title="' + p.num + ' · ' + p.name + '" onclick="openChapter(' + n + ')"><span class="sb-num">' + p.num + '</span><span class="sb-t">' + p.name +
+      (tr ? '<span class="sb-tag">μτφρ.</span>' : '') + '</span></button>' +
+      '<div class="sb-sub">' +
+        '<button class="sb-item" data-pg="text" onclick="openChapter(' + n + ',\'text\')">Κείμενο &amp; σχόλια</button>' +
+        '<button class="sb-item" data-pg="exercises" onclick="openChapter(' + n + ',\'exercises\')">Ασκήσεις</button>' +
+      '</div></div>';
+    home += '<button class="para-btn available" onclick="openChapter(' + n + ')">' +
+      '<span class="pc-num">' + p.num + '</span><span class="pc-t">' + p.name + '</span>' +
+      (tr ? '<span class="pc-tag">Μόνο από μετάφραση</span>' : '') + '</button>';
+  });
+  if (list) list.innerHTML = sb;
+  if (grid) grid.innerHTML = home;
+}
+function syncNav() {
+  var act = document.querySelector('.page.active'), pg = act ? act.id.replace('page-', '') : 'home';
+  document.getElementById('sb-home').classList.toggle('active', pg === 'home');
+  document.querySelectorAll('.sb-ch').forEach(function (el) {
+    var on = pg !== 'home' && +el.dataset.p === currentPara;
+    el.classList.toggle('active', on);
+    el.querySelectorAll('.sb-sub .sb-item').forEach(function (b) {
+      b.classList.toggle('active', on && b.dataset.pg === pg);
+    });
+  });
+  ['home', 'text', 'ex'].forEach(function (k) {
+    var b = document.getElementById('bb-' + k);
+    if (b) b.classList.toggle('active', pg === (k === 'ex' ? 'exercises' : k));
+  });
+  var night = document.documentElement.dataset.theme === 'night';
+  var tx = document.getElementById('sb-theme-tx'); if (tx) tx.textContent = night ? 'Φωτεινό θέμα' : 'Σκούρο θέμα';
+}
+// — τμήμα-τμήμα —
+var currentSeg = 0, segFull = false;
+function segLabel(row) {
+  var t = String(row.greek).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().split(' ');
+  return t.slice(0, 4).join(' ') + (t.length > 4 ? '…' : '');
+}
+function applySegments() {
+  var rows = document.querySelectorAll('#table-body > tr'), n = rows.length;
+  if (currentSeg >= n) currentSeg = Math.max(0, n - 1);
+  rows.forEach(function (tr, i) { tr.classList.toggle('seg-hide', !segFull && i !== currentSeg); });
+  document.body.classList.toggle('seg-full', segFull);
+  document.getElementById('seg-count').textContent = 'Τμήμα ' + (currentSeg + 1) + ' / ' + n;
+  document.getElementById('seg-dots').innerHTML = Array.from({ length: n }, function (_, i) {
+    return '<button class="seg-dot' + (i === currentSeg ? ' on' : '') + '" onclick="goSeg(' + i + ')" aria-label="Τμήμα ' + (i + 1) + '"></button>';
+  }).join('');
+  document.getElementById('seg-prev').disabled = currentSeg <= 0;
+  document.getElementById('seg-next').disabled = currentSeg >= n - 1;
+  document.getElementById('seg-all').textContent = segFull ? 'Προβολή τμήμα-τμήμα' : 'Όλο το κεφάλαιο';
+}
+function goSeg(i) {
+  if (typeof closeSynTip === 'function') closeSynTip();
+  currentSeg = i; applySegments(); syncNav();
+  var t = document.getElementById('main-table');
+  if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function segNav(d) {
+  var n = document.querySelectorAll('#table-body > tr').length, i = currentSeg + d;
+  if (i >= 0 && i < n) goSeg(i);
+}
+function toggleSegAll() { segFull = !segFull; applySegments(); syncNav(); }
+function openSegment(n, i) {
+  if (n !== currentPara) loadParagraph(n);
+  segFull = false; currentSeg = i;
+  showPage('text'); applySegments(); syncNav(); closeDrawer();
+}
+document.addEventListener('keydown', function (e) {
+  var tag = (e.target && e.target.tagName) || '';
+  if (/INPUT|TEXTAREA|SELECT/.test(tag) || !document.getElementById('page-text').classList.contains('active')) return;
+  if (document.querySelector('.popup-overlay.open, .morph-overlay.open, .print-modal-overlay.active')) return;
+  if (e.key === 'ArrowRight') segNav(1); else if (e.key === 'ArrowLeft') segNav(-1);
+});
+
+(function () {
+  var _show = showPage, _load = loadParagraph, _theme = toggleTheme, _render = renderTable;
+  renderTable = function () { _render(); applySegments(); };
+  showPage = function (n) { _show(n); syncNav(); };
+  loadParagraph = function (n) { if (n !== currentPara) currentSeg = 0; _load(n); syncNav(); };
+  toggleTheme = function () { _theme(); syncNav(); };
+  buildNav();
+  applySegments();
+  try { if (localStorage.getItem('thouk_sb') === '0' && window.innerWidth > 860) document.body.classList.add('sb-collapsed'); } catch (e) {}
+  syncNav();
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
 })();
 </script>
 
