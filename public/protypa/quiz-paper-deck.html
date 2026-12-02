@@ -1605,6 +1605,7 @@ const PDFJS_V='3.11.174', PDFJS_CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.
 function loadPdfJs(){
   if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
   return new Promise((ok,ko)=>{ const sc=document.createElement('script'); sc.src=PDFJS_CDN+'pdf.min.js';
+    setTimeout(()=>ko(new Error('timeout pdf.js')),20000);
     sc.onload=()=>{ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_CDN+'pdf.worker.min.js'; ok(window.pdfjsLib);}catch(e){ko(e);} };
     sc.onerror=()=>ko(new Error('pdf.js')); document.head.appendChild(sc); });
 }
@@ -1615,23 +1616,53 @@ function pageList(spec,n){
   return ok.slice(0,6); // όριο 6 σελίδων ανά αρχείο
 }
 // Φέρνει τα συνδεδεμένα αρχεία (μέσω του ΛΕΒΙΑΘΑΝ) → σελίδες ως εικόνες. Αποτυχία = απλώς παραλείπονται.
-async function textFilePages(){
+// iPhone/iPad ως εφαρμογή αρχικής οθόνης: το φύλλο το πιάνει το /apps/lib/lev-print.js (→ PDF → Κοινοποίηση).
+// Εκεί ΔΕΝ ανοίγουμε δικό μας παράθυρο (θα άνοιγε έξω από την εφαρμογή και θα έμενε στη «Φόρτωση…»).
+const LEV_IOS_APP=(()=>{ try{
+  if(/[?&#]levpdf=1\b/.test(location.href)) return true;
+  const ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const sa=w=>{ try{ return w.navigator.standalone===true||!!(w.matchMedia&&w.matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } };
+  let st=sa(window); try{ if(!st&&window.top&&window.top!==window) st=sa(window.top); }catch(e){}
+  return ios&&st; }catch(e){ return false; } })();
+function levBusy(m){ // μικρό μήνυμα μέσα στη σελίδα (όταν δεν ανοίγουμε παράθυρο)
+  let el=document.getElementById('levBusyMsg');
+  if(m==null){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='levBusyMsg';
+    el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));z-index:2147483646;background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:12px;font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)';
+    document.body.appendChild(el); }
+  el.textContent='⏳ '+m;
+}
+const withTimeout=(pr,ms,why)=>Promise.race([pr,new Promise((_,ko)=>setTimeout(()=>ko(new Error(why)),ms))]);
+async function textFilePages(progress){
   const imgs=[], miss=[];
   let lib=null;
   for(const t of TEXT_FILES){
+    const nm=t.name||'κείμενο';
     try{
-      const r=await fetch('/api/file/'+encodeURIComponent(t.id),{credentials:'same-origin'});
-      if(!r.ok||!/pdf/i.test(r.headers.get('content-type')||'')) throw new Error('HTTP '+r.status);
-      lib=lib||await loadPdfJs();
-      const pdf=await lib.getDocument({data:new Uint8Array(await r.arrayBuffer())}).promise;
-      for(const k of pageList(t.pages,pdf.numPages)){
+      progress&&progress('Λήψη «'+nm+'» από τη Βιβλιοθήκη…');
+      const ac=new AbortController(); const tm=setTimeout(()=>ac.abort(),30000);
+      let r;
+      try{ r=await fetch('/api/file/'+encodeURIComponent(t.id),{credentials:'same-origin',signal:ac.signal}); }
+      catch(e){ throw new Error(e.name==='AbortError'?'η λήψη άργησε πολύ (πάνω από 30″)':'δεν υπάρχει σύνδεση με τον ΛΕΒΙΑΘΑΝ'); }
+      finally{ clearTimeout(tm); }
+      if(r.status===401||r.status===403) throw new Error('χρειάζεται να ανοίξεις την εφαρμογή μέσα από τον ΛΕΒΙΑΘΑΝ, συνδεδεμένος');
+      if(r.status===413||r.status===500) throw new Error('το αρχείο είναι πιθανόν πολύ μεγάλο (όριο ≈ 4 MB) ή δεν βρέθηκε');
+      if(!r.ok) throw new Error('σφάλμα διακομιστή ('+r.status+')');
+      if(!/pdf/i.test(r.headers.get('content-type')||'')) throw new Error('δεν είναι PDF ή έγγραφο που μετατρέπεται σε PDF');
+      const buf=new Uint8Array(await withTimeout(r.arrayBuffer(),30000,'η λήψη άργησε πολύ'));
+      progress&&progress('Προετοιμασία σελίδων «'+nm+'»…');
+      lib=lib||await loadPdfJs().catch(()=>{ throw new Error('δεν φορτώθηκε το εργαλείο PDF (έλεγξε τη σύνδεση στο διαδίκτυο)'); });
+      const pdf=await withTimeout(lib.getDocument({data:buf}).promise,30000,'το PDF δεν άνοιξε');
+      const list=pageList(t.pages,pdf.numPages);
+      for(const [ix,k] of list.entries()){
+        progress&&progress('«'+nm+'»: σελίδα '+(ix+1)+' από '+list.length+'…');
         const pg=await pdf.getPage(k), vp=pg.getViewport({scale:2});
         const cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height;
         const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
         await pg.render({canvasContext:cx,viewport:vp}).promise;
         imgs.push(cv.toDataURL('image/jpeg',0.88));
       }
-    }catch(e){ miss.push(t.name||t.id); }
+    }catch(e){ miss.push({name:nm, why:(e&&e.message)||'άγνωστο σφάλμα'}); }
   }
   return {imgs,miss};
 }
@@ -1640,10 +1671,13 @@ async function printWorksheet(s){
   const wantFiles=TEXT_FILES.length && document.getElementById('pmTexts')?.checked;
   let pw=null, filePages={imgs:[],miss:[]};
   if(wantFiles){
-    pw=window.open('','_blank');
-    try{ pw&&pw.document.write('<p style="font:16px sans-serif;padding:30px;color:#555">Φόρτωση κειμένων από τη Βιβλιοθήκη…</p>'); }catch(e){}
-    filePages=await textFilePages();
-    if(filePages.miss.length&&!filePages.imgs.length) alert('Δεν ήταν δυνατή η φόρτωση του κειμένου από τη Βιβλιοθήκη (λειτουργεί μόνο όταν η εφαρμογή ανοίγει μέσα από τον ΛΕΒΙΑΘΑΝ). Το φύλλο θα τυπωθεί χωρίς αυτό.');
+    pw=LEV_IOS_APP?null:window.open('','_blank');
+    const say=LEV_IOS_APP?levBusy:(m)=>{ try{ if(pw&&!pw.closed){ pw.document.title='Φόρτωση…'; pw.document.body.innerHTML='<p style="font:16px sans-serif;padding:30px;color:#555">⏳ '+esc(m)+'</p>'; } }catch(e){} };
+    try{ pw&&pw.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body></body></html>'); pw&&pw.document.close(); }catch(e){}
+    say('Φόρτωση κειμένων από τη Βιβλιοθήκη…');
+    filePages=await textFilePages(say);
+    if(LEV_IOS_APP){ levBusy(null);
+      if(filePages.miss.length) alert('Δεν προστέθηκε: '+filePages.miss.map(m=>'«'+m.name+'» — '+m.why).join(' · ')+'.\nΤο φύλλο θα τυπωθεί χωρίς αυτό.'); }
   }
   // Ερωτήσεις των επιλεγμένων ενοτήτων
   let blocks=s.decks.map(i=>({d:DECKS[i],i,qs:DECKS[i].qs.slice()}));
@@ -1721,7 +1755,8 @@ ${tight?`.hdr-table{margin-bottom:4px}.hdr-table td{padding:1px 0}.hdr-line{marg
 ${s.watermark?`.watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);font-size:80pt;font-weight:900;color:${s.watermarkColor};opacity:${s.watermarkOpacity};white-space:nowrap;pointer-events:none;z-index:9999;letter-spacing:8px}`:''}
 </style></head><body>
 ${s.watermark?`<div class="watermark">${esc(s.watermarkText)}</div>`:''}
-${filePages.imgs.map(src=>`<div class="ptext-pg"><img src="${src}" alt="Κείμενο αναφοράς"></div>`).join('')}
+${filePages.miss.length?`<div class="no-print" style="font-family:sans-serif;font-size:14px;background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:12px 14px;margin:0 0 16px;color:#7a4b00">⚠️ Δεν προστέθηκε ${filePages.miss.map(m=>`«${esc(m.name)}» — ${esc(m.why)}`).join('· ')}. Το φύλλο τυπώνεται χωρίς αυτό.</div>`:''}
+${filePages.imgs.map(src=>`<div class="ptext-pg pa-page"><img src="${src}" alt="Κείμενο αναφοράς"></div>`).join('')}
 ${hdr}
 <div class="print-title">${esc(s.title)}</div>
 ${s.instructions?`<p class="print-instr">${esc(s.instructions)}</p>`:''}
@@ -1731,6 +1766,7 @@ ${body}
 ${s.key?`<div class="pkey-page"><div class="print-title">${esc(s.title)} — Λύσεις</div>${keys.join('')}</div>`:''}
 <button class="no-print" onclick="setTimeout(function(){window.print()},300)" style="position:fixed;top:20px;right:20px;padding:12px 24px;font-size:15px;background:#C15F3C;color:#fff;border:none;border-radius:8px;cursor:pointer;font-family:sans-serif">🖨️ Εκτύπωση / PDF</button>
 </body></html>`;
+  if(pw&&!pw.closed){ try{ pw.document.open(); pw.document.write(html); pw.document.close(); return; }catch(e){} }
   const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
   const w=pw&&!pw.closed?(pw.location.href=url,pw):window.open(url,'_blank');
   if(!w){ const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
