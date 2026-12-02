@@ -1395,6 +1395,18 @@
   .sb-seg b { flex: 0 0 auto; font-weight: 600; color: var(--text-dim); min-width: 1rem; }
   .sb-seg span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); font-size: 0.95rem; }
   .sb-sub .sb-ex { margin-top: 0.15rem; border-top: 1px dashed var(--border); border-radius: 0 0 8px 8px; }
+  /* σύρσιμο: κίνηση του τμήματος */
+  #table-body tr.seg-in-l { animation: segInL .22s ease; }
+  #table-body tr.seg-in-r { animation: segInR .22s ease; }
+  @keyframes segInL { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+  @keyframes segInR { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+  #main-table { touch-action: pan-y; }
+  .seg-swipe { display: none; font-size: 0.78rem; color: var(--text-dim); }
+  /* οθόνες αφής: αλλαγή με σύρσιμο — χωρίς κουμπιά Προηγ./Επόμ. */
+  @media (pointer: coarse) {
+    .seg-bar .nav-arrow { display: none; }
+    .seg-swipe { display: block; }
+  }
   @media (max-width: 860px) {
     .seg-bar { position: sticky; bottom: calc(var(--bb-h) + 6px); background: var(--bg); padding: 0.45rem 0; z-index: 40; }
     .seg-bar .nav-arrow { min-width: 0; font-size: 0.85rem; }
@@ -1536,6 +1548,7 @@
       <div class="seg-mid">
         <div class="seg-count" id="seg-count">Τμήμα 1 / 1</div>
         <div class="seg-dots" id="seg-dots"></div>
+        <div class="seg-swipe">Σύρετε το κείμενο ← → για το επόμενο τμήμα</div>
 
       </div>
       <button class="nav-arrow" id="seg-next" onclick="segNav(1)">Επόμενο →</button>
@@ -4138,7 +4151,10 @@ function applySegments() {
 }
 function goSeg(i) {
   if (typeof closeSynTip === 'function') closeSynTip();
+  var dir = i > currentSeg ? 'l' : 'r';
   currentSeg = i; applySegments(); syncNav();
+  var tr = document.querySelectorAll('#table-body > tr')[i];
+  if (tr && !segFull) { tr.classList.remove('seg-in-l', 'seg-in-r'); void tr.offsetWidth; tr.classList.add('seg-in-' + dir); }
   var t = document.getElementById('main-table');
   if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
@@ -4152,6 +4168,22 @@ function openSegment(n, i) {
   segFull = false; currentSeg = i;
   showPage('text'); applySegments(); syncNav(); closeDrawer();
 }
+// σύρσιμο δεξιά-αριστερά πάνω στο κείμενο
+(function () {
+  var x0 = null, y0 = 0, t0 = 0;
+  var el = document.getElementById('main-table');
+  el.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+  }, { passive: true });
+  el.addEventListener('touchend', function (e) {
+    if (x0 === null || segFull) return;
+    var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy) && Date.now() - t0 < 800) segNav(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+
 document.addEventListener('keydown', function (e) {
   var tag = (e.target && e.target.tagName) || '';
   if (/INPUT|TEXTAREA|SELECT/.test(tag) || !document.getElementById('page-text').classList.contains('active')) return;
