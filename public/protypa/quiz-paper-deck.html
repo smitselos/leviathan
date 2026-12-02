@@ -1730,7 +1730,7 @@ function pageList(spec,n){
   return ok.slice(0,6); // όριο 6 σελίδων ανά αρχείο
 }
 // Φέρνει τα συνδεδεμένα αρχεία (μέσω του ΛΕΒΙΑΘΑΝ) → σελίδες ως εικόνες. Αποτυχία = απλώς παραλείπονται.
-// iPhone/iPad ως εφαρμογή αρχικής οθόνης: το φύλλο το πιάνει το /apps/lib/lev-print.js (→ PDF → Κοινοποίηση).
+// iPhone/iPad ως εφαρμογή αρχικής οθόνης: το φύλλο το πιάνει ο μηχανισμός εκτύπωσης iOS του ΛΕΒΙΑΘΑΝ (→ PDF → Κοινοποίηση).
 // Εκεί ΔΕΝ ανοίγουμε δικό μας παράθυρο (θα άνοιγε έξω από την εφαρμογή και θα έμενε στη «Φόρτωση…»).
 const LEV_IOS_APP=(()=>{ try{
   if(/[?&#]levpdf=1\b/.test(location.href)) return true;
@@ -1879,7 +1879,7 @@ ${s.key?`<div class="pkey-page"><div class="print-title">${esc(s.title)} — Λ�
   if(pw&&!pw.closed){ try{ pw.document.open(); pw.document.write(html); pw.document.close(); return; }catch(e){} }
   const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
   const w=pw&&!pw.closed?(pw.location.href=url,pw):window.open(url,'_blank');
-  if(!w&&LEV_IOS_APP){ location.href=url; return; } // iPhone χωρίς lev-print: το φύλλο στην ίδια καρτέλα (Κοινοποίηση → Εκτύπωση)
+  if(!w&&LEV_IOS_APP){ location.href=url; return; } // iPhone χωρίς τον μηχανισμό iOS: το φύλλο στην ίδια καρτέλα (Κοινοποίηση → Εκτύπωση)
   if(!w){ const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
