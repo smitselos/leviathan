@@ -24,7 +24,11 @@
   var standalone = isStandalone(window);
   try { if (!standalone && window.top && window.top !== window) standalone = isStandalone(window.top); } catch (e) {}
   var force = /[?&#]levpdf=1\b/.test(location.href);
-  if (!force && !(ios && standalone)) return;
+  // iPhone/iPad: ΠΑΝΤΑ μέσω PDF → Κοινοποίηση → Εκτύπωση (όχι μόνο στην εφαρμογή αρχικής οθόνης).
+  // Το «Άνοιγμα» μέσα από την εφαρμογή ανοίγει ενσωματωμένο Safari (όχι standalone), όπου το window.print()
+  // στο φύλλο blob: δεν δείχνει πλαίσιο εκτύπωσης· και το Safari παγώνει τις κρυφές καρτέλες.
+  if (!force && !ios) return;
+  window.__levPrint = true;   // τα πρότυπα το ελέγχουν: εκτύπωση χωρίς δεύτερη καρτέλα
 
   var cur = document.currentScript && document.currentScript.src;
   var LIB = (cur ? cur.replace(/[^\/]*$/, '') : '/apps/lib/') + 'html2pdf.bundle.min.js';

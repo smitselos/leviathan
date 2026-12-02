@@ -758,6 +758,7 @@ body,#startScreen,.quiz-topbar,.quiz-bottom{background:var(--cream);}
       <div class="pm-links"><a id="pmAll">Όλες</a><a id="pmNone">Καμία</a></div>
       <div class="pm-sum" id="pmSum"></div>
       <div class="pm-toggle-row" id="pmTextsRow" style="margin-top:8px;display:none"><label for="pmTexts">Κείμενο/κείμενα αναφοράς πριν από τις ερωτήσεις</label><label class="pm-switch"><input type="checkbox" id="pmTexts" checked><span class="pm-slider"></span></label></div>
+      <div id="pmTextsStatus" style="display:none;font-size:12.5px;line-height:1.45;margin:4px 2px 0;color:#2f6f7e"></div>
       <div class="pm-toggle-row" style="margin-top:8px"><label for="pmDeckHead">Τίτλος ενότητας πριν από τις ερωτήσεις της</label><label class="pm-switch"><input type="checkbox" id="pmDeckHead" checked><span class="pm-slider"></span></label></div>
       <div class="pm-toggle-row"><label for="pmShuffle">Ανακάτεμα σειράς ερωτήσεων</label><label class="pm-switch"><input type="checkbox" id="pmShuffle"><span class="pm-slider"></span></label></div>
       <div class="pm-toggle-row"><label for="pmKey">Λύσεις σε ξεχωριστή σελίδα στο τέλος</label><label class="pm-switch"><input type="checkbox" id="pmKey"><span class="pm-slider"></span></label></div>
@@ -919,14 +920,11 @@ async function openTexts(){
   let html=typedHtml();
   if(TEXT_FILES.length){
     body.innerHTML='<div class="tx-msg" id="txLoading">⏳ Φόρτωση από τη Βιβλιοθήκη…</div>';
-    const say=m=>{ const el=document.getElementById('txLoading'); if(el) el.textContent='⏳ '+m; };
-    const parts=[];
-    for(const [j,t] of TEXT_FILES.entries()){
-      const one=await textFilePagesOf([t],say);
-      parts.push(`<div class="tx-h">${label(j,TEXT_FILES.length)}</div>`+
-        (one.imgs.length?one.imgs.map(src=>`<img class="tx-pg" src="${src}" alt="${esc(t.name||'Κείμενο')}">`).join('')
-          :`<div class="tx-warn">⚠️ Δεν άνοιξε «${esc(t.name||'κείμενο')}» — ${esc((one.miss[0]||{}).why||'άγνωστο σφάλμα')}.</div>`));
-    }
+    if(!TXP_RES) TXP_SAY=m=>{ const el=document.getElementById('txLoading'); if(el) el.textContent='⏳ '+m; };
+    const res=await prepTexts(); TXP_SAY=null;
+    const parts=res.per.map((x,j)=>`<div class="tx-h">${label(j,TEXT_FILES.length)}</div>`+
+      (x.imgs.length?x.imgs.map(src=>`<img class="tx-pg" src="${src}" alt="${esc(x.t.name||'Κείμενο')}">`).join('')
+        :`<div class="tx-warn">⚠️ Δεν άνοιξε «${esc(x.t.name||'κείμενο')}» — ${esc(x.why||'άγνωστο σφάλμα')}.</div>`));
     const anyOk=parts.some(x=>x.includes('tx-pg'));
     if(anyOk) html=parts.join('');                       // φορτώθηκε → μόνο τα αρχεία (όχι διπλό κείμενο)
     else { html=TEXTS.length?typedHtml():parts.join(''); txLoaded=false; } // εφεδρεία: γραμμένα κείμενα· ξαναδοκιμή στο επόμενο άνοιγμα
@@ -1586,11 +1584,48 @@ function finishQuestion(ok,q,container,autoFix){
    ═════════════════════════════════════ */
 const PR_LET='ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';
 const $pm=id=>document.getElementById(id);
+// ── Κείμενα Βιβλιοθήκης: ετοιμάζονται ΜΙΑ φορά, μόλις ανοίξει το παράθυρο εκτύπωσης (ή η κάρτα ανάγνωσης).
+// Έτσι, όταν πατηθεί «Εκτύπωση», όλα είναι έτοιμα και το φύλλο ανοίγει αμέσως — καμία επεξεργασία σε κρυφή
+// καρτέλα (το Safari του iPhone την πάγωνε· το Chrome του Android την επιβραδύνει).
+let TXP=null, TXP_RES=null, TXP_LAST=null, TXP_SAY=null;
+function prepTexts(){
+  if(TXP_RES) return Promise.resolve(TXP_RES);
+  if(!TXP){
+    TXP=(async()=>{
+      const per=[], imgs=[], miss=[];
+      for(const t of TEXT_FILES){
+        const r=await textFilePagesOf([t],m=>TXP_SAY&&TXP_SAY(m));
+        per.push({t,imgs:r.imgs,why:(r.miss[0]||{}).why||''}); imgs.push(...r.imgs); miss.push(...r.miss);
+      }
+      const res={imgs,miss,per}; TXP_LAST=res;
+      if(imgs.length) TXP_RES=res; else TXP=null;   // τίποτα δεν φορτώθηκε → νέα προσπάθεια στο επόμενο άνοιγμα
+      return res;
+    })();
+  }
+  return TXP;
+}
+let PR_LOADING=false;
+function prTextsMsg(r){
+  if(r.imgs.length) return '✓ Κείμενα έτοιμα ('+r.imgs.length+(r.imgs.length===1?' σελίδα':' σελίδες')+')'+
+    (r.miss.length?' · ⚠️ χωρίς '+r.miss.map(m=>'«'+m.name+'»').join(', '):'');
+  return '⚠️ Δεν φορτώθηκε: '+r.miss.map(m=>'«'+m.name+'» — '+m.why).join(' · ')+'. '+
+    (TEXTS.length?'Θα τυπωθούν τα γραμμένα κείμενα.':'Το φύλλο θα τυπωθεί χωρίς αυτό.');
+}
+function prTexts(){
+  const st=$pm('pmTextsStatus'); if(!st) return;
+  const on=!!(TEXT_FILES.length && $pm('pmTexts').checked);
+  st.style.display=on?'':'none';
+  if(!on){ PR_LOADING=false; prSum(); return; }
+  if(TXP_RES){ PR_LOADING=false; st.textContent=prTextsMsg(TXP_RES); prSum(); return; }
+  PR_LOADING=true; st.textContent='⏳ Προετοιμασία κειμένων από τη Βιβλιοθήκη…'; prSum();
+  TXP_SAY=m=>{ st.textContent='⏳ '+m; };
+  prepTexts().then(r=>{ TXP_SAY=null; PR_LOADING=false; st.textContent=prTextsMsg(r); prSum(); });
+}
 function openPrintModal(){
   const box=$pm('pmDecks');
   box.innerHTML=DECKS.map((d,i)=>`<label class="pm-deck"><input type="checkbox" value="${i}"${PR_SEL.has(i)?' checked':''}><span><b>${String(i+1).padStart(2,'0')}</b> ${esc(d.label||('Ενότητα '+(i+1)))}${d.ktitle?' — <i>'+fmt(d.ktitle)+'</i>':''}</span><small>${d.qs.length} ερ.</small></label>`).join('');
   if(!$pm('pmTitle').dataset.set){ $pm('pmTitle').value=(QUIZ.title||'ΑΣΚΗΣΗ'); $pm('pmTitle').dataset.set='1'; }
-  prSum();
+  prSum(); prTexts();
   $pm('printModalOverlay').classList.add('active');
 }
 let PR_SEL=new Set(); // καμία προεπιλεγμένη ενότητα· η επιλογή κρατιέται όσο είναι ανοιχτή η σελίδα
@@ -1598,7 +1633,8 @@ function prPicked(){ return [...$pm('pmDecks').querySelectorAll('input:checked')
 function prSum(){
   const p=prPicked(), n=p.reduce((s,i)=>s+DECKS[i].qs.length,0);
   $pm('pmSum').textContent=p.length?`Επιλέχθηκ${p.length===1?'ε 1 ενότητα':'αν '+p.length+' ενότητες'} · ${n} ερωτήσεις`:'Διάλεξε τουλάχιστον μία ενότητα.';
-  $pm('pmPrint').disabled=!p.length;
+  $pm('pmPrint').disabled=!p.length||PR_LOADING;
+  $pm('pmPrint').textContent=PR_LOADING?'⏳ Προετοιμασία…':'🖨️ Εκτύπωση';
 }
 function closePrintModal(){ $pm('printModalOverlay').classList.remove('active'); }
 (function initPrintModal(){
@@ -1612,6 +1648,7 @@ function closePrintModal(){ $pm('printModalOverlay').classList.remove('active');
   $pm('pmNone').onclick=()=>{ $pm('pmDecks').querySelectorAll('input').forEach(x=>x.checked=false); PR_SEL=new Set(); prSum(); };
   $pm('pmShowLines').onchange=function(){ $pm('pmLinesCountRow').style.display=this.checked?'block':'none'; };
   $pm('pmWatermarkOn').onchange=function(){ $pm('pmWatermarkRow').style.display=this.checked?'block':'none'; };
+  $pm('pmTexts').addEventListener('change',prTexts);
   $pm('pmPrint').onclick=()=>{ const s=collectPrintSettings(); if(!s.decks.length) return; closePrintModal(); printWorksheet(s); };
 })();
 function collectPrintSettings(){
@@ -1699,8 +1736,9 @@ const LEV_IOS_APP=(()=>{ try{
   if(/[?&#]levpdf=1\b/.test(location.href)) return true;
   const ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const sa=w=>{ try{ return w.navigator.standalone===true||!!(w.matchMedia&&w.matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } };
-  let st=sa(window); try{ if(!st&&window.top&&window.top!==window) st=sa(window.top); }catch(e){}
-  return ios&&st; }catch(e){ return false; } })();
+  // ΟΛΑ τα iPhone/iPad (Safari, ενσωματωμένο Safari, εφαρμογή αρχικής οθόνης): χωρίς δεύτερη καρτέλα —
+  // το Safari παγώνει την κρυφή καρτέλα του κουίζ και η προετοιμασία των σελίδων σταματούσε στη «σελίδα 1».
+  return ios || !!window.__levPrint; }catch(e){ return false; } })();
 function levBusy(m){ // μικρό μήνυμα μέσα στη σελίδα (όταν δεν ανοίγουμε παράθυρο)
   let el=document.getElementById('levBusyMsg');
   if(m==null){ if(el) el.remove(); return; }
@@ -1737,7 +1775,7 @@ async function textFilePagesOf(files,progress){
         const pg=await pdf.getPage(k), vp=pg.getViewport({scale:2});
         const cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height;
         const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
-        await pg.render({canvasContext:cx,viewport:vp}).promise;
+        await withTimeout(pg.render({canvasContext:cx,viewport:vp}).promise,30000,'η προετοιμασία της σελίδας άργησε πολύ');
         imgs.push(cv.toDataURL('image/jpeg',0.88));
       }
     }catch(e){ miss.push({name:nm, why:(e&&e.message)||'άγνωστο σφάλμα'}); }
@@ -1745,18 +1783,10 @@ async function textFilePagesOf(files,progress){
   return {imgs,miss};
 }
 async function printWorksheet(s){
-  // Συνδεδεμένα αρχεία: το παράθυρο ανοίγει ΑΜΕΣΩΣ (αλλιώς ο browser το μπλοκάρει), γεμίζει μετά
+  // Τα κείμενα ετοιμάστηκαν ήδη στο παράθυρο ρυθμίσεων (prTexts) → κανένα await εδώ: το φύλλο ανοίγει
+  // ΜΕΣΑ στο πάτημα του κουμπιού (δεν μπλοκάρεται ως αναδυόμενο, δεν δουλεύει τίποτα σε κρυφή καρτέλα).
   const wantFiles=TEXT_FILES.length && document.getElementById('pmTexts')?.checked;
-  let pw=null, filePages={imgs:[],miss:[]};
-  if(wantFiles){
-    pw=LEV_IOS_APP?null:window.open('','_blank');
-    const say=LEV_IOS_APP?levBusy:(m)=>{ try{ if(pw&&!pw.closed){ pw.document.title='Φόρτωση…'; pw.document.body.innerHTML='<p style="font:16px sans-serif;padding:30px;color:#555">⏳ '+esc(m)+'</p>'; } }catch(e){} };
-    try{ pw&&pw.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body></body></html>'); pw&&pw.document.close(); }catch(e){}
-    say('Φόρτωση κειμένων από τη Βιβλιοθήκη…');
-    filePages=await textFilePages(say);
-    if(LEV_IOS_APP){ levBusy(null);
-      if(filePages.miss.length) alert('Δεν προστέθηκε: '+filePages.miss.map(m=>'«'+m.name+'» — '+m.why).join(' · ')+'.\nΤο φύλλο θα τυπωθεί χωρίς αυτό.'); }
-  }
+  const pw=null, filePages=(wantFiles&&TXP_LAST)?TXP_LAST:{imgs:[],miss:[]};
   // Ερωτήσεις των επιλεγμένων ενοτήτων
   let blocks=s.decks.map(i=>({d:DECKS[i],i,qs:DECKS[i].qs.slice()}));
   if(s.shuffle){ const all=shuffle(blocks.flatMap(b=>b.qs)); blocks=[{d:null,qs:all}]; }
@@ -1849,6 +1879,7 @@ ${s.key?`<div class="pkey-page"><div class="print-title">${esc(s.title)} — Λ�
   if(pw&&!pw.closed){ try{ pw.document.open(); pw.document.write(html); pw.document.close(); return; }catch(e){} }
   const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
   const w=pw&&!pw.closed?(pw.location.href=url,pw):window.open(url,'_blank');
+  if(!w&&LEV_IOS_APP){ location.href=url; return; } // iPhone χωρίς lev-print: το φύλλο στην ίδια καρτέλα (Κοινοποίηση → Εκτύπωση)
   if(!w){ const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
