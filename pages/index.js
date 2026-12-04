@@ -13,6 +13,15 @@ const PALETTE = {
   mustard: { bg:'var(--sageSoft)', bgSoft:'var(--sageFaint)', accent:'var(--sageLine)', text:'var(--ink)', deep:'var(--sage)' },
 };
 const TONES = ['cream', 'peach', 'mustard'];
+// Χρωματιστές κάρτες εφαρμογών: σταθερό χρώμα ανά εφαρμογή (τερακότα / φασκόμηλο / πετρόλ)
+const APP_TONES = [
+  { soft:'var(--accentSoft)', line:'var(--accentLine)', deep:'var(--accent)' },
+  { soft:'var(--sageSoft)',   line:'var(--sageLine)',   deep:'var(--sage)' },
+  { soft:'var(--tealSoft)',   line:'var(--tealSoft)',   deep:'var(--teal)' },
+];
+const appTone = (key) => { let h = 0; for (const c of String(key || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return APP_TONES[h % APP_TONES.length]; };
+const appCardStyle = (key) => { const t = appTone(key); return { '--atc':t.deep, background:`linear-gradient(160deg, ${t.soft} 0%, var(--card) 75%)`, border:`1px solid ${t.line}`, borderTop:`4px solid ${t.deep}` }; };
+const appIconStyle = (key) => { const t = appTone(key); return { background:t.deep, color:'#fff', fontSize:18, boxShadow:'0 3px 10px rgba(0,0,0,0.12)' }; };
 
 const SUGGESTED_TAGS = [
   'Γλώσσα','Λογοτεχνία','Ιστορία','Αρχαία','Λατινικά',
@@ -2361,7 +2370,7 @@ export default function Home() {
       else if (isAfter)   { mt = -38; ty = 40; }
 
       return (
-        <div key={item.view} className="wallet-card" onClick={() => onTap(item, isExpanded)}
+        <div key={item.view} className={'wallet-card' + (item.tab ? ' fld-tab' : '')} onClick={() => onTap(item, isExpanded)}
           style={{
             position:'relative',
             zIndex: isExpanded ? 50 : (isBefore ? idx : hasExpanded ? idx : idx+1),
@@ -2379,6 +2388,7 @@ export default function Home() {
             transform: `translateY(${ty}px) scale(${isExpanded ? 1.03 : hasExpanded ? 0.96 : 1})`,
             opacity: hasExpanded && !isExpanded ? 0.65 : 1,
             display:'flex', flexDirection:'column',
+            ...(item.tab ? { '--tabc': p.accent } : {}),
           }}>
           {item.type === 'stat' ? (
             <>
@@ -2566,6 +2576,11 @@ export default function Home() {
         input::placeholder,textarea::placeholder{color:var(--faint);}
         .ch:hover{transform:translateY(-1px);border-color:var(--lineHi)!important;box-shadow:0 4px 14px rgba(60,50,30,0.06)!important;}
         @media(hover:hover) and (min-width:768px){ .folder-ch{transition:filter 0.15s, transform 0.2s, box-shadow 0.2s;} .folder-ch:hover{filter:brightness(0.94);} }
+        /* Αυτάκι φακέλου (Βιβλιοθήκη) */
+        .fld-tab{position:relative;overflow:visible;border-top-left-radius:4px!important;}
+        .fld-tab::before{content:'';position:absolute;left:-1px;top:-15px;width:40%;max-width:150px;height:16px;background:var(--tabbg,var(--card));border:var(--tabbd,1px solid var(--line));border-bottom:none;border-top:3px solid var(--tabc,var(--line));border-radius:10px 16px 0 0;box-sizing:border-box;pointer-events:none;}
+        .ch.app-c:hover{border-top-color:var(--atc)!important;}
+        .ch.fld-tab:hover::before{border-left-color:var(--lineHi);border-right-color:var(--lineHi);}
         .nav-h:hover{background:var(--soft2)!important;color:var(--ink)!important;}
         .ri-h:hover{background:var(--soft)!important;}
         .del-h:hover{background:var(--badSoft)!important;color:#dc2626!important;border-color:#f5c6c6!important;}
@@ -2705,7 +2720,7 @@ export default function Home() {
                 const folderItems = folders.map((fld, i) => ({
                   type:'folder', view: fld.id, id: fld.id, name: fld.name,
                   desc: fld.description || (countFor(fld.id) + ' αρχεία'),
-                  tone: TONES[i % TONES.length],
+                  tone: TONES[i % TONES.length], tab: true,
                   // pass folder object for openFolderView
                   ...fld,
                 }));
@@ -2720,7 +2735,7 @@ export default function Home() {
                     </div>
                     <section style={{ marginBottom:24 }}>
                       <h2 style={{ ...S.secTitle, marginBottom:12, fontSize:15 }}>Οι φάκελοί μου</h2>
-                      <div style={{ position:'relative', marginBottom:8, paddingBottom:8 }}>
+                      <div style={{ position:'relative', marginBottom:8, paddingBottom:8, paddingTop:16 }}>
                         {renderWallet(folderItems, walletActive, (item, isExpanded) => {
                           if (isExpanded) { setWalletActive(null); openFolderView(item); }
                           else setWalletActive(item.view);
@@ -2759,12 +2774,12 @@ export default function Home() {
                   </div>
                   <section style={{ marginBottom:44 }}>
                     <h2 style={S.secTitle}>Οι φάκελοί μου</h2>
-                    <div style={S.cardsGrid}>
+                    <div style={{ ...S.cardsGrid, rowGap:32, paddingTop:16 }}>
                       {folders.map((fld, i) => {
                         const p = PALETTE[TONES[i % TONES.length]];
                         return (
-                          <div key={fld.id} className="ch folder-ch" onClick={() => openFolderView(fld)}
-                            style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
+                          <div key={fld.id} className="ch folder-ch fld-tab" onClick={() => openFolderView(fld)}
+                            style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)', '--tabc':p.accent }}>
                             <div style={S.folderTop}>
                               <div style={{ ...S.folderIcon, background:p.accent, color:p.deep }}>{Icon.folder}</div>
                             </div>
@@ -2938,10 +2953,10 @@ export default function Home() {
                     </div>
                   )}
                   {showFolders && (
-                    <div style={{ ...S.cardsGrid, marginBottom: scope.length ? 22 : 0 }}>
+                    <div style={{ ...S.cardsGrid, marginBottom: scope.length ? 22 : 0, rowGap:32, paddingTop:16 }}>
                       {/* Πρώτη κάρτα: οι εφαρμογές του χρήστη (Drive) */}
-                      <div className="ch" onClick={() => setGhOpenFolder(MY_APPS)}
-                        style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
+                      <div className="ch fld-tab" onClick={() => setGhOpenFolder(MY_APPS)}
+                        style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)', '--tabc':PALETTE.mustard.accent }}>
                         <div style={S.folderTop}>
                           <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep, fontSize:18 }}>⭐</div>
                         </div>
@@ -2953,8 +2968,8 @@ export default function Home() {
                       </div>
                       {/* Δεύτερη κάρτα: «Πολυμέσα» (Drive: Εφαρμογές / Πολυμέσα) */}
                       {mediaFolderId && (
-                        <div className="ch" onClick={() => { setGhOpenFolder(MEDIA); setGhSearch(''); }}
-                          style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
+                        <div className="ch fld-tab" onClick={() => { setGhOpenFolder(MEDIA); setGhSearch(''); }}
+                          style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)', '--tabc':PALETTE.peach.accent }}>
                           <div style={S.folderTop}>
                             <div style={{ ...S.folderIcon, background:PALETTE.peach.bg, color:PALETTE.peach.deep, fontSize:18 }}>🎬</div>
                           </div>
@@ -2967,8 +2982,8 @@ export default function Home() {
                       )}
                       {/* Τρίτη κάρτα: «Ξένες εφαρμογές» (Drive: Εφαρμογές / Ξένες εφαρμογές) */}
                       {extFolderId && (
-                        <div className="ch" onClick={() => { setGhOpenFolder(EXT); setGhSearch(''); }}
-                          style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
+                        <div className="ch fld-tab" onClick={() => { setGhOpenFolder(EXT); setGhSearch(''); }}
+                          style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)', '--tabc':'#c3d8df' }}>
                           <div style={S.folderTop}>
                             <div style={{ ...S.folderIcon, background:'var(--tealSoft)', color:'var(--teal)', fontSize:18 }}>🌍</div>
                           </div>
@@ -2980,8 +2995,8 @@ export default function Home() {
                         </div>
                       )}
                       {ghFolders.map((fl) => (
-                        <div key={fl.name} className="ch" onClick={() => setGhOpenFolder(fl.name)}
-                          style={{ ...S.folderCard, background:'var(--soft)', border:'1.5px dashed #c9bd93' }}>
+                        <div key={fl.name} className="ch fld-tab" onClick={() => setGhOpenFolder(fl.name)}
+                          style={{ ...S.folderCard, background:'var(--soft)', border:'1.5px dashed #c9bd93', '--tabc':'#c9bd93', '--tabbg':'var(--soft)', '--tabbd':'1.5px dashed #c9bd93' }}>
                           <div style={S.folderTop}>
                             <div style={{ ...S.folderIcon, background:'var(--line)', color:'var(--olive)' }}>{Icon.folder}</div>
                           </div>
@@ -3006,9 +3021,9 @@ export default function Home() {
                             // Ξένη εφαρμογή HTML: άνοιγμα σε ξεχωριστή σελίδα μέσω /api/file (όπως «Οι εφαρμογές μου»)
                             const openUrl = link ? f.linkUrl : isExt ? '/api/file/' + f.id : `https://drive.google.com/file/d/${f.id}/view`;
                             return (
-                              <div key={f.id} className="ch" style={{ ...S.folderCard, background:'var(--card)' }}>
+                              <div key={f.id} className="ch app-c" style={{ ...S.folderCard, ...appCardStyle(f.id) }}>
                                 <div style={S.folderTop}>
-                                  <div style={{ ...S.folderIcon, background: isExt ? 'var(--tealSoft)' : PALETTE.peach.bg, color: isExt ? 'var(--teal)' : PALETTE.peach.deep, fontSize:18 }}>{isExt ? (link ? '🌐' : '⚡') : mediaIcon(f)}</div>
+                                  <div style={{ ...S.folderIcon, ...appIconStyle(f.id) }}>{isExt ? (link ? '🌐' : '⚡') : mediaIcon(f)}</div>
                                   <button onClick={(e) => { e.stopPropagation(); setQrFile(link ? { id: f.id, name: mediaDisplayName(f), _ghUrl: f.linkUrl } : f); }} title="QR"
                                     style={{ background:'transparent', border:'none', cursor:'pointer', color:'var(--olive)', padding:2 }}>{QrIcon}</button>
                                 </div>
@@ -3034,10 +3049,10 @@ export default function Home() {
                     <>
                       {/* Υποφάκελοι του «Εφαρμογές» (μόνο στη ρίζα, χωρίς αναζήτηση) */}
                       {!q && !myAppsSub && (
-                        <div style={{ ...S.cardsGrid, marginBottom: myScope.length ? 22 : 0 }}>
+                        <div style={{ ...S.cardsGrid, marginBottom: myScope.length ? 22 : 0, rowGap:32, paddingTop:16 }}>
                           {mySubs.map((sf) => (
-                            <div key={sf.id} className="ch" onClick={() => setMyAppsSub({ id: sf.id, name: sf.name })}
-                              style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)' }}>
+                            <div key={sf.id} className="ch fld-tab" onClick={() => setMyAppsSub({ id: sf.id, name: sf.name })}
+                              style={{ ...S.folderCard, background:'var(--card)', border:'1px solid var(--line)', '--tabc':PALETTE.mustard.accent }}>
                               <div style={S.folderTop}>
                                 <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep }}>{Icon.folder}</div>
                               </div>
@@ -3062,9 +3077,9 @@ export default function Home() {
                             const sub = f.folderId !== appsFolderId ? files.find((x) => x.id === f.folderId) : null;
                             const lbl = shareLabel(f.visibility);
                             return (
-                              <div key={f.id} className="ch" style={{ ...S.folderCard, background:'var(--card)' }}>
+                              <div key={f.id} className="ch app-c" style={{ ...S.folderCard, ...appCardStyle(f.id) }}>
                                 <div style={S.folderTop}>
-                                  <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep, fontSize:18 }}>⚡</div>
+                                  <div style={{ ...S.folderIcon, ...appIconStyle(f.id) }}>⚡</div>
                                   <button onClick={(e) => { e.stopPropagation(); setQrFile(f); }} title="QR"
                                     style={{ background:'transparent', border:'none', cursor:'pointer', color:'var(--olive)', padding:2 }}>{QrIcon}</button>
                                 </div>
@@ -3093,9 +3108,9 @@ export default function Home() {
                     : scope.length > 0 && (
                       <div style={S.cardsGrid}>
                         {scope.map((a) => (
-                          <div key={a.path} className="ch" style={{ ...S.folderCard, background:'var(--card)' }}>
+                          <div key={a.path} className="ch app-c" style={{ ...S.folderCard, ...appCardStyle(a.path) }}>
                             <div style={S.folderTop}>
-                              <div style={{ ...S.folderIcon, background:PALETTE.mustard.bg, color:PALETTE.mustard.deep, fontSize:18 }}>⚡</div>
+                              <div style={{ ...S.folderIcon, ...appIconStyle(a.path) }}>⚡</div>
                               <button onClick={(e) => { e.stopPropagation(); setQrFile({ id:'gh:' + a.path, name:a.name, _ghUrl:ghUrl(a) }); }} title="QR"
                                 style={{ background:'transparent', border:'none', cursor:'pointer', color:'var(--olive)', padding:2 }}>{QrIcon}</button>
                             </div>
