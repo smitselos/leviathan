@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>«Ο Έλληνας που μιλάει 32 γλώσσες» · Γλωσσικές επιλογές</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf9f5;--bg2:#ffffff;--bg3:#f0eee6;--sb-bg:#f3f1ea;
+  --border:#e3e0d6;--border-2:#d1cec2;
+  --gold:#c15f3c;--gold-light:#a24b2e;--gold-dim:#d9a58c;
+  --text:#1f1e1b;--text-2:#3d3d3a;--text-dim:#6f6d66;
+  --tag:#3d6f8c;
+  --hover:rgba(31,30,27,.055);--sel:rgba(193,95,60,.10);
+  --ok:#2f6b3a;--ok-bg:#e8f1e8;--ok-bd:#7fb187;
+  --err:#a3362a;--err-bg:#fbecea;--err-bd:#e09a8f;
+  --shadow:rgba(31,30,27,.08);
+  --sb-w:272px;
+  --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'EB Garamond',Georgia,serif;
+}
+[data-theme="night"]{
+  --bg:#262624;--bg2:#30302e;--bg3:#2b2a27;--sb-bg:#1f1e1d;
+  --border:#3d3c38;--border-2:#4d4b46;
+  --gold:#d97757;--gold-light:#ec9c7f;--gold-dim:#9a5a43;
+  --text:#f5f3ec;--text-2:#c9c6bc;--text-dim:#a19f96;
+  --tag:#8fbcd4;
+  --hover:rgba(255,255,255,.06);--sel:rgba(217,119,87,.16);
+  --ok:#93d3a0;--ok-bg:rgba(110,180,120,.14);--ok-bd:#4f8a5a;
+  --err:#f0a596;--err-bg:rgba(200,80,60,.15);--err-bd:#a5574a;
+  --shadow:rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+::selection{background:var(--sel)}
+button{font-family:inherit}
+
+/* — πλαϊνή μπάρα — */
+.sb{position:fixed;top:0;left:0;bottom:0;width:var(--sb-w);background:var(--sb-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:50;transition:width .2s}
+.sb-brand{display:flex;align-items:center;gap:.7rem;padding:1rem 1rem .8rem}
+.sb-logo{width:32px;height:32px;border-radius:8px;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font:600 1.1rem var(--serif);flex-shrink:0}
+.sb-name{font:500 1.15rem/1.15 var(--serif)}
+.sb-name small{display:block;font:.75rem var(--sans);color:var(--text-dim)}
+.sb-collapse{margin-left:auto;border:0;background:none;color:var(--text-dim);cursor:pointer;padding:.3rem;border-radius:6px}
+.sb-collapse:hover{background:var(--hover)}
+.sb-item{display:flex;align-items:center;gap:.7rem;width:calc(100% - 1rem);margin:.1rem .5rem;padding:.55rem .7rem;border:0;border-radius:8px;background:none;color:var(--text);font:500 .95rem var(--sans);cursor:pointer;text-align:left}
+.sb-item:hover{background:var(--hover)}
+.sb-item.active{background:var(--sel);color:var(--gold)}
+.sb-item svg,.bb-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sb-label{font:600 .72rem var(--sans);color:var(--text-dim);padding:1rem 1.2rem .3rem;text-transform:uppercase;letter-spacing:.04em}
+.sb-foot{margin-top:auto;border-top:1px solid var(--border);padding:.5rem 0}
+.sb-scrim{display:none}
+body.sb-collapsed .sb{width:60px}
+body.sb-collapsed .sb .sb-tx,body.sb-collapsed .sb .sb-name,body.sb-collapsed .sb .sb-label{display:none}
+body.sb-collapsed .sb-brand{flex-direction:column;padding:.8rem .5rem}
+body.sb-collapsed .sb-collapse{margin:0}
+main{margin-left:var(--sb-w);min-height:100vh;transition:margin .2s}
+body.sb-collapsed main{margin-left:60px}
+
+/* — κάτω μπάρα κινητού — */
+.bb{display:none}
+@media (max-width:860px){
+  .sb{transform:translateX(-100%);transition:transform .25s;width:280px;box-shadow:none}
+  body.drawer-open .sb{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  body.drawer-open .sb-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:40}
+  .sb-collapse{display:none}
+  main,body.sb-collapsed main{margin-left:0;padding-bottom:70px}
+  .bb{display:flex;position:fixed;left:0;right:0;bottom:0;height:62px;background:var(--sb-bg);border-top:1px solid var(--border);z-index:45;padding-bottom:env(safe-area-inset-bottom)}
+  .bb-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;border:0;background:none;color:var(--text-dim);font:500 .7rem var(--sans);cursor:pointer}
+  .bb-btn.active{color:var(--gold)}
+}
+
+.page{display:none;max-width:1000px;margin:0 auto;padding:2rem 2rem 3rem}
+.page.active{display:block}
+@media (max-width:860px){.page{padding:1.1rem .8rem 2rem}}
+
+/* — αρχική — */
+.hero{text-align:center;padding:2.5rem 0 1.5rem}
+.hero .kick{font:600 .78rem var(--sans);color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font:500 3rem/1.1 var(--serif);margin:.4rem 0}
+.hero p{font:1.15rem/1.6 var(--serif);color:var(--text-2);max-width:620px;margin:0 auto}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin-top:1.8rem}
+.home-card{text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.2rem;cursor:pointer;box-shadow:0 1px 4px var(--shadow);transition:transform .15s,border-color .15s}
+.home-card:hover{transform:translateY(-2px);border-color:var(--gold-dim)}
+.home-card b{display:block;font:500 1.3rem var(--serif);margin-bottom:.25rem}
+.home-card span{font:.92rem/1.45 var(--sans);color:var(--text-dim)}
+.intro{margin-top:2rem;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.4rem;font:1.08rem/1.65 var(--serif);color:var(--text-2)}
+.intro h2{font:500 1.35rem var(--serif);color:var(--text);margin-bottom:.4rem}
+
+/* — κείμενο — */
+.p-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.p-head h1{font:500 1.9rem var(--serif)}
+.p-head small{font:.85rem var(--sans);color:var(--text-dim)}
+.modes{display:flex;gap:.3rem;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:.3rem;margin-bottom:1rem;overflow-x:auto}
+.mode-btn{flex:1;white-space:nowrap;border:0;background:none;border-radius:9px;padding:.55rem .8rem;font:600 .9rem var(--sans);color:var(--text-dim);cursor:pointer}
+.mode-btn.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px var(--shadow)}
+.ptable{width:100%;border-collapse:separate;border-spacing:0;background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.ptable thead th{background:var(--bg3);font:600 .78rem var(--sans);color:var(--text-dim);text-align:left;padding:.7rem 1.1rem;border-bottom:1px solid var(--border)}
+.ptable td{vertical-align:top;padding:1.1rem 1.2rem;border-bottom:1px solid var(--border)}
+.ptable tr:last-child td{border-bottom:0}
+.td-poem{width:46%;border-right:1px solid var(--border)}
+.verse{display:flex;gap:.7rem;font:1.2rem/1.75 var(--serif)}
+.verse .n{width:1.6rem;flex-shrink:0;text-align:right;font:.72rem/2.6 var(--sans);color:var(--text-dim)}
+.seg-ref{font:600 .72rem var(--sans);color:var(--gold);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.04em}
+.td-com{font:1.08rem/1.7 var(--serif);color:var(--text-2)}
+.td-com p{margin-bottom:.55rem}
+.td-com p:last-child{margin-bottom:0}
+.td-com q{quotes:'«' '»';color:var(--gold-light);font-style:italic}
+.gt{border:0;background:none;padding:0;color:var(--tag);font:inherit;font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.gt:hover{opacity:.8}
+.seg-hide{display:none!important}
+body.seg-full tr.stz-end td{border-bottom:3px double var(--border-2)}
+.seg-bar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:1rem}
+.nav-btn{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:9px;padding:.55rem 1rem;font:500 .9rem var(--sans);cursor:pointer}
+.nav-btn:disabled{opacity:.4;cursor:default}
+.seg-mid{text-align:center;font:.85rem var(--sans);color:var(--text-dim)}
+.dots{display:flex;gap:.3rem;justify-content:center;margin-top:.35rem;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;border:0;background:var(--border-2);cursor:pointer;padding:0}
+.dot.on{background:var(--gold)}
+.seg-swipe{display:none;font:.75rem var(--sans);color:var(--text-dim)}
+.seg-all{display:block;margin:.8rem auto 0;border:1px solid var(--border);background:var(--bg2);border-radius:999px;padding:.45rem 1rem;font:500 .88rem var(--sans);color:var(--text);cursor:pointer}
+body.seg-full .seg-bar{display:none}
+.seg-in-l{animation:inl .22s ease}.seg-in-r{animation:inr .22s ease}
+@keyframes inl{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes inr{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@media (pointer:coarse){.seg-bar .nav-btn{display:none}.seg-swipe{display:block}.seg-bar{justify-content:center}}
+@media (max-width:860px){
+  .ptable,.ptable tbody,.ptable tr,.ptable td{display:block;width:100%}
+  .ptable thead{display:none}
+  .td-poem{border-right:0;border-bottom:1px dashed var(--border)!important;background:var(--bg3)}
+  .verse{font-size:1.12rem}
+  .p-head h1{font-size:1.5rem}
+}
+
+/* — θεωρία — */
+.th-head h1{font:500 1.9rem var(--serif)}
+.th-head p{font:1.02rem/1.55 var(--serif);color:var(--text-dim);margin:.3rem 0 1rem}
+.th-search{width:100%;max-width:420px;padding:.6rem .9rem;border:1px solid var(--border);border-radius:10px;background:var(--bg2);color:var(--text);font:1rem var(--sans);outline:none;margin-bottom:1.2rem}
+.th-search:focus{border-color:var(--gold-dim);box-shadow:0 0 0 3px var(--sel)}
+.th-group{margin-bottom:1.4rem}
+.th-group h2{font:600 .8rem var(--sans);color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem}
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.55rem}
+.th-tile{display:flex;justify-content:space-between;gap:.5rem;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:.8rem .95rem;font:1.08rem var(--serif);color:var(--text);cursor:pointer}
+.th-tile:hover{border-color:var(--gold-dim);background:var(--bg3)}
+.th-tile small{font:600 .72rem var(--sans);color:var(--tag);white-space:nowrap}
+.th-back{background:none;border:0;color:var(--text-dim);font:500 .9rem var(--sans);cursor:pointer;padding:.2rem 0;margin-bottom:.7rem}
+.th-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.6rem 1.8rem 1.4rem;box-shadow:0 2px 12px var(--shadow)}
+.th-kicker{font:600 .76rem var(--sans);color:var(--text-dim);display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.th-kicker .tg{color:var(--tag)}
+.th-card h1{font:500 1.75rem var(--serif);margin:.35rem 0 .6rem}
+.th-lead{font:1.12rem/1.6 var(--serif);color:var(--text-2);border-left:3px solid var(--gold);padding-left:.9rem;margin-bottom:.4rem}
+.th-block{margin-top:1.1rem;overflow-x:auto}
+.th-block h3{font:600 .82rem var(--sans);color:var(--gold);margin-bottom:.45rem}
+.th-item{padding:.45rem 0;border-bottom:1px dashed var(--border);font:1.04rem/1.55 var(--serif)}
+.th-item:last-child{border-bottom:0}
+.th-ex{font-style:italic;color:var(--gold-light);margin:.2rem 0 0 .9rem}
+.th-ex::before{content:'▸ ';font-style:normal;color:var(--gold-dim);font-size:.8em}
+.th-note{background:var(--bg3);border-radius:10px;padding:.65rem .9rem;font:1rem/1.55 var(--serif);color:var(--text-2)}
+.th-table{width:100%;border-collapse:collapse;font:1rem/1.45 var(--serif)}
+.th-table th{font:600 .74rem var(--sans);color:var(--text-dim);text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--border-2)}
+.th-table td{padding:.45rem .5rem;border-bottom:1px solid var(--border);vertical-align:top}
+.th-table td:first-child{font-weight:600;width:32%}
+.th-table td:last-child{font-style:italic;color:var(--gold-light)}
+.th-table td .v{font:600 .72rem var(--sans);color:var(--text-dim);font-style:normal;margin-left:.3rem}
+.th-in{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font:.9rem var(--sans)}
+.th-in b{color:var(--gold);margin-right:.3rem}
+.chip{background:var(--sel);border:1px solid transparent;border-radius:999px;padding:.3rem .75rem;font:500 .9rem var(--sans);color:var(--tag);cursor:pointer}
+.chip:hover{border-color:var(--gold-dim)}
+.th-nav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1rem}
+.th-nav .nav-btn{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:860px){.th-card{padding:1.1rem 1rem}.th-card h1{font-size:1.45rem}.th-table td:first-child{width:auto}}
+
+/* — ασκήσεις — */
+.ex-head h1{font:500 1.9rem var(--serif)}
+.ex-head p{font:1.02rem/1.55 var(--serif);color:var(--text-dim);margin:.3rem 0 1rem}
+.ex-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.ex-tab{border:1px solid var(--border);background:var(--bg2);border-radius:999px;padding:.45rem .95rem;font:500 .9rem var(--sans);color:var(--text);cursor:pointer}
+.ex-tab.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.q{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.2rem;margin-bottom:.8rem}
+.q-num{font:600 .75rem var(--sans);color:var(--text-dim);display:flex;justify-content:space-between;gap:.5rem}
+.q-text{font:1.12rem/1.55 var(--serif);margin:.35rem 0 .7rem}
+.q-text q{quotes:'«' '»';font-style:italic;color:var(--gold-light)}
+.opts{display:flex;flex-direction:column;gap:.4rem}
+.opts.tf{flex-direction:row}
+.opt{text-align:left;border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:.6rem .85rem;font:1.02rem/1.4 var(--serif);color:var(--text);cursor:pointer}
+.opts.tf .opt{flex:1;text-align:center;font-family:var(--sans);font-weight:600}
+.opt:hover{border-color:var(--gold-dim)}
+.opt.sel{border-color:var(--gold);background:var(--sel)}
+.opt.ok{border-color:var(--ok-bd);background:var(--ok-bg);color:var(--ok)}
+.opt.bad{border-color:var(--err-bd);background:var(--err-bg);color:var(--err)}
+.q-check{margin-top:.6rem;border:0;background:var(--gold);color:#fff;border-radius:8px;padding:.45rem .9rem;font:600 .85rem var(--sans);cursor:pointer}
+.q-check:disabled{opacity:.4;cursor:default}
+.fb{margin-top:.6rem;font:1rem/1.5 var(--serif);color:var(--text-2);background:var(--bg3);border-radius:10px;padding:.6rem .85rem}
+.fb b{font-family:var(--sans)}
+.q-links{margin-top:.5rem;display:flex;gap:.4rem;flex-wrap:wrap}
+.ex-reset{border:1px solid var(--border);background:var(--bg2);border-radius:8px;padding:.45rem .9rem;font:500 .88rem var(--sans);color:var(--text);cursor:pointer}
+
+/* — αναδυόμενο καρτάκι — */
+#pop{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;background:rgba(20,20,19,.28);padding:1rem}
+#pop.open{display:flex}
+.pop-box{position:relative;width:100%;max-width:460px;max-height:85vh;overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.2rem 1rem;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.pop-x{position:absolute;top:.55rem;right:.6rem;border:0;background:none;color:var(--text-dim);font-size:1rem;cursor:pointer}
+.pop-tag{font:600 1.2rem var(--serif);color:var(--tag)}
+.pop-ref{font:.75rem var(--sans);color:var(--text-dim);margin-top:.1rem}
+.pop-verses{font:1.08rem/1.65 var(--serif);margin:.6rem 0;padding:.6rem .8rem;background:var(--bg3);border-radius:10px}
+.pop-note{font:1rem/1.5 var(--serif);color:var(--text-2);margin:.4rem 0 .8rem}
+.pop-go{border:0;background:var(--gold);color:#fff;border-radius:9px;padding:.45rem .9rem;font:600 .85rem var(--sans);cursor:pointer}
+@media (max-width:860px){#pop{align-items:flex-end;padding:0}.pop-box{max-width:none;border-radius:16px 16px 0 0;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}}
+footer{text-align:center;font:.78rem var(--sans);color:var(--text-dim);padding:1.5rem 0 .5rem}
+
+.p-intro{font:1.02rem/1.55 var(--serif);color:var(--text-dim);margin:-.4rem 0 1rem;max-width:820px}
+.sb-poem .sb-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-tab.sub{font-size:.85rem;padding:.35rem .8rem}
+.ex-tab.sub.on{background:var(--sel);color:var(--gold);border-color:var(--gold-dim)}
+.th-in + .th-in{border-top:0;margin-top:.3rem;padding-top:0}
+
+/* — ποίημα χωρίς σχόλια, κάρτα με πάτημα — */
+.p-hint{display:flex;align-items:center;gap:.5rem;font:.9rem var(--sans);color:var(--text-dim);margin-bottom:.8rem}
+.p-hint .seg-mark{position:static;opacity:1}
+.poem-view{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1rem 1.3rem .6rem;max-width:760px;box-shadow:0 1px 4px var(--shadow)}
+.pseg{position:relative;border-radius:10px;padding:.2rem 2.4rem .2rem .2rem;cursor:pointer;transition:background .15s;outline:none}
+.pseg + .pseg{margin-top:.15rem}
+.pseg:hover,.pseg:focus-visible{background:var(--hover)}
+.pseg.cur{background:var(--sel)}
+.pseg.stz-end{margin-bottom:1.2rem}
+.pseg:last-child{margin-bottom:0}
+.seg-mark{position:absolute;right:.45rem;top:.45rem;width:1.55rem;height:1.55rem;border-radius:50%;background:var(--sel);color:var(--tag);font:700 .82rem/1.55rem var(--sans);text-align:center;opacity:.75;flex-shrink:0}
+.pseg:hover .seg-mark,.pseg.cur .seg-mark{opacity:1;background:var(--gold);color:#fff}
+.pop-box{max-width:560px}
+.pop-ref{font:600 .78rem var(--sans);color:var(--gold);text-transform:uppercase;letter-spacing:.04em;padding-right:1.5rem}
+.pop-modes{display:flex;gap:.25rem;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.25rem;margin:.2rem 0 .7rem;overflow-x:auto}
+.pop-mode{flex:1;white-space:nowrap;border:0;background:none;border-radius:7px;padding:.45rem .6rem;font:600 .84rem var(--sans);color:var(--text-dim);cursor:pointer}
+.pop-mode.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px var(--shadow)}
+.pop-com{font:1.06rem/1.65 var(--serif);color:var(--text-2)}
+.pop-com p{margin-bottom:.5rem}
+.pop-com q{quotes:'«' '»';color:var(--gold-light);font-style:italic}
+.pop-tags{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--border);font:600 .78rem var(--sans);color:var(--text-dim)}
+.pop-tags .lbl{margin-right:.2rem;text-transform:uppercase;letter-spacing:.04em}
+.chip.on{background:var(--gold);color:#fff}
+.pop-th{margin-top:.6rem;background:var(--bg3);border-left:3px solid var(--gold);border-radius:10px;padding:.7rem .9rem}
+.pop-th .pop-tag{font-size:1.05rem}
+.pop-th .pop-note{margin:.3rem 0 .6rem}
+.pop-nav{display:flex;justify-content:space-between;gap:.5rem;margin-top:.9rem}
+.pop-nav .nav-btn{padding:.45rem .8rem;font-size:.85rem}
+@media (max-width:860px){.poem-view{padding:1rem .5rem 1rem .2rem}.pseg{padding-right:2.2rem}}
+
+/* — εκτύπωση: παράθυρο ρυθμίσεων — */
+.print-btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:9px;padding:.45rem .85rem;font:500 .88rem var(--sans);cursor:pointer}
+.print-btn:hover{border-color:var(--gold-dim)}
+.print-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pop-box.pm{padding:0;max-width:520px}
+.pm-hdr{position:sticky;top:0;z-index:2;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;border-bottom:1px solid var(--border)}
+.pm-hdr h2{font:500 1.3rem var(--serif)}
+.pm-hdr .pop-x{position:static}
+.pm-sec{padding:.9rem 1.2rem;border-bottom:1px solid var(--border)}
+.pm-sec h3{font:600 .78rem var(--sans);color:var(--gold);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.65rem}
+.pm-lbl{display:block;font:600 .72rem var(--sans);color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.25rem}
+.pm-in{width:100%;padding:.5rem .65rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:.92rem var(--sans);outline:none}
+.pm-in:focus{border-color:var(--gold-dim);box-shadow:0 0 0 3px var(--sel)}
+textarea.pm-in{min-height:56px;resize:vertical}
+.pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.pm-f{margin-bottom:.6rem}
+.pm-f:last-child{margin-bottom:0}
+.pm-row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.35rem 0;font:500 .92rem var(--sans);cursor:pointer}
+.pm-row small{display:block;font:.78rem var(--sans);color:var(--text-dim)}
+.pm-sw{position:relative;width:42px;height:24px;flex-shrink:0}
+.pm-sw input{opacity:0;width:0;height:0}
+.pm-sw span{position:absolute;inset:0;background:var(--border-2);border-radius:24px;transition:.25s}
+.pm-sw span::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
+.pm-sw input:checked + span{background:var(--gold)}
+.pm-sw input:checked + span::before{transform:translateX(18px)}
+.pr-poems{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem}
+.pm-foot{position:sticky;bottom:0;background:var(--bg2);display:flex;gap:.5rem;padding:.8rem 1.2rem;border-top:1px solid var(--border)}
+.pm-foot button{flex:1;padding:.65rem;border-radius:9px;font:600 .92rem var(--sans);cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text)}
+.pm-foot .go{background:var(--gold);border-color:var(--gold);color:#fff}
+.pm-foot .go:disabled{opacity:.4;cursor:default}
+@media (max-width:860px){.pop-box.pm{max-height:92vh}}
+
+/* — εκτύπωση: έντυπο (τιμές από τις ρυθμίσεις μέσω μεταβλητών) — */
+#print-area{display:none}
+@media print{
+  html,body{background:#fff!important;color:#000!important}
+  body > *:not(#print-area){display:none!important}
+  #print-area{display:block;font-family:var(--pf);font-size:var(--ps);line-height:var(--plh);color:#000}
+  #print-area *{color:inherit}
+  .pa-sec{break-before:page}
+  .pa-sec:first-of-type{break-before:auto}
+  .pa-hdr{width:100%;border-collapse:collapse;margin-bottom:.4em}
+  .pa-hdr td{padding:2px 0;vertical-align:top}
+  .pa-hr{border:0;border-top:1.5px solid #333;margin-bottom:.9em}
+  .pa-title{text-align:center;font-size:1.25em;font-weight:bold;text-transform:uppercase;letter-spacing:2px;margin-bottom:.4em}
+  .pa-instr{text-align:justify;margin-bottom:.3em}
+  .pa-score{font-style:italic;color:#444!important;margin-bottom:.8em}
+  .pa-kick{font-size:.68em;text-transform:uppercase;letter-spacing:.06em;color:#555!important}
+  .pa-h1{font-size:1.45em;line-height:1.2;margin:.1em 0 .45em}
+  .pa-h2{font-size:1.06em;font-weight:bold;margin:.8em 0 .4em;border-bottom:1px solid #999;padding-bottom:.1em;break-after:avoid}
+  .pa-intro{font-style:italic;font-size:.9em;line-height:1.35;color:#333!important;margin-bottom:.6em}
+  .pa-v{display:flex;gap:.8em;break-inside:avoid;line-height:calc(var(--plh) * .8)}
+  .pa-v .n{width:1.9em;text-align:right;font-size:.65em;color:#666!important;flex-shrink:0;padding-top:.45em}
+  .pa-gap{height:.55em}
+  .pa-q{break-inside:avoid;margin-bottom:var(--pq)}
+  .pa-q .no{font-weight:bold;margin-right:.3em}
+  .pa-q .qk{font-style:italic;font-size:.8em;color:#555!important}
+  #print-area q{quotes:'«' '»';font-style:italic}
+  .pa-opts{display:flex;flex-direction:column;gap:var(--po);margin:.3em 0 0 1.4em}
+  .pa-o{display:flex;gap:.45em}
+  .pa-o .k{font-weight:bold;white-space:nowrap}
+  .pa-tf{display:flex;gap:2.5em;margin:.3em 0 0 1.4em}
+  .pa-card{break-inside:avoid;border:1px solid #bbb;border-radius:6px;padding:.5em .7em;margin-bottom:var(--pq);font-size:.92em}
+  .pa-card h3{font-size:1.12em;margin-bottom:.15em}
+  .pa-card h3 small{font-size:.65em;font-weight:bold;color:#555!important;margin-left:.4em}
+  .pa-card .ld{margin-bottom:.3em}
+  .pa-card h4{font-size:.75em;text-transform:uppercase;letter-spacing:.04em;color:#444!important;margin:.45em 0 .15em}
+  .pa-card table{width:100%;border-collapse:collapse;font-size:.95em}
+  .pa-card th{font-size:.75em;text-align:left;border-bottom:1px solid #888;padding:.1em .3em}
+  .pa-card td{border-bottom:1px solid #ddd;padding:.15em .3em;vertical-align:top}
+  .pa-card td:first-child{font-weight:bold;width:36%}
+  .pa-card .v{font-size:.7em;color:#666!important;margin-left:.25em;font-weight:bold}
+  .pa-card .it{margin:.1em 0}
+  .pa-card .nt{background:#f2f2f2;padding:.3em .5em;border-radius:4px}
+  .pa-wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);font-size:80pt;font-weight:900;white-space:nowrap;letter-spacing:8px;pointer-events:none;z-index:9999}
+}
+
+
+/* --- εφαρμογή κειμένου μη λογοτεχνικού --- */
+.src{margin-top:1.4rem;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 1px 4px var(--shadow)}
+.src h2{font:500 1.3rem var(--serif);margin-bottom:.3rem}
+.src p,.src li{font:1rem/1.55 var(--serif);color:var(--text-2)}
+.src ul{margin:.4rem 0 .6rem 1.1rem}
+.src a{color:var(--tag);font:600 .92rem var(--sans);text-decoration:none}
+.src a:hover{text-decoration:underline}
+.src .meta{font:600 .76rem var(--sans);color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+.txt-intro{font:italic 1rem/1.55 var(--serif);color:var(--text-dim);margin-bottom:1rem}
+.tx{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.5rem;box-shadow:0 1px 4px var(--shadow)}
+.tx .par{position:relative;font:1.13rem/1.75 var(--serif);color:var(--text);margin:.2rem 0 1rem;text-indent:1.4rem}
+.tx .par.ask{font-weight:600;text-indent:0;color:var(--text-2)}
+.tx .par.ask::before{content:'— ';color:var(--gold)}
+.tx .par .pn{position:absolute;left:-1.3rem;top:.25rem;font:600 .7rem var(--sans);color:var(--text-dim);text-indent:0}
+.idea{display:none;margin:-.4rem 0 1.1rem;padding:.55rem .8rem;border-left:3px solid var(--tag);background:var(--bg3);border-radius:0 10px 10px 0;font:.95rem/1.5 var(--sans);color:var(--text-2)}
+.idea b{color:var(--tag)}
+body.md-idea .idea{display:block}
+.mk{border-radius:4px;transition:background .15s}
+body.md-m .mk.m{background:rgba(193,95,60,.14);box-shadow:inset 0 -2px 0 var(--gold);cursor:pointer}
+body.md-p .mk.p{background:rgba(61,111,140,.13);box-shadow:inset 0 -2px 0 var(--tag);cursor:pointer}
+body.md-m .mk.m .mk.m{background:rgba(193,95,60,.22)}
+.mk.flash{animation:fl 1.6s}
+@keyframes fl{0%,60%{background:rgba(230,180,40,.55)}100%{}}
+.legend{font:.85rem var(--sans);color:var(--text-dim);margin:.2rem 0 .9rem}
+.open-a{width:100%;min-height:90px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:1rem/1.5 var(--serif);padding:.6rem .8rem;resize:vertical}
+.model{margin-top:.6rem;font:1rem/1.55 var(--serif);color:var(--text-2);background:var(--ok-bg);border:1px solid var(--ok-bd);border-radius:10px;padding:.65rem .9rem}
+.words-fig{margin:.4rem auto 0;max-width:440px;text-align:center}
+.words-fig svg{width:100%;height:auto;display:block}
+.bub{cursor:pointer;outline:none}
+.bub:hover .bub-e,.bub:focus .bub-e{stroke:var(--gold);stroke-width:2.5}
+.words-fig{position:relative}
+.lang-card{position:absolute;z-index:30;width:250px;max-width:calc(100vw - 32px);background:var(--bg2);border:1.5px solid var(--gold);border-radius:14px;padding:.75rem .95rem .8rem;box-shadow:0 8px 24px var(--shadow);text-align:left;display:none}
+.lang-card.open{display:block;animation:lc .18s ease-out}
+@keyframes lc{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.lang-card .lc-x{position:absolute;top:.35rem;right:.5rem;border:0;background:none;font-size:1rem;color:var(--text-dim);cursor:pointer}
+.lang-card .lc-l{font:700 .7rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.lang-say{font:500 1.45rem/1.3 var(--serif);color:var(--text);margin:.3rem 0 .2rem}
+.lang-tr{font:italic .95rem var(--serif);color:var(--text-dim)}
+.words-fig figcaption{font:italic .85rem var(--serif);color:var(--text-dim);margin-top:.2rem}
+.lang-bar{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .8rem}
+.lang-bar button{border:1px solid var(--border);background:var(--bg2);color:var(--text-2);border-radius:999px;padding:.3rem .75rem;font:500 .85rem var(--sans);cursor:pointer}
+.lang-bar button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.tr-note{font:italic .85rem var(--sans);color:var(--text-dim);margin:-.2rem 0 .8rem}
+body.tr-on .modes,body.tr-on #legend,body.tr-on #tx{display:none}
+#tx-tr{display:none}
+body.tr-on #tx-tr{display:block}
+.lc-go{margin-top:.55rem;border:0;background:none;padding:0;color:var(--tag);font:600 .85rem var(--sans);cursor:pointer}
+.score{font:600 .85rem var(--sans);color:var(--text-dim);margin:-.4rem 0 1rem}
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1rem 1.15rem;margin-bottom:.8rem;box-shadow:0 1px 3px var(--shadow)}
+</style>
+</head>
+<body class="md-none">
+<aside class="sb">
+  <div class="sb-brand"><div class="sb-logo">Γ</div><div class="sb-name">32 γλώσσες<small>Γλωσσικές επιλογές</small></div>
+    <button class="sb-collapse" onclick="toggleSidebar()" title="Σύμπτυξη"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
+  <button class="sb-item" id="sb-home" onclick="go('home')" title="Αρχική"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg><span class="sb-tx">Αρχική</span></button>
+  <button class="sb-item" id="sb-text" onclick="go('text')" title="Κείμενο"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="sb-tx">Κείμενο</span></button>
+  <button class="sb-item" id="sb-theory" onclick="openTheory()" title="Θεωρία"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><span class="sb-tx">Θεωρία</span></button>
+  <button class="sb-item" id="sb-ex" onclick="go('ex')" title="Ασκήσεις"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="sb-tx">Ασκήσεις</span></button>
+  <div class="sb-label">Επισημάνσεις</div>
+  <button class="sb-item" onclick="openText('m')" title="Μεταφορικός λόγος"><span style="width:18px;text-align:center;color:var(--gold)">●</span><span class="sb-tx">Μεταφορικός λόγος</span></button>
+  <button class="sb-item" onclick="openText('p')" title="Ρηματικά πρόσωπα"><span style="width:18px;text-align:center;color:var(--tag)">●</span><span class="sb-tx">Ρηματικά πρόσωπα</span></button>
+  <button class="sb-item" onclick="openText('idea')" title="Ιδέες"><span style="width:18px;text-align:center;color:var(--text-dim)">●</span><span class="sb-tx">Ιδέες του κειμένου</span></button>
+  <div class="sb-foot">
+    <button class="sb-item" onclick="toggleTheme()" title="Θέμα"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sb-tx" id="theme-tx">Σκούρο θέμα</span></button>
+  </div>
+</aside>
+<div class="sb-scrim" onclick="closeDrawer()"></div>
+
+<main>
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="kick">Νεοελληνική Γλώσσα · Συνέντευξη</div>
+    <h1>«Ο Έλληνας που μιλάει 32 γλώσσες»</h1>
+    <p>Ο Γιάννης Οικονόμου μιλά για τη γλώσσα ως ζωή. Μελετάμε τον μεταφορικό λόγο, που κάνει τα νοήματα παραστατικά και κατανοητά, τα ρηματικά πρόσωπα και τις ιδέες του κειμένου.</p>
+  </div>
+  <figure class="words-fig">
+    <svg viewBox="20 18 720 258" role="img" aria-label="Η λέξη ζωή σε επτά γλώσσες"><g class="bub" role="button" tabindex="0" aria-label="Ελληνικά: η γλώσσα είναι ζωή" onclick="langCard(0)" onkeydown="if(event.key==='Enter')langCard(0)"><path d="M340,172 L332.0,194 L362,170 Z" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/><ellipse class="bub-e" cx="380" cy="118" rx="100" ry="60" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5"/><path d="M342,171 L360,169" stroke="var(--bg2)" stroke-width="4"/><text x="380" y="127.2" text-anchor="middle" font-size="46" fill="var(--gold)" style="font-family:var(--serif)">Ζωή</text><text x="380" y="146.2" text-anchor="middle" font-size="14" letter-spacing="1" fill="var(--text-dim)" style="font-family:var(--sans);text-transform:uppercase">Ελληνικά</text></g><g class="bub" role="button" tabindex="0" aria-label="Αγγλικά: η γλώσσα είναι ζωή" onclick="langCard(1)" onkeydown="if(event.key==='Enter')langCard(1)"><path d="M170,104 L198.0,126 L192,102 Z" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/><ellipse class="bub-e" cx="150" cy="70" rx="72" ry="40" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5"/><path d="M172,103 L190,101" stroke="var(--bg2)" stroke-width="4"/><text x="150" y="76.0" text-anchor="middle" font-size="30" fill="var(--tag)" style="font-family:var(--serif)">Life</text><text x="150" y="95.0" text-anchor="middle" font-size="14" letter-spacing="1" fill="var(--text-dim)" style="font-family:var(--sans);text-transform:uppercase">Αγγλικά</text></g><g class="bub" role="button" tabindex="0" aria-label="Γερμανικά: η γλώσσα είναι ζωή" onclick="langCard(2)" onkeydown="if(event.key==='Enter')langCard(2)"><path d="M578,106 L570.0,128 L600,104 Z" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/><ellipse class="bub-e" cx="618" cy="70" rx="80" ry="42" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5"/><path d="M580,105 L598,103" stroke="var(--bg2)" stroke-width="4"/><text x="618" y="76.0" text-anchor="middle" font-size="30" fill="var(--tag)" style="font-family:var(--serif)">Leben</text><text x="618" y="95.0" text-anchor="middle" font-size="14" letter-spacing="1" fill="var(--text-dim)" style="font-family:var(--sans);text-transform:uppercase">Γερμανικά</text></g><g class="bub" role="button" tabindex="0" aria-label="Ιταλικά: η γλώσσα είναι ζωή" onclick="langCard(3)" onkeydown="if(event.key==='Enter')langCard(3)"><path d="M125,224 L153.0,246 L147,222 Z" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/><ellipse class="bub-e" cx="105" cy="192" rx="64" ry="38" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5"/><path d="M127,223 L145,221" stroke="var(--bg2)" stroke-width="4"/><text x="105" y="197.6" text-anchor="middle" font-size="28" fill="var(--text-2)" style="font-family:var(--serif)">Vita</text><text x="105" y="216.6" text-anchor="middle" font-size="14" letter-spacing="1" fill="var(--text-dim)" style="font-family:var(--sans);text-transform:uppercase">Ιταλικά</text></g><g class="bub" role="button" tabindex="0" aria-label="Ρωσικά: η γλώσσα είναι ζωή" onclick="langCard(4)" onkeydown="if(event.key==='Enter')langCard(4)"><path d="M610,226 L602.0,248 L632,224 Z" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/><ellipse class="bub-e" cx="650" cy="190" rx="84" ry="42" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5"/><path d="M612,225 L630,223" stroke="var(--bg2)" stroke-width="4"/><text x="650" y="195.6" text-anchor="middle" font-size="28" fill="var(--text-2)" style="font-family:var(--serif)">Жизнь</text><text x="650" y="214.6" text-anchor="middle" font-size="14" letter-spacing="1" fill="var(--text-dim)" style="font-family:var(--sans);text-transform:uppercase">Ρωσικά</text></g><g class="bub" role="button" tabindex="0" aria-label="Σουαχίλι: η γλώσσα είναι ζωή" onclick="langCard(5)" onkeydown="if(event.key==='Enter')langCard(5)"><path d="M258,256 L286.0,278 L280,254 Z" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/><ellipse class="bub-e" cx="238" cy="226" rx="70" ry="36" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5"/><path d="M260,255 L278,253" stroke="var(--bg2)" stroke-width="4"/><text x="238" y="231.2" text-anchor="middle" font-size="26" fill="var(--tag)" style="font-family:var(--serif)">Maisha</text><text x="238" y="250.2" text-anchor="middle" font-size="14" letter-spacing="1" fill="var(--text-dim)" style="font-family:var(--sans);text-transform:uppercase">Σουαχίλι</text></g><g class="bub" role="button" tabindex="0" aria-label="Πολωνικά: η γλώσσα είναι ζωή" onclick="langCard(6)" onkeydown="if(event.key==='Enter')langCard(6)"><path d="M480,258 L472.0,280 L502,256 Z" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5" stroke-linejoin="round"/><ellipse class="bub-e" cx="520" cy="228" rx="70" ry="36" fill="var(--bg2)" stroke="var(--border)" stroke-width="1.5"/><path d="M482,257 L500,255" stroke="var(--bg2)" stroke-width="4"/><text x="520" y="233.2" text-anchor="middle" font-size="26" fill="var(--tag)" style="font-family:var(--serif)">Życie</text><text x="520" y="252.2" text-anchor="middle" font-size="14" letter-spacing="1" fill="var(--text-dim)" style="font-family:var(--sans);text-transform:uppercase">Πολωνικά</text></g></svg>
+    <figcaption>«Η γλώσσα είναι ζωή» — πάτησε ένα συννεφάκι</figcaption>
+    <div class="lang-card" id="lang-card" role="dialog"></div>
+  </figure>
+  <div class="src">
+    <div class="meta">Η πηγή</div>
+    <h2>Το δημοσιευμένο άρθρο</h2>
+    <p>Συνέντευξη στη Σοφία Παφτούνου, iefimerida.gr, 13 Νοεμβρίου 2021.</p>
+    <ul>
+      <li>Ο Γιάννης Οικονόμου γεννήθηκε στην Κρήτη· η αγάπη του για τις γλώσσες ξεκίνησε στα 4–5 του χρόνια, ακούγοντας τους τουρίστες.</li>
+      <li>Άρχισε αγγλικά στα 5, γερμανικά στα 7, ιταλικά στα 10, ρωσικά στα 13, σουαχίλι στα 14 και τουρκικά στα 15· ως τα 20 είχε μάθει 15 γλώσσες.</li>
+      <li>Πιστεύει ότι η δυσκολία μιας γλώσσας είναι σχετική και θεωρεί μύθο ότι λέξεις όπως το «φιλότιμο» δεν μεταφράζονται.</li>
+    </ul>
+    <a href="https://www.iefimerida.gr/stories/giannis-oikonomoy-polyglossos-mila-32-glosses" target="_blank" rel="noopener">Διαβάστε ολόκληρη τη συνέντευξη στο iefimerida.gr →</a>
+  </div>
+  <div class="home-grid">
+    <div class="home-card" onclick="go('text')"><b>Κείμενο</b><span>Τα αποσπάσματα της συνέντευξης, με επισημάνσεις που ανοίγουν σχόλιο με ένα πάτημα.</span></div>
+    <div class="home-card" onclick="openText('m')"><b>Μεταφορικός λόγος</b><span>Μεταφορές και προσωποποιήσεις που κάνουν τα νοήματα του κειμένου παραστατικά και κατανοητά.</span></div>
+    <div class="home-card" onclick="openText('p')"><b>Ρηματικά πρόσωπα</b><span>Πληθυντικός ευγενείας, α΄ ενικό, γενικευτικό «εσύ», α΄ πληθυντικό.</span></div>
+    <div class="home-card" onclick="openText('idea')"><b>Ιδέες</b><span>Η κεντρική ιδέα κάθε απάντησης.</span></div>
+    <div class="home-card" onclick="openTheory()"><b>Θεωρία</b><span>Κυριολεκτικός – μεταφορικός λόγος, σχολιασμός μεταφοράς, ρηματικά πρόσωπα και μετασχηματισμοί.</span></div>
+    <div class="home-card" onclick="go('ex')"><b>Ασκήσεις</b><span>Ερωτήσεις με έλεγχο και εξήγηση, και ανοιχτές ερωτήσεις με πρότυπη απάντηση.</span></div>
+  </div>
+  <footer>Σ. Μητσέλος · ΛΕΒΙΑΘΑΝ 2026</footer>
+</section>
+
+<section class="page" id="page-text">
+  <div class="p-head"><h1>Το κείμενο</h1><small>Συνέντευξη · iefimerida.gr</small></div>
+  <p class="txt-intro">Ακολουθούν αποσπάσματα της συνέντευξης που παραχώρησε στη Σοφία Παφτούνου ο Γιάννης Οικονόμου, ο Έλληνας που μιλάει 32 γλώσσες. Το κείμενο ανακτήθηκε από τον ιστότοπο iefimerida στις 13/11/2021. Ο κ. Οικονόμου σπούδασε Γλωσσολογία και σήμερα εργάζεται στην Γενική Διεύθυνση Μετάφρασης της Ευρωπαϊκής Επιτροπής στις Βρυξέλλες.</p>
+  <div class="lang-bar" id="lang-bar"><button data-l="el" onclick="setLang('el')">Ελληνικά</button><button data-l="en" onclick="setLang('en')">English</button><button data-l="de" onclick="setLang('de')">Deutsch</button><button data-l="it" onclick="setLang('it')">Italiano</button><button data-l="ru" onclick="setLang('ru')">Русский</button><button data-l="sw" onclick="setLang('sw')">Kiswahili</button><button data-l="pl" onclick="setLang('pl')">Polski</button></div>
+  <div class="tr-note" id="tr-note"></div>
+  <div class="modes">
+    <button class="mode-btn" data-md="none" onclick="setMode('none')">Κείμενο</button>
+    <button class="mode-btn" data-md="m" onclick="setMode('m')">Μεταφορικός λόγος</button>
+    <button class="mode-btn" data-md="p" onclick="setMode('p')">Ρηματικά πρόσωπα</button>
+    <button class="mode-btn" data-md="idea" onclick="setMode('idea')">Ιδέες</button>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="tx" id="tx">
+<p class="par ask">Δηλαδή δεν <span class="mk p" data-k="p1">ξεκινούσατε</span> να μαθαίνετε μια γλώσσα για τη γλώσσα και μόνο, αλλά για τον πολιτισμό της χώρας που τη μιλούν και ό,τι έχει να κάνει γύρω από αυτή…</p>
+<div class="idea"><b>Κεντρική ιδέα:</b> Η ερώτηση θέτει το θέμα: η γλώσσα ως φορέας πολιτισμού και όχι ως αυτοσκοπός.</div>
+<p class="par"><span class="pn">1</span>Απολύτως. Αυτό είναι πολύ σημαντικό. Και <span class="mk p" data-k="p2">θέλω να το διευκρινίσω. Δεν είμαι ο nerd, δεν είμαι</span> δηλαδή ο σπασίκλας που κάθεται και μαθαίνει απλώς τη γραμματική κτλ. και το βίωμά του σταματά εκεί. <span class="mk p" data-k="p3">Για 'μένα η γλώσσα δεν είναι μόνο οι <span class="mk m" data-k="m15">άπειρες ώρες</span> διαβάσματος που <span class="mk m" data-k="m4">επενδύω</span></span>. [...] Όλα αυτά είναι απαραίτητα, αλλά μετά από αυτά <span class="mk p" data-k="p4">καταλαβαίνεις -πρέπει να καταλάβεις-</span> ότι <span class="mk m" data-k="m1">η γλώσσα είναι ζωή</span>. Σ' ένα <span class="mk m" data-k="m2">κλίμα</span> με τεράστιο ρατσισμό και ξενοφοβία, <span class="mk p" data-k="p5"><span class="mk m" data-k="m3">έρχονται οι γλώσσες και σε διδάσκουν. Δεν τις διδάσκεσαι μόνο. Σε διδάσκουν αυτές</span></span> ότι υπάρχουν αυτοί οι άνθρωποι, οι πλούσιοι, οι φτωχοί, οι προνομιούχοι, οι βασανισμένοι… <span class="mk p" data-k="p5b">Μαθαίνεις</span> τα βιώματά τους.</p>
+<div class="idea"><b>Κεντρική ιδέα:</b> Η γλώσσα δεν είναι μόνο γραμματική και διάβασμα· είναι ζωή. Σε εποχή ρατσισμού οι γλώσσες διδάσκουν τη ζωή και τα βιώματα των ανθρώπων.</div>
+<p class="par"><span class="pn">2</span><span class="mk p" data-k="p6">Οι γλώσσες <span class="mk m" data-k="m5">με μετασχηματίζουν</span>, με κάνουν καλύτερο άνθρωπο, <span class="mk m" data-k="m5b">ξεπλένουν από μέσα μου την ξενοφοβία</span></span>, τον φόβο για τη διαφορετικότητα, για τον Άλλο, τον διαφορετικό. Και <span class="mk m" data-k="m13">με εμπλουτίζουν</span>. Με κάνουν πολύ περισσότερο άνθρωπο. Κάθε γλώσσα. Η γλώσσα δηλαδή δεν είναι μόνο τα βιβλία. <span class="mk m" data-k="m6">Τα βιβλία σου ανοίγουν τον δρόμο</span> για να μάθεις τη γλώσσα. Είναι <span class="mk m" data-k="m6b">το πρώτο μεγάλο και σημαντικό βήμα</span>, αλλά μετά όποια γλώσσα και να μάθεις, πρέπει να είσαι ανοιχτός και ανοιχτή στο να <span class="mk m" data-k="m7">εισπράξεις τα βιώματα</span> των ανθρώπων που είναι φορείς της γλώσσας αυτής. Αν δεν συναναστραφείς με άτομα που μιλούν τη γλώσσα, δεν θα έχεις το γλωσσικό αίσθημα, θα τη μιλάς επιφανειακά. Γι' αυτό είναι σημαντικό να ταξιδεύεις. Αλλά αν δεν μπορείς, έχεις πλέον τη δυνατότητα μέσω του ίντερνετ, να κάνεις τις ανάλογες φιλίες κτλ. <span class="mk p" data-k="p7">Πρέπει ο άνθρωπος να <span class="mk m" data-k="m8">ζήσει τη γλώσσα</span> που μαθαίνει</span>.</p>
+<div class="idea"><b>Κεντρική ιδέα:</b> Οι γλώσσες αλλάζουν ηθικά τον άνθρωπο. Τα βιβλία είναι η αφετηρία, αλλά χρειάζεται ζωντανή επαφή με τους ομιλητές (ταξίδια, διαδίκτυο).</div>
+<p class="par ask">Οπότε τι <span class="mk p" data-k="p8">θα συμβουλεύατε</span> κάποιον/α που θα ήθελε να ξεκινήσει να μαθαίνει μια γλώσσα;</p>
+<div class="idea"><b>Κεντρική ιδέα:</b> Η δεύτερη ερώτηση ζητά συμβουλή για όποιον ξεκινά να μαθαίνει μια γλώσσα.</div>
+<p class="par"><span class="pn">3</span><span class="mk p" data-k="p9"><span class="mk m" data-k="m9">Μιλάω για Έρωτα</span></span>. <span class="mk p" data-k="p10">Θα πρέπει να <span class="mk m" data-k="m9b">ερωτευτείς τη γλώσσα</span> που μαθαίνεις</span>, την κουλτούρα της, τον πολιτισμό της. Να συμπάσχεις με τους ανθρώπους και αυτά που έχουν περάσει στο παρελθόν ή και αυτά που περνούν στο παρόν, με αυτά για τα οποία αγωνίζονται. <span class="mk p" data-k="p10b">Αν θες για παράδειγμα να μάθεις πολωνικά, πρέπει να ακούς πολωνική μουσική, να βλέπεις πολωνικές σειρές</span>… Πρέπει να δεις τη γλώσσα στην ολότητά της. <span class="mk p" data-k="p11">Πέρα από τις γλώσσες που μαθαίνουμε</span>, για να βρούμε μια δουλειά - δεν χρειάζεται προφανώς να μάθεις 32 γλώσσες- το θέμα είναι να βρεις μια γλώσσα να <span class="mk m" data-k="m13b">εμπλουτίσει τη ζωή σου</span>, να <span class="mk m" data-k="m10">δεθείς με μια κουλτούρα</span>, διαφορετική από τη δική σου. <span class="mk p" data-k="p12">Ερωτεύσου αυτή τη γλώσσα, κάτσε διάβασε πολύ</span>, είναι απαραίτητο, αλλά άμα μείνεις εκεί, έχεις χάσει την ουσία του θέματος. <span class="mk p" data-k="p13">Εγώ μιλάω</span> για την ουσία. <span class="mk p" data-k="p14">Πώς ξεπερνάς τις <span class="mk m" data-k="m11">παρωπίδες που μας βάζει η ξενοφοβία</span></span>, ο ρατσισμός; Πώς δέχεσαι μια κουλτούρα με τα θετικά και τα αρνητικά της; Η απάντηση είναι ότι <span class="mk m" data-k="m14">ανοίγεσαι</span> και αφήνεις αυτήν την κουλτούρα να γίνει μέρος της δικής σου ζωής και να στην εμπλουτίσει. <span class="mk m" data-k="m12">Η γλώσσα ξεπλένει από μέσα σου το δηλητήριο του φόβου του άλλου</span>. <span class="mk p" data-k="p15">Κάνεις πολύ περισσότερους φίλους</span> αν μιλάς μια άλλη γλώσσα.</p>
+<div class="idea"><b>Κεντρική ιδέα:</b> Η συμβουλή: αγάπη («έρωτας») για τη γλώσσα και τον πολιτισμό της, επαφή με την ολότητά της (μουσική, σειρές). Η γλώσσα δεν μαθαίνεται μόνο για χρησιμοθηρικούς λόγους· είναι αντίδοτο στην ξενοφοβία και πηγή φιλίας.</div>
+  </div>
+  <div class="tx" id="tx-tr"></div>
+</section>
+
+<section class="page" id="page-theory"><div id="th-root"></div></section>
+
+<section class="page" id="page-ex">
+  <div class="ex-head"><div class="p-head" style="margin-bottom:0"><h1>Ασκήσεις</h1></div><p>Διάλεξε ενότητα· πάτα «Έλεγχος» για να δεις την εξήγηση, το σημείο του κειμένου και τη θεωρία.</p></div>
+  <div class="ex-tabs" id="ex-tabs"></div>
+  <div class="score" id="score"></div>
+  <div id="ex-list"></div>
+  <button class="ex-reset" onclick="resetEx()">↺ Από την αρχή</button>
+</section>
+</main>
+
+<nav class="bb">
+  <button class="bb-btn" id="bb-home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>Αρχική</button>
+  <button class="bb-btn" id="bb-text" onclick="go('text')"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Κείμενο</button>
+  <button class="bb-btn" id="bb-theory" onclick="openTheory()"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Θεωρία</button>
+  <button class="bb-btn" id="bb-ex" onclick="go('ex')"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Ασκήσεις</button>
+  <button class="bb-btn" onclick="openDrawer()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Μενού</button>
+</nav>
+
+<div id="pop" onclick="if(event.target===this)closePop()"><div class="pop-box" id="pop-box"></div></div>
+
+<script>
+const TR = {"en": ["So you didn't start learning a language just for the sake of the language, but for the culture of the country where it is spoken and everything that goes with it…", "Absolutely. This is very important. And I want to make it clear. I'm not the nerd, I mean, I'm not the swot who sits and simply learns the grammar etc. and whose experience stops there. For me, language is not just the countless hours of study that I invest. [...] All of this is necessary, but after it you realise — you have to realise — that language is life. In a climate of enormous racism and xenophobia, languages come and teach you. You don't just learn them. They are the ones who teach you that these people exist: the rich, the poor, the privileged, the tormented… You learn about their experiences.", "Languages transform me, they make me a better person, they wash xenophobia out of me, the fear of difference, of the Other, of the one who is different. And they enrich me. They make me much more human. Every language. In other words, language is not just books. Books open the way for you to learn the language. They are the first big and important step, but after that, whatever language you learn, you have to be open to taking in the experiences of the people who carry that language. If you don't spend time with people who speak the language, you won't have a feel for it; you'll speak it superficially. That's why it is important to travel. But if you can't, you now have the chance, through the internet, to make the right friendships etc. A person must live the language they are learning.", "So what would you advise someone who wanted to start learning a language?", "I'm talking about Love. You have to fall in love with the language you are learning, with its culture, its civilisation. To feel for the people and for what they went through in the past or are going through now, for what they are fighting for. If, for example, you want to learn Polish, you have to listen to Polish music, watch Polish series… You have to see the language as a whole. Apart from the languages we learn in order to find a job — you obviously don't need to learn 32 languages — the point is to find a language that will enrich your life, to bond with a culture different from your own. Fall in love with this language, sit down and study a lot, that's essential, but if you stop there, you have missed the point. I'm talking about the essence. How do you get past the blinkers that xenophobia, racism, put on us? How do you accept a culture with its good and bad sides? The answer is that you open yourself up and let that culture become part of your own life and enrich it. Language washes the poison of the fear of the other out of you. You make many more friends if you speak another language."], "de": ["Sie haben also nicht angefangen, eine Sprache nur um der Sprache willen zu lernen, sondern wegen der Kultur des Landes, in dem sie gesprochen wird, und allem, was dazugehört…", "Absolut. Das ist sehr wichtig. Und ich möchte es klarstellen. Ich bin nicht der Nerd, also nicht der Streber, der dasitzt und einfach nur die Grammatik usw. lernt und dessen Erfahrung dort endet. Für mich ist Sprache nicht nur die unzähligen Stunden des Lernens, die ich investiere. [...] All das ist notwendig, aber danach verstehst du – musst du verstehen –, dass Sprache Leben ist. In einem Klima von enormem Rassismus und Fremdenfeindlichkeit kommen die Sprachen und lehren dich. Du lernst sie nicht nur. Sie sind es, die dich lehren, dass es diese Menschen gibt: die Reichen, die Armen, die Privilegierten, die Geplagten… Du lernst ihre Erfahrungen kennen.", "Die Sprachen verwandeln mich, sie machen mich zu einem besseren Menschen, sie waschen die Fremdenfeindlichkeit aus mir heraus, die Angst vor dem Anderssein, vor dem Anderen, dem Fremden. Und sie bereichern mich. Sie machen mich viel menschlicher. Jede Sprache. Sprache ist also nicht nur Bücher. Bücher ebnen dir den Weg, die Sprache zu lernen. Sie sind der erste große und wichtige Schritt, aber danach musst du, welche Sprache du auch lernst, offen dafür sein, die Erfahrungen der Menschen aufzunehmen, die Träger dieser Sprache sind. Wenn du keinen Umgang mit Menschen hast, die die Sprache sprechen, wirst du kein Sprachgefühl haben, du wirst sie oberflächlich sprechen. Deshalb ist es wichtig zu reisen. Aber wenn du das nicht kannst, hast du heute über das Internet die Möglichkeit, entsprechende Freundschaften zu schließen usw. Der Mensch muss die Sprache, die er lernt, leben.", "Was würden Sie also jemandem raten, der anfangen möchte, eine Sprache zu lernen?", "Ich spreche von Liebe. Du musst dich in die Sprache verlieben, die du lernst, in ihre Kultur, ihre Zivilisation. Mit den Menschen mitfühlen, mit dem, was sie in der Vergangenheit durchgemacht haben oder in der Gegenwart durchmachen, mit dem, wofür sie kämpfen. Wenn du zum Beispiel Polnisch lernen willst, musst du polnische Musik hören, polnische Serien sehen… Du musst die Sprache in ihrer Ganzheit sehen. Abgesehen von den Sprachen, die wir lernen, um eine Arbeit zu finden – man muss offensichtlich nicht 32 Sprachen lernen –, geht es darum, eine Sprache zu finden, die dein Leben bereichert, dich mit einer Kultur zu verbinden, die anders ist als deine eigene. Verliebe dich in diese Sprache, setz dich hin und lerne viel, das ist unerlässlich, aber wenn du dabei stehen bleibst, hast du das Wesentliche verfehlt. Ich spreche vom Wesentlichen. Wie überwindest du die Scheuklappen, die uns die Fremdenfeindlichkeit, der Rassismus aufsetzt? Wie nimmst du eine Kultur mit ihren positiven und negativen Seiten an? Die Antwort ist, dass du dich öffnest und diese Kultur ein Teil deines eigenen Lebens werden lässt, damit sie es bereichert. Die Sprache wäscht das Gift der Angst vor dem Anderen aus dir heraus. Du findest viel mehr Freunde, wenn du eine andere Sprache sprichst."], "it": ["Quindi non ha cominciato a imparare una lingua solo per la lingua in sé, ma per la cultura del paese in cui la si parla e per tutto ciò che le ruota intorno…", "Assolutamente. È una cosa molto importante. E voglio chiarirla. Non sono il nerd, cioè non sono il secchione che se ne sta seduto a imparare semplicemente la grammatica ecc. e la cui esperienza si ferma lì. Per me la lingua non sono soltanto le infinite ore di studio che investo. [...] Tutto questo è necessario, ma dopo capisci – devi capire – che la lingua è vita. In un clima di enorme razzismo e xenofobia, arrivano le lingue e ti insegnano. Non sei solo tu a impararle. Sono loro a insegnarti che esistono queste persone: i ricchi, i poveri, i privilegiati, i tormentati… Impari le loro esperienze.", "Le lingue mi trasformano, mi rendono una persona migliore, lavano via da dentro di me la xenofobia, la paura della diversità, dell'Altro, di chi è diverso. E mi arricchiscono. Mi rendono molto più umano. Ogni lingua. La lingua, cioè, non sono solo i libri. I libri ti aprono la strada per imparare la lingua. Sono il primo grande e importante passo, ma poi, qualunque lingua tu impari, devi essere aperto e aperta ad accogliere le esperienze delle persone che sono portatrici di quella lingua. Se non frequenti persone che parlano la lingua, non avrai il senso della lingua, la parlerai in modo superficiale. Per questo è importante viaggiare. Ma se non puoi, oggi hai la possibilità, tramite internet, di stringere le amicizie giuste ecc. L'essere umano deve vivere la lingua che impara.", "Quindi che cosa consiglierebbe a qualcuno che volesse cominciare a imparare una lingua?", "Parlo di Amore. Devi innamorarti della lingua che impari, della sua cultura, della sua civiltà. Condividere le sofferenze delle persone, ciò che hanno vissuto in passato o che vivono nel presente, ciò per cui lottano. Se, per esempio, vuoi imparare il polacco, devi ascoltare musica polacca, guardare serie polacche… Devi vedere la lingua nella sua totalità. Al di là delle lingue che impariamo per trovare un lavoro – ovviamente non serve imparare 32 lingue – il punto è trovare una lingua che arricchisca la tua vita, legarti a una cultura diversa dalla tua. Innamorati di questa lingua, mettiti lì e studia molto, è indispensabile, ma se ti fermi lì, hai perso il senso della questione. Io parlo dell'essenza. Come superi i paraocchi che ci mettono la xenofobia, il razzismo? Come accetti una cultura con i suoi lati positivi e negativi? La risposta è che ti apri e lasci che quella cultura diventi parte della tua vita e te la arricchisca. La lingua lava via da dentro di te il veleno della paura dell'altro. Ti fai molti più amici se parli un'altra lingua."], "ru": ["То есть вы начинали учить язык не только ради самого языка, но и ради культуры страны, где на нём говорят, и всего, что с этим связано…", "Безусловно. Это очень важно. И я хочу это пояснить. Я не ботаник, то есть не зубрила, который сидит и просто учит грамматику и т. д., и на этом его опыт заканчивается. Для меня язык — это не только бесчисленные часы занятий, которые я в него вкладываю. [...] Всё это необходимо, но потом ты понимаешь — должен понять, — что язык — это жизнь. В атмосфере огромного расизма и ксенофобии приходят языки и учат тебя. Не только ты их учишь. Это они учат тебя тому, что есть эти люди: богатые, бедные, привилегированные, измученные… Ты узнаёшь их жизненный опыт.", "Языки меня преображают, делают меня лучше, вымывают из меня ксенофобию, страх перед непохожестью, перед Другим, перед иным. И они меня обогащают. Делают меня гораздо человечнее. Каждый язык. То есть язык — это не только книги. Книги открывают тебе дорогу к изучению языка. Это первый большой и важный шаг, но потом, какой бы язык ты ни учил, ты должен быть открыт к тому, чтобы воспринять опыт людей — носителей этого языка. Если ты не общаешься с людьми, которые говорят на этом языке, у тебя не будет языкового чутья, ты будешь говорить на нём поверхностно. Поэтому важно путешествовать. А если не можешь, то теперь у тебя есть возможность через интернет завести подходящих друзей и т. д. Человек должен жить тем языком, который он учит.", "Так что бы вы посоветовали тому, кто хочет начать учить язык?", "Я говорю о Любви. Нужно влюбиться в язык, который ты учишь, в его культуру, в его цивилизацию. Сопереживать людям, тому, через что они прошли в прошлом или проходят сейчас, тому, за что они борются. Если, например, ты хочешь выучить польский, ты должен слушать польскую музыку, смотреть польские сериалы… Нужно видеть язык во всей его полноте. Помимо языков, которые мы учим, чтобы найти работу, — очевидно, не нужно учить 32 языка, — главное — найти язык, который обогатит твою жизнь, сблизиться с культурой, отличной от твоей. Влюбись в этот язык, сядь и много занимайся, это необходимо, но если на этом остановишься, ты упустишь суть. Я говорю о сути. Как избавиться от шор, которые надевают на нас ксенофобия, расизм? Как принять культуру со всеми её плюсами и минусами? Ответ в том, что ты открываешься и позволяешь этой культуре стать частью твоей жизни и обогатить её. Язык вымывает из тебя яд страха перед другим. У тебя гораздо больше друзей, если ты говоришь на другом языке."], "sw": ["Kwa hiyo, hukuanza kujifunza lugha kwa ajili ya lugha yenyewe tu, bali kwa ajili ya utamaduni wa nchi inayoizungumza na kila kitu kinachohusiana nayo…", "Kabisa. Hili ni muhimu sana. Na ninataka kulifafanua. Mimi si \"nerd\", yaani si mtu anayekaa tu na kujifunza sarufi n.k., na uzoefu wake ukaishia hapo. Kwangu, lugha si saa nyingi mno za kusoma ninazowekeza tu. [...] Hayo yote ni ya lazima, lakini baada ya hayo unaelewa – lazima uelewe – kwamba lugha ni maisha. Katika mazingira ya ubaguzi mkubwa wa rangi na chuki dhidi ya wageni, lugha zinakuja na kukufundisha. Si wewe tu unayejifunza. Ni zenyewe zinazokufundisha kwamba wapo watu hawa: matajiri, maskini, wenye upendeleo, wanaoteseka… Unajifunza uzoefu wao wa maisha.", "Lugha zinanibadilisha, zinanifanya kuwa mtu bora, zinaiosha kutoka ndani yangu chuki dhidi ya wageni, hofu ya tofauti, ya Mwingine, ya aliye tofauti. Na zinanitajirisha. Zinanifanya kuwa binadamu zaidi. Kila lugha. Kwa maneno mengine, lugha si vitabu tu. Vitabu vinakufungulia njia ya kujifunza lugha. Ni hatua ya kwanza kubwa na muhimu, lakini baadaye, lugha yoyote utakayojifunza, lazima uwe tayari kupokea uzoefu wa watu wanaoibeba lugha hiyo. Usipochangamana na watu wanaozungumza lugha hiyo, hutakuwa na hisia ya lugha, utaizungumza juujuu tu. Ndiyo maana ni muhimu kusafiri. Lakini kama huwezi, sasa una nafasi ya kupata marafiki kupitia mtandao n.k. Binadamu lazima aiishi lugha anayojifunza.", "Kwa hiyo ungemshauri nini mtu anayetaka kuanza kujifunza lugha?", "Ninazungumzia Upendo. Lazima uipende kwa dhati lugha unayojifunza, utamaduni wake, ustaarabu wake. Uwahurumie watu na yale waliyopitia zamani au wanayopitia sasa, na yale wanayopigania. Ukitaka, kwa mfano, kujifunza Kipolandi, lazima usikilize muziki wa Kipolandi, utazame tamthilia za Kipolandi… Lazima uione lugha katika ukamilifu wake. Mbali na lugha tunazojifunza ili kupata kazi – ni wazi huhitaji kujifunza lugha 32 – jambo muhimu ni kupata lugha itakayoyatajirisha maisha yako, kujifungamanisha na utamaduni tofauti na wako. Ipende lugha hiyo, kaa usome sana, ni lazima, lakini ukiishia hapo, umepoteza kiini cha jambo. Mimi ninazungumzia kiini. Unawezaje kuondoa vizuizi vya macho ambavyo chuki dhidi ya wageni na ubaguzi wa rangi vinatuwekea? Unaukubalije utamaduni pamoja na mazuri na mabaya yake? Jibu ni kwamba unajifungua na kuuacha utamaduni huo uwe sehemu ya maisha yako na kuyatajirisha. Lugha inaiosha kutoka ndani yako sumu ya hofu ya mwingine. Unapata marafiki wengi zaidi ukizungumza lugha nyingine."], "pl": ["Czyli nie zaczynał Pan uczyć się języka tylko dla samego języka, ale dla kultury kraju, w którym się nim mówi, i wszystkiego, co się z nią wiąże…", "Oczywiście. To bardzo ważne. I chcę to wyjaśnić. Nie jestem nerdem, to znaczy kujonem, który siedzi i po prostu uczy się gramatyki itd., a jego doświadczenie na tym się kończy. Dla mnie język to nie tylko niezliczone godziny nauki, które w niego inwestuję. [...] Wszystko to jest konieczne, ale potem rozumiesz – musisz zrozumieć – że język to życie. W klimacie ogromnego rasizmu i ksenofobii przychodzą języki i cię uczą. Nie tylko ty uczysz się ich. To one uczą cię, że istnieją ci ludzie: bogaci, biedni, uprzywilejowani, udręczeni… Poznajesz ich doświadczenia.", "Języki mnie przemieniają, czynią mnie lepszym człowiekiem, wypłukują ze mnie ksenofobię, lęk przed innością, przed Innym, przed kimś odmiennym. I wzbogacają mnie. Czynią mnie o wiele bardziej ludzkim. Każdy język. Język to więc nie tylko książki. Książki otwierają ci drogę do nauki języka. To pierwszy duży i ważny krok, ale potem, jakiegokolwiek języka byś się uczył, musisz być otwarty i otwarta na to, by przyjąć doświadczenia ludzi, którzy są nosicielami tego języka. Jeśli nie będziesz obcować z ludźmi, którzy mówią tym językiem, nie będziesz mieć wyczucia językowego, będziesz mówić nim powierzchownie. Dlatego ważne jest, żeby podróżować. Ale jeśli nie możesz, masz dziś możliwość, przez internet, nawiązać odpowiednie przyjaźnie itd. Człowiek musi przeżywać język, którego się uczy.", "Co więc doradziłby Pan komuś, kto chciałby zacząć uczyć się języka?", "Mówię o Miłości. Musisz zakochać się w języku, którego się uczysz, w jego kulturze, w jego cywilizacji. Współczuć ludziom i temu, co przeżyli w przeszłości albo co przeżywają teraz, temu, o co walczą. Jeśli na przykład chcesz nauczyć się polskiego, musisz słuchać polskiej muzyki, oglądać polskie seriale… Musisz zobaczyć język w całości. Poza językami, których uczymy się, żeby znaleźć pracę – oczywiście nie trzeba uczyć się 32 języków – chodzi o to, żeby znaleźć język, który wzbogaci twoje życie, żeby związać się z kulturą inną niż twoja. Zakochaj się w tym języku, usiądź i dużo się ucz, to konieczne, ale jeśli na tym poprzestaniesz, przegapisz sedno sprawy. Ja mówię o istocie. Jak pozbyć się klapek na oczach, które zakładają nam ksenofobia, rasizm? Jak przyjąć kulturę z jej dobrymi i złymi stronami? Odpowiedź brzmi: otwierasz się i pozwalasz, by ta kultura stała się częścią twojego życia i je wzbogaciła. Język wypłukuje z ciebie truciznę lęku przed drugim człowiekiem. Masz o wiele więcej przyjaciół, jeśli mówisz w innym języku."]}, TRQ = [true, false, false, true, false], TRN = {"el": "Ελληνικά", "en": "English", "de": "Deutsch", "it": "Italiano", "ru": "Русский", "sw": "Kiswahili", "pl": "Polski"};
+const NOTES = {"m1": ["Μεταφορά", "Η γλώσσα ταυτίζεται με τη «ζωή» (το «είναι» δεν είναι λέξη σύγκρισης, άρα δεν πρόκειται για παρομοίωση). Δηλώνεται ότι η γλώσσα είναι ζωντανή εμπειρία, σχέσεις και πολιτισμός, όχι στεγνή γνώση. Η φράση συμπυκνώνει τη βασική θέση του συνομιλητή και την προβάλλει με έμφαση.", "t-met"], "m2": ["Μεταφορά", "Το «κλίμα» δεν δηλώνει τις καιρικές συνθήκες αλλά τη γενική ατμόσφαιρα, τη νοοτροπία της εποχής. Παρουσιάζεται παραστατικά ότι ο ρατσισμός είναι διάχυτος και επηρεάζει όλους, όπως ο καιρός.", "t-met"], "m3": ["Προσωποποίηση", "Οι γλώσσες παρουσιάζονται ως δάσκαλοι που «έρχονται» και «διδάσκουν»: τους αποδίδεται ανθρώπινη ενέργεια. Με την αντιστροφή «Δεν τις διδάσκεσαι μόνο. Σε διδάσκουν αυτές» τονίζεται ότι ο μαθητής μιας γλώσσας μαθαίνει από αυτήν ανθρωπιά, όχι μόνο λέξεις.", "t-pros"], "m4": ["Μεταφορά", "Το «επενδύω» προέρχεται από την οικονομία: οι ώρες μελέτης παρουσιάζονται ως κεφάλαιο που αποδίδει καρπούς. Τονίζεται η σοβαρότητα και η συστηματικότητα της προσπάθειας.", "t-met"], "m5": ["Μεταφορά", "Το «με μετασχηματίζουν» δηλώνει ότι οι γλώσσες αλλάζουν βαθιά τον χαρακτήρα και τις αξίες του ομιλητή, σαν να του δίνουν νέα μορφή.", "t-met"], "m5b": ["Μεταφορά", "Η ξενοφοβία παρουσιάζεται σαν λεκές ή βρομιά που «ξεπλένεται». Οι γλώσσες λειτουργούν ως μέσο ηθικής κάθαρσης. Η εικόνα επανέρχεται στο τέλος του κειμένου («ξεπλένει… το δηλητήριο»), δημιουργώντας συνοχή.", "t-met"], "m6": ["Μεταφορά", "Η εκμάθηση της γλώσσας παρουσιάζεται ως πορεία: τα βιβλία «ανοίγουν τον δρόμο». Δηλώνεται ότι η μελέτη είναι η αφετηρία, όχι το τέρμα.", "t-met"], "m6b": ["Μεταφορά", "Το «πρώτο βήμα» συνεχίζει την εικόνα της πορείας: η μελέτη είναι αναγκαίο ξεκίνημα, που πρέπει όμως να ακολουθηθεί από βιωματική επαφή.", "t-met"], "m7": ["Μεταφορά", "Το «εισπράττω» (χρήματα) μεταφέρεται στα βιώματα: η επαφή με τους ανθρώπους παρουσιάζεται ως κέρδος, ως πλούτος που αποκομίζει όποιος είναι ανοιχτός.", "t-met"], "m8": ["Μεταφορά", "Η γλώσσα δεν «μαθαίνεται» απλώς αλλά «βιώνεται». Η φράση ανακαλεί τη θέση «η γλώσσα είναι ζωή» και κλείνει την πρώτη απάντηση με συνοχή.", "t-met"], "m9": ["Μεταφορά", "Η σχέση με τη γλώσσα παρουσιάζεται ως ερωτική σχέση: πάθος, αφοσίωση, προσωπική δέσμευση. Η αφηρημένη ιδέα «πώς πρέπει να μαθαίνουμε μια γλώσσα» γίνεται κατανοητή μέσα από μια οικεία ανθρώπινη εμπειρία. Το κεφαλαίο «Έ» τονίζει τη λέξη.", "t-met"], "m9b": ["Μεταφορά", "Το «ερωτευτείς τη γλώσσα» αναπτύσσει την προηγούμενη εικόνα: η εκμάθηση απαιτεί προσωπική εμπλοκή με τη γλώσσα και τον πολιτισμό της, όχι μόνο μελέτη.", "t-met"], "m10": ["Μεταφορά", "Το «δεθείς» δηλώνει στενή, προσωπική σύνδεση με έναν ξένο πολιτισμό, σαν δεσμός ανάμεσα σε ανθρώπους.", "t-met"], "m11": ["Μεταφορά (και προσωποποίηση)", "Οι «παρωπίδες» (των αλόγων) δηλώνουν περιορισμένη, μονόπλευρη οπτική. Η ξενοφοβία παρουσιάζεται να τις «βάζει», σαν να ενεργεί η ίδια. Ο τόνος είναι επικριτικός: ο φόβος του ξένου στερεί από τον άνθρωπο την καθαρή ματιά.", "t-pros"], "m12": ["Μεταφορά", "Ο φόβος για τον άλλον ταυτίζεται με «δηλητήριο»: είναι τοξικός και φθείρει τον άνθρωπο εσωτερικά. Η γλώσσα λειτουργεί ως αντίδοτο που τον «ξεπλένει». Η αφηρημένη έννοια της ξενοφοβίας γίνεται απτή εικόνα: ο αναγνώστης κατανοεί αμέσως ότι βλάπτει πρώτα απ' όλα τον ίδιο τον άνθρωπο και ότι η γλώσσα τον απαλλάσσει από αυτήν. Η εικόνα του «ξεπλένω» επαναλαμβάνεται και συνδέει την αρχή με το τέλος.", "t-met"], "m13": ["Μεταφορά", "Το «εμπλουτίζουν» (πλούτος) δηλώνει ότι οι γλώσσες προσθέτουν πνευματικά και ηθικά αγαθά στη ζωή του ανθρώπου.", "t-met"], "m13b": ["Μεταφορά", "Η ζωή παρουσιάζεται να «πλουτίζει» από μια γλώσσα: η αξία της γλώσσας είναι υπαρξιακή, όχι μόνο επαγγελματική.", "t-met"], "m14": ["Μεταφορά", "Το «ανοίγεσαι» παρουσιάζει τον άνθρωπο σαν χώρο που ανοίγει για να δεχτεί τον άλλον: δεκτικότητα, αποδοχή της διαφορετικότητας.", "t-met"], "m15": ["Υπερβολή", "Οι ώρες μελέτης δεν είναι κυριολεκτικά «άπειρες». Η υπερβολή τονίζει το μέγεθος της προσπάθειας, ώστε να φανεί ότι η μελέτη είναι αναγκαία αλλά όχι επαρκής.", "t-met"], "p1": ["Β΄ πληθυντικό – πληθυντικός ευγενείας", "Η δημοσιογράφος απευθύνεται σε ένα πρόσωπο με β΄ πληθυντικό («ξεκινούσατε»). Δηλώνει σεβασμό και κοινωνική απόσταση· ύφος ευγενικό, τυπικό, όπως ταιριάζει σε συνέντευξη.", "t-p2pl"], "p2": ["Α΄ ενικό – αυτοπαρουσίαση", "Ο συνομιλητής μιλά για τον εαυτό του («θέλω», «δεν είμαι»). Το α΄ ενικό δηλώνει τον προσωπικό χαρακτήρα των απόψεων και δίνει ζωντάνια και αμεσότητα.", "t-p1"], "p3": ["Α΄ ενικό – προσωπική γνώμη, έμφαση", "Η φράση «Για 'μένα» με τη ρητή αντωνυμία τονίζει ότι πρόκειται για προσωπική αντίληψη· το «επενδύω» φανερώνει το βίωμά του.", "t-p1"], "p4": ["Β΄ ενικό – γενικευτικό", "Το «καταλαβαίνεις» δεν απευθύνεται στη δημοσιογράφο αλλά σε κάθε άνθρωπο που μαθαίνει γλώσσα. Η γενίκευση γίνεται με οικειότητα. Η διόρθωση «-πρέπει να καταλάβεις-» προσθέτει δεοντική τροπικότητα: η κατανόηση είναι υποχρέωση.", "t-p2sg"], "p5": ["Β΄ ενικό – γενικευτικό", "Το «σε διδάσκουν… Δεν τις διδάσκεσαι» αφορά οποιονδήποτε. Ο αναγνώστης εμπλέκεται άμεσα και νιώθει ότι η διαπίστωση ισχύει και για τον ίδιο.", "t-p2sg"], "p5b": ["Β΄ ενικό – γενικευτικό", "Το «Μαθαίνεις» συνεχίζει τη γενίκευση με οικειότητα: κάθε ομιλητής γλώσσας γνωρίζει τα βιώματα άλλων ανθρώπων.", "t-p2sg"], "p6": ["Α΄ ενικό – προσωπικό βίωμα", "Με τις αντωνυμίες «με», «μου» ο συνομιλητής καταθέτει το προσωπικό του βίωμα: πώς τον άλλαξαν οι γλώσσες. Ύφος εξομολογητικό, που κερδίζει την εμπιστοσύνη του αναγνώστη.", "t-p1"], "p7": ["Γ΄ πρόσωπο – γενίκευση", "Με το γ΄ πρόσωπο («ο άνθρωπος») η άποψη διατυπώνεται ως γενική αλήθεια, με αντικειμενικότερο κύρος· το «Πρέπει» δηλώνει αναγκαιότητα. Λειτουργεί ως συμπέρασμα της απάντησης.", "t-p3"], "p8": ["Β΄ πληθυντικό – πληθυντικός ευγενείας", "Το «θα συμβουλεύατε» απευθύνεται με σεβασμό στον συνομιλητή· ο δυνητικός τύπος κάνει την ερώτηση ακόμη πιο ευγενική.", "t-p2pl"], "p9": ["Α΄ ενικό – προσωπική θέση", "Το «Μιλάω» δηλώνει ότι ο συνομιλητής αναλαμβάνει προσωπικά την άποψή του, με αμεσότητα και πάθος.", "t-p1"], "p10": ["Β΄ ενικό – συμβουλή", "Η συμβουλή απευθύνεται στον αναγνώστη με οικειότητα («Θα πρέπει να ερωτευτείς», «Αν θες»). Το β΄ ενικό εδώ είναι συμβουλευτικό και γενικευτικό: αφορά όποιον θέλει να μάθει γλώσσα.", "t-p2sg"], "p10b": ["Β΄ ενικό – συμβουλή με παράδειγμα", "Το «Αν θες… πρέπει να ακούς, να βλέπεις» δίνει συγκεκριμένη, πρακτική συμβουλή με οικείο, προφορικό ύφος.", "t-p2sg"], "p11": ["Α΄ πληθυντικό – καθολικότητα", "Με το «μαθαίνουμε», «να βρούμε» ο συνομιλητής εντάσσει τον εαυτό του στο σύνολο όσων μαθαίνουν γλώσσες για επαγγελματικούς λόγους· η διαπίστωση ισχύει για όλους.", "t-p1pl"], "p12": ["Β΄ ενικό – προστακτική", "Η προστακτική («Ερωτεύσου», «κάτσε διάβασε») δίνει άμεση, οικεία προτροπή. Η καθημερινή έκφραση «κάτσε διάβασε» προσδίδει προφορικό, ζωντανό ύφος.", "t-p2sg"], "p13": ["Α΄ ενικό με ρητή αντωνυμία – αντιδιαστολή", "Το «Εγώ» δεν χρειάζεται για να φανεί το πρόσωπο. Προστίθεται για έμφαση και αντιδιαστολή: ο ίδιος, σε αντίθεση με όσους μαθαίνουν γλώσσες μόνο για δουλειά, μιλά «για την ουσία».", "t-p1"], "p14": ["Εναλλαγή: β΄ ενικό και α΄ πληθυντικό", "Το «ξεπερνάς» (γενικευτικό β΄ ενικό) εμπλέκει τον αναγνώστη στο ερώτημα, ενώ το «μας» (α΄ πληθυντικό) δηλώνει καθολικότητα: όλοι, και ο ομιλητής, κινδυνεύουμε από τις «παρωπίδες» της ξενοφοβίας. Ακολουθεί η απάντηση («Η απάντηση είναι…»).", "t-p1pl"], "p15": ["Β΄ ενικό – γενικευτικό", "Η απάντηση κλείνει με μια γενική αλήθεια διατυπωμένη με οικειότητα («Κάνεις»), που μένει στη μνήμη του αναγνώστη σαν συμπέρασμα.", "t-p2sg"]};
+const THEORY = [{"id": "t-lf", "group": "Μεταφορικός λόγος", "tag": "κυριολεξία – μεταφορά", "title": "Κυριολεκτικός και μεταφορικός λόγος", "lead": "Η ίδια ιδέα μπορεί να διατυπωθεί κυριολεκτικά ή μεταφορικά. Ο μεταφορικός λόγος αποδίδει ένα αφηρημένο νόημα με μια συγκεκριμένη εικόνα και έτσι το κάνει παραστατικό, ζωντανό και κατανοητό.", "blocks": [["Αναφορική λειτουργία", "Οι λέξεις χρησιμοποιούνται κυρίως με την κυριολεκτική, δηλωτική σημασία τους. Ο συντάκτης απευθύνεται στη λογική του δέκτη και θέλει να μεταδώσει με ακρίβεια μια πληροφορία· τον ενδιαφέρει το περιεχόμενο, όχι ο τρόπος. Κυριαρχεί σε επιστημονικά, σχολικά, ειδησεογραφικά κείμενα.<br><i>«Η επιλογή επαγγέλματος έχει μεγάλη σημασία για τη ζωή του ανθρώπου.»</i>"], ["Μεταφορικός λόγος", "Οι λέξεις χρησιμοποιούνται με μεταφορική σημασία (μεταφορές, προσωποποιήσεις). Μια αφηρημένη έννοια ή σχέση αποδίδεται με μια συγκεκριμένη, οικεία εικόνα: το νόημα γίνεται παραστατικό, «φαίνεται» και κατανοείται ευκολότερα.<br><i>«Η επιλογή επαγγέλματος είναι απόφαση ορόσημο για τη ζωή του ανθρώπου.»</i> — το «ορόσημο» δείχνει με μια εικόνα ότι η απόφαση χωρίζει τη ζωή σε «πριν» και «μετά»."], ["Μεταφορικός λόγος και ποιητική λειτουργία", "Η ποιητική λειτουργία είναι κάτι ευρύτερο: συνδέεται με συγκινησιακά φορτισμένο λόγο (πλήθος σχημάτων, σχολιαστικά σημεία στίξης, φορτισμένες λέξεις, ρυθμός) και αποσκοπεί κυρίως στη συγκίνηση ή στην αισθητική απόλαυση. Η μεταφορά δεν συγκινεί απαραίτητα· συχνά, όπως εδώ, λειτουργεί ερμηνευτικά: αποκαλύπτει και φωτίζει ένα νόημα."], ["Ίδιο νόημα, διαφορετική διατύπωση", "Κυριολεκτικά: «Η μελέτη βιβλίων είναι η αρχική προϋπόθεση για να μάθεις μια γλώσσα.» → Μεταφορικά: «Τα βιβλία σου ανοίγουν τον δρόμο για να μάθεις τη γλώσσα.» Η εικόνα του δρόμου δείχνει ότι η μάθηση είναι πορεία και τα βιβλία μόνο η αφετηρία της."], ["Στο κείμενο", "Ο Γ. Οικονόμου μιλά για αφηρημένα πράγματα (τι είναι η γλώσσα, πώς μαθαίνεται, τι κάνει στον άνθρωπο, τι είναι η ξενοφοβία). Με μεταφορές και προσωποποιήσεις τα κάνει εικόνες: η γλώσσα «είναι ζωή», οι γλώσσες «διδάσκουν», η σχέση με τη γλώσσα είναι «Έρωτας», ο φόβος του άλλου είναι «δηλητήριο». Έτσι ο αναγνώστης «βλέπει» και κατανοεί τις ιδέες του."]], "refs": ["m1", "m9", "m12"]}, {"id": "t-sem", "group": "Μεταφορικός λόγος", "tag": "σημασία", "title": "Δηλωτική και συνυποδηλωτική σημασία", "lead": "Δηλωτική είναι η κύρια σημασία της λέξης· συνυποδηλωτική οι πρόσθετες αποχρώσεις και συναισθηματικές φορτίσεις της.", "blocks": [["Δηλωτική σημασία", "Η κεντρική σημασία της λέξης, που γνωρίζουν σχεδόν όλοι οι ομιλητές και δίνει πρώτη το λεξικό (χρυσός = το πολύτιμο μέταλλο). Κυριαρχεί στον επιστημονικό και στον ειδησεογραφικό λόγο."], ["Συνυποδηλωτική σημασία", "Οι πρόσθετες σημασίες και συναισθηματικές φορτίσεις που αποκτά η λέξη («Η σιωπή είναι χρυσός» = πολύτιμη). Η μεταφορά είναι η συχνότερη μορφή συνυποδήλωσης, όχι η μόνη."], ["Τεστ μεταφορικής χρήσης", "Διαβάζουμε τη φράση «κατά λέξη»: αν η κυριολεκτική ανάγνωση δεν στέκει λογικά, η λέξη χρησιμοποιείται μεταφορικά. Π.χ. η ξενοφοβία δεν είναι λεκές που «ξεπλένεται» → μεταφορά."], ["Στο κείμενο", "«κλίμα» (όχι ο καιρός αλλά η ατμόσφαιρα της εποχής), «επενδύω» (όχι χρήματα αλλά ώρες μελέτης), «εισπράξεις τα βιώματα» (όχι χρήματα αλλά εμπειρίες)."]], "refs": ["m2", "m4", "m7"]}, {"id": "t-met", "group": "Μεταφορικός λόγος", "tag": "μεταφορά", "title": "Πώς σχολιάζουμε μια μεταφορά", "lead": "Ο σχολιασμός δεν σταματά στην ονομασία του σχήματος: εξηγούμε τι σημαίνει στα συμφραζόμενα και τι πετυχαίνει ο συντάκτης.", "blocks": [["Βήματα ανάλυσης", "(1) Ποια λέξη είναι μεταφορική; (2) Τι σημαίνει κυριολεκτικά; (3) Ποια ιδιότητα μεταφέρεται; (4) Σε τι αποδίδεται; (5) Ποιο είναι το νόημα και η λειτουργία της;"], ["Τι πετυχαίνει εδώ ο μεταφορικός λόγος", "Κάνει το νόημα παραστατικό, δημιουργεί εικόνα · αποκαλύπτει το νόημα και το κάνει κατανοητό, γιατί το αφηρημένο γίνεται συγκεκριμένο · δίνει ζωντάνια στον λόγο · τονίζει μια ιδέα. (Σε άλλα κείμενα τα σχήματα λόγου μπορεί να προκαλούν και συναισθήματα· εδώ ο ρόλος τους είναι κυρίως ερμηνευτικός.)"], ["Δομή απάντησης", "ονομασία σχήματος + χωρίο → τι σημαίνει στα συμφραζόμενα → τι πετυχαίνει ο συντάκτης (παραστατικότητα, κατανόηση του νοήματος, έμφαση, ζωντάνια) → αποτέλεσμα στον αναγνώστη."], ["Πρότυπο στο κείμενο", "Στη φράση «η γλώσσα ξεπλένει από μέσα σου το δηλητήριο του φόβου του άλλου» χρησιμοποιείται μεταφορά: ο φόβος για τον ξένο παρουσιάζεται ως δηλητήριο που φθείρει τον άνθρωπο εσωτερικά και η γλώσσα ως μέσο κάθαρσης. Η αφηρημένη έννοια της ξενοφοβίας γίνεται συγκεκριμένη εικόνα, και ο αναγνώστης κατανοεί αμέσως ότι βλάπτει τον ίδιο τον άνθρωπο, ενώ η γνώση γλωσσών τον απαλλάσσει από αυτήν. Ο λόγος γίνεται παραστατικός και ζωντανός."]], "refs": ["m12", "m5b", "m6"]}, {"id": "t-pros", "group": "Μεταφορικός λόγος", "tag": "προσωποποίηση", "title": "Μεταφορά ή προσωποποίηση;", "lead": "Η προσωποποίηση είναι ειδική μορφή μεταφοράς: σε κάτι μη ανθρώπινο αποδίδεται ειδικά ανθρώπινη ιδιότητα.", "blocks": [["Τεστ", "Η ιδιότητα που μεταφέρεται είναι ειδικά ανθρώπινη (σκέψη, συναίσθημα, λόγος, ανθρώπινη πράξη) και αποδίδεται σε μη άνθρωπο; ΝΑΙ → προσωποποίηση. ΟΧΙ → μεταφορά."], ["Μεταφορά ή παρομοίωση;", "Υπάρχει λέξη σύγκρισης (σαν, όπως, σαν να, λες και); ΝΑΙ → παρομοίωση. ΟΧΙ → μεταφορά. Προσοχή: το «είναι» δεν είναι λέξη σύγκρισης («η γλώσσα είναι ζωή» = μεταφορά)."], ["Στο κείμενο", "«έρχονται οι γλώσσες και σε διδάσκουν» → προσωποποίηση (οι γλώσσες διδάσκουν σαν δάσκαλοι)· «τις παρωπίδες που μας βάζει η ξενοφοβία» → μεταφορά με προσωποποίηση της ξενοφοβίας."]], "refs": ["m3", "m11", "m1"]}, {"id": "t-pintro", "group": "Ρηματικά πρόσωπα", "tag": "πρόσωπα", "title": "Γιατί μετρά το ρηματικό πρόσωπο", "lead": "Η επιλογή του ρηματικού προσώπου δεν είναι ουδέτερη: από αυτήν προκύπτει σε μεγάλο βαθμό το ύφος και φαίνεται η στάση του ομιλητή απέναντι στο θέμα και στον δέκτη.", "blocks": [["Πώς ερμηνεύουμε", "(1) Εντοπίζουμε το κυρίαρχο πρόσωπο ή τα πρόσωπα που εναλλάσσονται και σημειώνουμε ρήματα-δείγματα. (2) Ρωτάμε τι πετυχαίνει κάθε πρόσωπο (προσωπική γνώμη, οικειότητα, αντικειμενικότητα, ένταξη στο σύνολο, ευγένεια). (3) Αν υπάρχει εναλλαγή, εξηγούμε τι εξυπηρετεί καθένα σε κάθε σημείο. (4) Συνδέουμε με το κειμενικό είδος."], ["Πρόσωπα και κειμενικά είδη", "Α΄ ενικό: αυτοβιογραφία, μαρτυρία, προσωπική επιστολή · Β΄ ενικό: φιλική επιστολή, συμβουλές, διαφήμιση · Γ΄ πρόσωπο: είδηση, επιστημονικό κείμενο, λήμμα · Α΄ πληθυντικό: ομιλία, άρθρο γνώμης, δοκίμιο · Β΄ πληθυντικό: ομιλία, οδηγίες, επίσημη επιστολή, αίτηση, συνέντευξη (ευγενείας)."], ["Στο κείμενο: συνέντευξη", "Η δημοσιογράφος ρωτά με πληθυντικό ευγενείας· ο συνομιλητής απαντά κυρίως σε α΄ ενικό (προσωπική μαρτυρία), αλλά περνά συχνά σε γενικευτικό β΄ ενικό, για να συμβουλεύσει τον αναγνώστη, και σε α΄ πληθυντικό, για να δηλώσει καθολικότητα."]], "refs": ["p1", "p2", "p4"]}, {"id": "t-p1", "group": "Ρηματικά πρόσωπα", "tag": "α΄ ενικό", "title": "Α΄ ενικό πρόσωπο", "lead": "Δηλώνει τον προσωπικό χαρακτήρα των απόψεων (υποκειμενισμός), εκφράζει προσωπικά βιώματα, εξομολογητική διάθεση. Δίνει ζωντάνια και αμεσότητα.", "blocks": [["Βίωμα ή γνώμη;", "Ρήματα μνήμης, συναισθήματος, αφήγησης (θυμάμαι, ένιωσα, ήμουν) → βίωμα. Ρήματα κρίσης (πιστεύω, θεωρώ, νομίζω) → γνώμη."], ["«Εγώ…»: έμφαση ή αντιδιαστολή", "Όταν, ενώ το πρόσωπο φαίνεται από την κατάληξη, ο ομιλητής προσθέτει την αντωνυμία, δηλώνει έμφαση ή αντιδιαστολή με άλλο πρόσωπο. Το πρόσωπο δεν αλλάζει."], ["Στο κείμενο", "«Δεν είμαι ο nerd», «Για 'μένα… επενδύω», «Οι γλώσσες με μετασχηματίζουν», «Εγώ μιλάω για την ουσία» (αντιδιαστολή με όσους μαθαίνουν γλώσσες μόνο για δουλειά)."]], "refs": ["p2", "p6", "p13"]}, {"id": "t-p2sg", "group": "Ρηματικά πρόσωπα", "tag": "β΄ ενικό", "title": "Β΄ ενικό – και το γενικευτικό «εσύ»", "lead": "Δηλώνει οικειότητα, διάθεση συζήτησης, συμβουλή ή προτροπή. Κάνει τον λόγο ζωντανό, άμεσο, διαλογικό.", "blocks": [["Γενικευτικό β΄ ενικό", "Το «εσύ» δεν αφορά συγκεκριμένο πρόσωπο αλλά κάθε άνθρωπο· δηλώνει γενίκευση με οικειότητα («Ρατσιστής δεν γεννιέσαι, γίνεσαι»). Ισοδυναμεί με γ΄ πρόσωπο γενικής ισχύος, αλλά εμπλέκει άμεσα τον αναγνώστη."], ["Συμβουλή – προτροπή", "Με προστακτική ή με «πρέπει να» το β΄ ενικό δίνει οικεία συμβουλή. Σε άρθρα και ομιλίες χρησιμοποιείται χωρίς κατάχρηση, γιατί βλάπτει την επισημότητα."], ["Στο κείμενο", "«καταλαβαίνεις», «σε διδάσκουν», «Μαθαίνεις» (γενίκευση)· «Θα πρέπει να ερωτευτείς», «Ερωτεύσου», «κάτσε διάβασε» (συμβουλή, προτροπή, προφορικό ύφος)."]], "refs": ["p4", "p10", "p12"]}, {"id": "t-p3", "group": "Ρηματικά πρόσωπα", "tag": "γ΄ πρόσωπο", "title": "Γ΄ πρόσωπο", "lead": "Εκφράζει αντικειμενικότητα· ύφος απρόσωπο, ουδέτερο, επίσημο.", "blocks": [["Τρεις χρήσεις", "(α) Αντικειμενικότητα: το μήνυμα παρουσιάζεται ως γεγονός. (β) Αποστασιοποίηση: ο συντάκτης κρατά απόσταση από ομάδα ή άποψη («Πολλοί ισχυρίζονται…»). (γ) Αόριστη αναφορά: απρόσωπα ρήματα και εκφράσεις («Πρέπει να…», «Είναι σημαντικό…»), συχνά με τροπικότητα."], ["Στο κείμενο", "«Πρέπει ο άνθρωπος να ζήσει τη γλώσσα που μαθαίνει»: η προσωπική πεποίθηση διατυπώνεται ως γενική αλήθεια, με αντικειμενικότερο κύρος και δεοντική τροπικότητα («Πρέπει»)."]], "refs": ["p7"]}, {"id": "t-p1pl", "group": "Ρηματικά πρόσωπα", "tag": "α΄ πληθυντικό", "title": "Α΄ πληθυντικό πρόσωπο", "lead": "Δηλώνει ένταξη του ομιλητή σε ένα σύνολο, γέφυρα επικοινωνίας με τον αναγνώστη, καθολικότητα, συνυπευθυνότητα. Ύφος οικείο, ζωντανό.", "blocks": [["Τρεις χρήσεις", "(α) Κοινό βίωμα συγκεκριμένης ομάδας. (β) Καθολικότητα: διαπίστωση που ισχύει για όλους. (γ) Συνυπευθυνότητα, ήπια προτροπή (συχνά με «πρέπει», «οφείλουμε», «ας»)."], ["Στο κείμενο", "«τις γλώσσες που μαθαίνουμε, για να βρούμε μια δουλειά», «τις παρωπίδες που μας βάζει η ξενοφοβία»: ο συνομιλητής δεν εξαιρεί τον εαυτό του· παρουσιάζει την κατάσταση ως κοινή για όλους (καθολικότητα)."]], "refs": ["p11", "p14"]}, {"id": "t-p2pl", "group": "Ρηματικά πρόσωπα", "tag": "β΄ πληθυντικό", "title": "Β΄ πληθυντικό – πληθυντικός ευγενείας", "lead": "Εκπέμπει ευγένεια, συμβατικότητα ή απεύθυνση σε κοινό.", "blocks": [["Τρεις χρήσεις", "(α) Απεύθυνση σε κοινό: προτροπή, συμβουλή ή διάθεση συνομιλίας. (β) Πληθυντικός ευγενείας: απεύθυνση σε ΕΝΑ πρόσωπο άγνωστο, μεγαλύτερο ή σε επίσημη περίσταση· σεβασμός και κοινωνική απόσταση· συνηθισμένος στη συνέντευξη, την επίσημη επιστολή, την αίτηση. (γ) Οικειότητα προς πολλούς («Τι ώρα θα έρθετε, παιδιά;»)."], ["Στο κείμενο", "«ξεκινούσατε», «θα συμβουλεύατε»: η δημοσιογράφος απευθύνεται με σεβασμό σε έναν συνομιλητή — πληθυντικός ευγενείας, όπως ταιριάζει στη συνέντευξη."]], "refs": ["p1", "p8"]}, {"id": "t-pmet", "group": "Ρηματικά πρόσωπα", "tag": "μετασχηματισμός", "title": "Μετασχηματισμός προσώπου: τι αλλάζει", "lead": "Το βασικό μήνυμα μένει ίδιο· αλλάζουν η στάση και η πρόθεση του ομιλητή και το ύφος.", "blocks": [["Συχνές μετατροπές", "α΄ ενικό → γ΄ πρόσωπο: το προσωπικό βίωμα γίνεται γενική διαπίστωση· από εξομολογητικό → αντικειμενικό. · β΄ ενικό (γενικευτικό) → γ΄ πρόσωπο: χάνεται η άμεση εμπλοκή του αναγνώστη. · α΄ πληθυντικό → β΄ πληθυντικό: ο ομιλητής εξαιρεί τον εαυτό του· από ήπια προτρεπτικό → αυστηρό, διδακτικό. · β΄ ενικό → α΄ πληθυντικό: η συμβουλή γίνεται κοινή υπόθεση, ήπια προτροπή με συνυπευθυνότητα."], ["Πρότυπο στο κείμενο", "«Θα πρέπει να ερωτευτείς τη γλώσσα που μαθαίνεις» → «Θα πρέπει να ερωτευτούμε τη γλώσσα που μαθαίνουμε»: ο ομιλητής εντάσσει τον εαυτό του στους αποδέκτες της συμβουλής· η οικεία, άμεση συμβουλή γίνεται ήπια προτροπή με συνυπευθυνότητα."]], "refs": ["p10"]}];
+const _k = ["GgPcz9", "NaG2rK", "EQeqJK", "QxSCwS"], _o = [2, 0, 3, 1];
+const _d = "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M0o9Bg4bOH1FCmggbFtnEB8oc1RzYQZxfUdyrdn2wJ/Yv/WF9a/+/MiF/VRzjcid/kee37SMitWrwIXNgN6Is7zmnvpzjc2d9qnpQ7SGi+hFvsqEz6/4/fGE2LfTjcicx6nvrcP3657mv/+F967FEr3Invyd+rjRZ6nhrPr39J/Yvs6F4K7E/MeF6LfRY7jXidif5lr31n9Fv9WF96/9/M2F7Lffjcud+KjVWVgVZXMKU3BrFUOIsr3Kn8ecwLnnicie17SGitSrzGqF+67H/MuE0rfXjcCd+6nvrcf3/J/fv+RrgNCJiL3Kn9ed8bnmid6e0lr3/5/Uv/NrgNCJj73Pn8Gd+bnmid6e37SMi+yryITxge2Itrz8nvyd8lV/Z0We2bSVi+yrzoXOgNxn/fKF4LfSjcacxKjUrcv2wZ/cv/CF4kGJiLz6n8Fzjc2d9qjUrcv3+J/av/2Eyq/rErz6nv6d9LjSidCe37SUi+yrwGqF86/4/NyF7bbijPOd9kd4rP73/HGrxITkgNyJg7zycbbkY7ngidyf7bW6itKrwGZrgeGIvL3Jcbbvjcad/6nhrdX3+J/Qvs6F/6/+HlKE1bbqY7nmicie3rSIi+hFv/1rgN+Jh7z2n8ecxbnsidWezLSIbHGrzYTmgeKJg1KF4LfTjPtziOSf5rSKi+urxITxgeCJi7z3n9Wd/rnmiOVwrc/3/J/fvsaF86/y/fBpfVhxjcOd8qn/rP33+J/avs+F80GIvr3Pn8FzjPOd+Eee2bSMi/6rzYT+gNyJjVKF5Lb8jcqd9qnpQ7SCi+6rwoT0geWJh73Mn8Wd+rnpiOtyPlYZZzBHS2p6YkFlSlBxcVqd3FecxKjVrcf3+p/Zv/OF9a/w/faF/7fRY7nvid6e2LSVZZ/Wv/OF/0GJg73Nn8+cwrnkiduezrSEi+Sq82qF96/z/N+F5LfRgcBzidie2lr3+Z/Qvs6F/67B/M2E0Lb+jPVziOOe2rW7ZZ/Zv/+Eyq/2/faE0Lb+jPed+KjVrccZitKrxGqF+6/+/MiE3bbujcKcxUd4rcz2zJ/LXWqF+q7G/f6F7bbsjPV/Z6n9rPv2zJ7hv/uEzE1n/MaF5rbojcCcw6n+rPv3/J/aWGZrge+Isb3Pn81zjcqd9keSyLW/i+Cr3oT2gN6Jj73Pn8md+rXoZ6nqrcv3/HGrzIT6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idBwrc/2xJ7rvs6F+a7E/MVrn8Kd8rnqZ6ntrcsZi+Srz4T8gNKJnL3In82cx7nmZ6jUrc0Zi+qrxITygeWJjb3Onvmd8Ln8idZwrP73+p7gvshrZld30PLYaUhzjcyd6qnurc/3/J7nWGRpYkFlX1BxcVqd3FecxKjVrcf3+p/Zv/OF9a/w/faF/7fRY7jUiOae1LW6i+irzYT0geGJjbzyn82d7Fed9qnUQ7SMi+yryITxge1nGrDgn+Sd+rnoicuf6lr39p/cv/trgOmIs73Cnvyd8rXoa0eSyLSsi+Kq/2qF8q/+/MmF/bfaY7ngid6e0lr2wZ/Sv/drgN6It73In9ed8rXobkee0LSAi+BFv/eF/0GJhrz8n8OczbjQidKe2lr2wZ/av/drgeGIs7z0nvucyrjTid6e2bW1ZZ7iv/uEz6/2/MiE1bb9jPad9kef57SOitNFv+aEzq/4/fqF/7fRY7jXidif5riOZZ/SUYXKgNaItrzlcbbijcqcw6jZrcf2wJ/Zv+WF/0GFmbzen8uczbXoZ6jUrcX3+J/Kv/yF+6/+Er3Pn8+d/led9qntrP73/J/Rv/OF/67E/faF7rbojdlzidue1lr2yZ7mv/WEy67FErz3n8md+7niicie3rSGitSrzGqF/a/8/fyE0rfQjcKcxUee37W1i+yrzmqF/a/+/MNrn8yd/LjWidye1rSAi/1LUYTrgNCIs7znn8Od+Lnkidye0lr39J/bv/OF8a7H/M2F6LbmjdhziOOe3Fr395/hUYT+gNyJi7zxnvRza7X4if+e0lr2xZ7kv+eEzq/y/Mtrn8Wd8led8qjRrPP2wZ/Qvs+Eyq/y/N2E07rob1eR7KnFrPv2zJ7hv/+Ew67E/M2E1LroaltziOee3LW8ZZ/Qv+WF86/2/Mtrn8ud9rnuid6e2bSMitSq9YTygNuIvlKF67bijc5ziOSf5rSFi+OrzoXOgNqJh73Onvyd+rnpiOtqQ7SIitGrxIXOgNmIv7z2n82cx7niid5wrcb38HGrzoTygNuJh7zynvScx7nkiOOe0lr2xp/QUYTxgM2Jirz+cbbijcqd9qnjrcf2y57mvs6F+UGJiLz6n8FzjPOd+KntQ7W5i+Cq8IT6gNuJi7z2n82d7Fed66nsrc/2xp/UX2qFxq7D/fGF6Fid/Fed/Kjcrcn3+p7nUYT4gM6Jj7z+nvyd8rnqZ6nmrPP3+J7hv/uF867L/fBrn8Kd8rnqZ6jQrc/3/J7mvs6F96/9/f6E01Zxb1dxMw9yWVobMXwVGCQ/PA5lTy82fVgoYQQ2M0VqQ1j31n9Fv9OF+q/q/MeE01icx7nsiOJwrcD38J/cv/aF46/6/M2E1Fp/Y1UiNEVqQyFCZzpHS2ppIwJlHlJpIFppY1Wd56nvrcP39HGrxITkgNyJg7zycbbkY7nhidaf4LSAi+ur32qF9q/q/fGF5licx7nsiOJwrekXZZ/6v/OF9K/4/M+E3bbvjcicwlxyT1obKnNfURFpgP6Ji1KF77b+jcqd8qjSQ7SKi+qq/4XIgeKJh73Jcbbvjcad/6nhrdX3+J/av/eEyq/2/Mtrn8KcxrjSicif6rW7ZZ/Wv/OF/0GJh73Ln8md8LngidKe2LSFi+Cq9YTygNuJnFKF4LfTjcid/anhrP736Z7mvs6F/67E/MVlc1RzYbnEZ6njrcH2y57mvsmF/0GJh7zkn8Wd8rnqZ6nmrPP363Gry4T6gNhn/fKF7rbojc6cw6nprPn3+Z7pvsiJ+UGJjrz6n8Cd8rn8idqe1rW9i+CryGqF/K/+/fuF7bbijPOd/qnqrdYZi+urwITybq/9/MOF6rbojc6d8qjRrcn38J/KUYT6gNyJir3KnvGcw7nqictwrcD39J/cUYT6geGJjbz/n8ecxLn9Z6jUrcX2wHGr94TwgNqJjb3Of1p/Y1Wd0Eee2bSIi+qr32qF/a/6/fyE0rbkY7jXidCf4Vr39p7kv/uF8q/7/MOE1bbqjc2d6ajSQ7SIitCry4T+gM5n/MGF6LbiY7nuidZwrcb36Z/dv/+F90GJiLz6n8Wd9rn8iOVwrcb3/J/UUYT4gNqIvL3Invud8llxGktwQRsbf3FUXWppNkN9ElCF3bbojchziOOe3Fr3/5/Qv+WF8q/y/M+F7lid8rnuidaf47W9ityq8oXIgNSJi1KE1bbkjcpzid6e17SUi+BFvsaEyq/+ErDgn89zjcSd/KjerPn2xp/UUYT+gM6Jj7z6n8FzjcGczqn+ocEZi+urwITybq7L/faF6Fid/LnqZ6njrcH2y57mvsmF+67FErDgn8ad9rjTidyezrSEi+6q9IT2jNpn/faF5rbuY7ntidKe3rSGiterzoT5gM6Jg1xpfVhxMFVpZ0U9UlhEaXEeUyFpdEFlXxFpfVhxMlVpZ0Wew7SGi+irzoXJbq/y/N2F7Lbijc5/Z6nqrcv2wZ/JUYXPgN6Jj1KE0rfWjcqd+KnsrcP3/p/Svs6F4E1n/M1rnvmcz7noidif4Vr2wZ7sv/drgNOJi7z5n8Od7LjaidprQVYZZz5HS2oQbK/S/N2F7Lbijc5ziOee1rW4i+iq9YXPgM1pEF5rc7bGjdid+qnhrcMZi+CrzIT6gNKJiLz6n9ed8led9qjWrc/2wZ/SvsuF4a/2HlKF4Lbojcyd60ee17SMi+xFv/uEz6/9/M2E3LbugcBziOCf4rSMi+ir3YT9gNSItrz6n8FzjcKcx6nhrPz363GrzYT+bq7D/M2E1LfRY7nsidue2rSCi+aq9YTmgeNpEF5rc7bGjdid+qnhrcMZi+5Fv/aEwq/6/M2E01icwLn8idSe3LW8itCrzoXJbq/z/fOE3bbvjcicxUlyPlYZZzBHS2p6YkFlSlBxcVqR6Ln3idZwrcj3/J/Xv/GF4a/2Er3In8ecxled9qntrcX36p/Wv/WEy6/6Er3Pn8ed/led86jRrPb3+Z/ak8rtbq/S/N2F7Lbijc5ziOOe3Fr2xZ7kvsSEyq/4Erz3n82d8Ln/idye3Fr3/5/Uv/NrgeKJhbz3n8md/rjXid6e2bW1ZZ/Xv+SF8q/2HlKF4Lbojcyd60ee37SMitWr3ajL6KP8EF5rcwtxeVdxKlFyHlYZPnMOU3BrbAwkEF5rcwlxeVdxicef7bW7ZZ7mvs+F86/z/N+F5LbqY7nsZ6jTrP/3+J/av/aF96/8/MWE1bb9jPVziOOe1LSEZZ/Qv/CF8q/r/MqF5rfQjcBzidSe2LWwitKq8oXFgNxn/M6F5Ficx7nsidpwrPv39J7hvsmF967E/M6E3UNxb1dxKEVqQyEbi86ryGqF/a/8/fyE0rfQjcKcxUee2bSIi+qryoTygNSIs7z4n8eczrnuZ6nlrcf2xp7gv/eF/6/o/fGF6bbkjPSd8Eee2bSIi+hFv/uEzq/4/MaF7rfUjdlziOOe1LW7ZZ/Rv/OF/67B/M2E0LbmjPOd/qnqrPb2wZ/Svs6F/67FHlKF/bfSjcZzidae3rW9i/6q8oXPgNCIsbz8cbfQjPOd8KntQ7SHi+SrzIT0geeJjbz5n9ed8llxa0dyreX3/HGrwoTwge+Isb3In82cwVed8qntrP738J/Kv/eF8a7C/M9rnvyd/LnuZ6nhrcf2wZ/Uv/mEx6/6/MuE0rbvjPtzidae3rSVi+2rxIXIgNBn/fGE1bbsjPKcxUee2LSIi+6q/IXJYENrElCFxbbmjcpzidWe2LSUitGrxITybq/9/MOF7bb8jcZziOSf5LSUitKrxmRpE01nEBNpa1hjb1dxP0VqQ1j32p/cUYT4gNqIvL3Invud9rjRZ6X7rc73/J/Rv+aEza/9/M2E1LbugcxziOOe0lr395/cvsSF8q/2/faF4Ficz7noiO6e3lr2wZ7sv/drgNCJj7zznvmczbjTiO6e3lr3/5/Uv/NrjMqJjLz+nvid+Ln+idqe3LW8i+ynymqEyq/4/M9rnv6cz7nhidhwrcn3/J/UUYXPgN6Jj1KF5bbqjcacwanvrPv38J7hv/OF9K7LHFBncVogYU1zZQplAVhEaXEeUyFpdEFlXxFpfVhxMlVpZ0Wex7SAZZ7lvsuF8a7D/MeF/rbujcKd/kef4LSMZZ7pvsqF8a/+/M2F7Fid97nmidpwrcb2xZ/avsuF+6/oErz2n8lzjPOd9qnurcP38Z/IvsKF+6/+CVBncVo8YU1zHEWe/rSIZZ/Qv/mF9K/2/faF4LbojcKd6KjYrc/3/HGq9YT8gNxn/fKE0LbsjPScx6n8rcL38J/cv/tlbE1nELzWn8lzjc2d66ntrc/3/HGq94TygNqJnbz+nvpzjcud8kee3LSFi+iryoT8geWJn73JcbfXjcCcxUee0LSCit+q8oXIgNCIsFKF7bb+jPSczkef57SGitRFv/6F96/2/MaF6LbpjPOcyqnvrP8XZ31FU4TWgNBn/M6F5LbojcKcw6n8Q7SFit2rzIT0bq/0/fOF4Lbvjcud9qjUrcP3/5/LX2gWYkFlU1BxcUl/Y1UrZV1wQbiSi+CrzGqF+q/y/M9rn8Scw7nsiOae1rSWitNJUYTmgeaJh7zynvpzjPed/Kn9rcX3+HGq9YT8bq/z/feF7LbijPOcy6jUrc32wZ/UUYT3gMyIsb3CcbfXjcicwkeezLSEitWrxIXKgNyJh73PfVid/rniZ6nqrdb3+J/Qv/OEzEGItrzynvpzjcad+qn8rcH3+p/Wv/+EzEGItLzyn8Od7LnmiOWS2FQbOH1FCmggbFtnEB8oc1RzYQZxfUdyrd73/HGq8oXOgN2JgLz0nv2d+LnmiOqe1rSAZZ7pvsqF8a/+/M2F7Fid+7n+idye1rSAZZ/Yv/trgN2Jnrzzn82d+lecx6nvrcH2zJ/Yv/OF9K/rCVBncVo8YU1zHEWe/rSIZZ/Zv/+F9a/y/faF/Vid/7jfidqe3Fr3/p/Qv/SF96/9/N5lc1RzYbnOidZwrcv3/5/avseF+6/+Er3Ln8ed+Ljaidqe2rSDi/9Fv/aF8a7C/fGF6Lbpjdlzid2e0rSAZZ/Yv/trgNOJibzmnvid9rnqZ6jQrcX3/p7sv/eF96/9/N+E01icwLnmid6f4rSUitNJUYXFgeKItrz+cbbujcZzidOe1rSAZZ7hv/1rgNKJib3FnvucwLniZ6jTrP738p/YUYT0gNqIvr3Pn8+cx7n/Z6jUrc32x39HXWppgPyJg1KF7bb/jc+d8qnpQ7W5itCq/4XPgNBn/N6F6rbojcKcxUdjUlr39p/evsSEza7E/MeE01ZxHltzZQZyWVoIaXFHCWhxbkOJpVKF4rbojPmcxKjTrcsZi+2rwITzgNCJnbz2n82cx7niid5wodH2xp7hv/2F80GJjbzwnvScx7nkiOOez1r2wZ/SvsiJ9U1n/M6F4Lbljdhzidue1lr2wZ/av/drgeGJjbzwn8Gcx7nqiOSe37W1ZZ7hv/2EzE9lHlJpIlppY1UjdlcyQQcVZSpHGmhxbkMzVFBncVoiYU1zZanPQ7W6itSrzIT0gN2Ji7zwn8+cx7n9iOVwrcL38J7svsuF+6/oErz6nvid8rjSidaezLW9i+aq9YT0bq/6/MNrn8Sd77nridKe2lr3/5/Uv/eF+6/o/fBrnvid/LnoidyezrW7ZZ/Wv/GEwK7E/fGF5LfRbVV/Z0UxQUAZdH1FUzJpdEFl/OmF/bbrjcicxV1wodH38Z/Qv/drgeaIs7z+n8Gd77nlidKf57SIi+hFvsqEz6/4/fSF4LbujPmcxUee3rSIZZ/Zv+aF9q/y/MuE01hgcVed9KnrrPT2xp7mv/+EzKP88MVrn8mcwrnpidKezFr3+Z/Kv/trgNKJib3FnvucwLniZ6jQrcX2wHGryYT6bq/y/M6E0bbojcicwqjUrdX2xp/Qv/NrgeWJhVKF57fajdlziOSe3LW8a3MYXWowbAplCFJpJR5xb1dxNkVqQ1j32nGq8oXOgNyJjbz3n8Gd+LnkiOOezbW7ZZ/dv/+Ex67G/MeF/licx7nkZ6nsrc/3/p/Ivs6F+UGJg73Ln8mcwrniicif57SOitWrxmZrgNCJibzwn9RzjPucwKnpQ7SIitCry4T+geWJnFxpfVhxIlVpZ1d8Q1hBZ2tFU4TogeiIsb3PnvRpY7X4id2ez7W9itKrxGqF+q/+/N6F47bijPSd8kef47SGi+qq/GZrgNSJnbz2n8md+led9qjQrcv2xJ/Uv+WEyq/w/faF7lRzjcad/KnrrdYZi/2rzYT6bq/7/MeF/rbujcKd/qjSQ7SMi+urxITkYkGJn73Mn82d+rjRZ6jXrdb2xp/Qv/NrgeWJhbz2cbbsjPKcxKn/rcv7/n9HDGZrNUMsEEhrcww1YVtzZRZyWVobi85FvsmEy6/6/M2F7bbqjcyd8KjUrdT2x3GrwIXOgeWJjb3Ln8mcwrnsiOKf4LSAi/2rx4T+geWJg7zycbfajPVzhcyf4LW5i+Cq8oTkgNuJibz6nvqR+Fecx6nvrP8Zi+2rwITzgNCJnbz2n82d+led+6jcrcf3+nGrwoXKgNCJjrz3n8mcx7nqid2ezVQbaXFHEGhxblBrElAzc0JzYbnIicue27SGitNfUYT/gNaJib3Fn8Wd9rnqZ6nhrcD2xJ/cv/iEwK7FEr3Pn8dzjcad+qjUrdX3/Z/Qvs6F8UFv8NmFxbbmjcpzidKezLSFi+CryGqF8UEpVwAvs/j1Y7nsZ6jTrPr39J7mv+WF9K/8/MOE07roallxOktwGFhSZ2tFUyU7Kw9lHlJpIFppY1Wd2qnhQ7SIitGrzoT/ge+Isbz+nvyd9lecx6nlrPv3/J/ev/2Ezq7D/MuF67b/Y19md4XQ8EwJZZ/ev+eF8K/y/MuE01FzjPOd8Eef4LW8i+2rw4T0geSJibzlcbfXjcicwkee8FQZi86ryITxgN6Jj73Hn8Sd/LjWZ6jQrPv3+p7nUYXHgeGJjbzyn8ed/led/6n9rcH38J/cUYT2gNBn/M6F/bbrjcKd/kee37SAi+BFv/mF9a7J/fGE0rbibVV/Z0U9QUAZZ5/6UYTYYEGJrbzyn8Kd/LnuiOue37SGitRFvsmEy6/7/MCF7rfWjcyd8qjdrc/3/HGq/YXLgN6Ji7z0n8Vzjcmd8qnqrcP3+J/JUYT2gNBn/M6F4Lbrjcad6Kntrc/3/HGrzYTygNBn/MGF6rfdjPScxKnhQ7SEi+BFvs6F+a/6Erz6n8ud8rjTicmf4LSMi+hFv/aF/6/x/N1rn8Sd9lecw6nvrccZitGrzoTwgNiItrzynvud/7jfZ6jUrc32x3Gry4T6gNhn/M+F4FicwLjWiduf47SVitKq9oT+gNhn/M6F5Ficx7nsiOKf4Vr39J/Yv/KEz67J/fKF7rfWjPVziOee3LW8ZZ7hv/1rgN2Ji7zwn8eczrnuaUeew7W4i+6q9YT+gM6Jj7z+n8FzjcKcx6nhrPz363GrzYT+bq7D/MVrn8ud+LjdiOSf4LSIZZ7mvs6F+a/6Erz0n8Ocz7jXidCf57SVZZ7hv/2EzE1n/M6F/LfQjcZzidaf47W1ZZ/Zv/WEy67E/MuF67b9Y7npidae2lr2xp/Qv/OEz6/q/fBlcbbLjcKczqjRrc/36nGq9YT8bq/7/MeF6rb+jPOd8Eee0rSEi+CrwoTxgNCJnbz6cbbijcyd/Kn8Q7SIi+yrxIXLgNCIs7zxn9Z/Y7ngid6e0rW9i/5Fv/1rgNKJib3FnvucwLniZ6nqrcv2wZ/UvsqF8a/8/MeF7bb/Y7jXidCe3lr3+5/Qv/eF8a7B/M2F47b8jcZzid2e0rSAZZ7jv+eEz6/6/MeF6FicxbnqidyezLSMitNLUzdnbhplWVBxcVo8MxI9ZUtwQQsbf3FHv+mEy6/7/fSE2LbujcKd6KjUrc8Zit2q9YTybqPs/MVrn8ud+LjdiOSf4LSIZZ/bv/+Ezq/8/N+F7Lbmjc5zidaf47W1ZZ/Zv+eEza/2Er3In8ecxlecw6nvQ7SNi+aryoT8geWJnL3Kn8Gd/Fecw6nvrP8Ziteq/YT5gN6It1KE1bbsjPJzicue2LSCi+6q9IjwdUGJr7z6cbbijPed9qntrP73657mv/+Eyq/yEr3In81zjcud/qnhQ7W5i+Cq8ITngNKIs7z6nv6d/Fdrd4XQ8EsJdXGryoTmgN+Jh73Cn8V9YVtzZQpyWVobi8SrzIT/gNSJi7zxnvyd+rnpictqQ7SaitSrzYXNgeiJj73FfVid8Lnqidaf57SWZZ/SUYT4gNyIvL3In89zjcud/qnhrPgZi+KryoXFgeKIsbz6nvpzjcud66jSQ7W/i/yq8IT2gNSJi1KE0rbmY7nmiOee0rW/i/9Fv/aF+0GItrz8cbfQjc2d6qjYrc0VZZ7hv/2F80GJi73Invyd/LjSicie0lr3/5/Uv/NrgeWJg1KF47bqjPmd+6nhrP739HGr3YTwgNqIu7z2cbbojcacyantTVr3yZ7hv/uF80GJiLz6nvyd8rnoidae0bSIi/6rzIT0geSJjrz+cbfXjc5zidyezrSMi+hFv/CF/6/+Er3Pn8Fzjcqd/qjercL38J/cUYT0bq/r/MmF6rbsjPV/Z6jQrcv2yJ/Qv/NrgNyJg1KF5Lb8jcqd9qnpQ7SUi+yrwIXJbq/2/fKF5Lbqjcyd8KjUrcP3/57pvshrjMqJjLzmn8Wd/LjRhdxwrcD39J/cUYT4gM6Jj7z+nvyd8rnqZ6jTrP/3+J/Jv/eF9q7G/fuE0bbsjPV9Z6nHQ7SMitGryITxgN6Ji7z2nvGd/rn8idZwrcD39J/ev/GF96/y/fOF4rbmjdhziOOe1LSEZZ/Qv/eEza7C/M+F4Lb8jPSd/6nnrPn38nGry4T6gNhn/MaF6LbijcycyqnlrcMZitWryIXJbq7H/fOF7rbpjcacw6nhrcH3657tv/+F967FEr3Ln8ecxlecw6jRrdf2w5/av/eEyq/2/Mtrn8mcw7jfZ6jUrc33+HGr3YT4gNyJjbzyn8l9Y7n6iOSf57W1itKrzmZrgNZn/MGF6rfajPScxKnvrcb36Z/dv/+F96/2Erz6nvicz1ed+6jcrcf38nGq9YT8geNn/MaF5LbuY7niiOae2bSMi/6nxmqEya7G/MeF6Lb/jcGd8qjUrcv3/HGry4T6gNhn/MaF6Lb/jc+d8qjTrc0Zi+KryIT6bq7H/fOF4Lbgjcud9qjUrcP3/5/LUYT4gNyIu73Kn8Gd/7n8idZwrcb38HGq9YT0gNxn/N6F6rbojcid+ktwrPb2xZ7svshrgeWJjbz2n9ed9bnmid5wrcD39J/cUYT0bq/o/MaF6LbsjPVzidhwrPn2wJ/Yv/WF8q/+/MmF5rfXjdmcxUlyHidEGA==";
+function _dec() {
+  const parts = []; _o.forEach((p, i) => parts[p] = _k[i]); const k = parts.join('');
+  const b = atob(_d), u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i) ^ k.charCodeAt(i % k.length);
+  return JSON.parse(new TextDecoder().decode(u));
+}
+const EX = _dec();
+
+let mode = 'none', exSet = 0, ans = {};
+const LEG = {
+  none: 'Επίλεξε τι θέλεις να δεις στο κείμενο.',
+  m: '<span style="color:var(--gold)">●</span> Πάτησε μια επισημασμένη φράση για να δεις τη μεταφορά και τι κάνει παραστατικό.',
+  p: '<span style="color:var(--tag)">●</span> Πάτησε ένα επισημασμένο σημείο για να δεις το ρηματικό πρόσωπο και τι δηλώνει.',
+  idea: 'Κάτω από κάθε παράγραφο εμφανίζεται η κεντρική της ιδέα.'
+};
+function $(id) { return document.getElementById(id); }
+function go(p) {
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('active', s.id === 'page-' + p));
+  document.querySelectorAll('.sb-item[id^=sb-], .bb-btn[id^=bb-]').forEach(b => b.classList.toggle('active', b.id.slice(3) === p));
+  if (p === 'ex') renderEx();
+  closeDrawer(); window.scrollTo(0, 0);
+}
+function setMode(m) {
+  mode = m; document.body.className = document.body.className.replace(/\bmd-\S+/g, '').trim() + ' md-' + m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.md === m));
+  $('legend').innerHTML = LEG[m];
+}
+let lang = 'el';
+function setLang(c) {
+  lang = c; document.body.classList.toggle('tr-on', c !== 'el');
+  document.querySelectorAll('#lang-bar button').forEach(b => b.classList.toggle('on', b.dataset.l === c));
+  $('tr-note').textContent = c === 'el' ? '' : 'Ενδεικτική μετάφραση των αποσπασμάτων (Claude) · οι επισημάνσεις και οι ιδέες υπάρχουν μόνο στο ελληνικό κείμενο.';
+  if (c !== 'el') {
+    let n = 0;
+    $('tx-tr').innerHTML = TR[c].map((t, i) => '<p class="par' + (TRQ[i] ? ' ask' : '') + '" lang="' + c + '">' + (TRQ[i] ? '' : '<span class="pn">' + (++n) + '</span>') + t + '</p>').join('');
+  }
+}
+function openLangText(c) { closeLang(); go('text'); setLang(c); }
+function openText(m) { setLang('el'); setMode(m); go('text'); }
+function showSeg(k) {
+  const m = k[0] === 'm' ? 'm' : 'p'; setLang('el'); setMode(m); go('text');
+  const el = document.querySelector('.mk[data-k="' + k + '"]');
+  if (el) { setTimeout(() => { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }, 60); }
+  closePop();
+}
+$('tx').addEventListener('click', e => {
+  if (mode !== 'm' && mode !== 'p') return;
+  const el = e.target.closest('.mk.' + mode); if (!el) return;
+  const n = NOTES[el.dataset.k]; if (!n) return;
+  const c = THEORY.find(t => t.id === n[2]);
+  pop('<div class="pop-ref">' + (mode === 'm' ? 'Μεταφορικός λόγος' : 'Ρηματικό πρόσωπο') + '</div><div class="pop-tag">' + n[0] + '</div>' +
+    '<div class="pop-verses">«' + el.textContent + '»</div><div class="pop-note">' + n[1] + '</div>' +
+    (c ? '<button class="pop-go" onclick="openTheory(\'' + c.id + '\')">📘 Θεωρία: ' + c.title + ' →</button>' : ''));
+});
+const LANGS = [
+  ['Ελληνικά', 'Η γλώσσα είναι ζωή.', ''],
+  ['Αγγλικά', 'Language is life.', ''],
+  ['Γερμανικά', 'Sprache ist Leben.', ''],
+  ['Ιταλικά', 'La lingua è vita.', ''],
+  ['Ρωσικά', 'Язык — это жизнь.', 'Προφορά: Yazýk — éto zhizn’'],
+  ['Σουαχίλι', 'Lugha ni maisha.', ''],
+  ['Πολωνικά', 'Język to życie.', 'Προφορά: Yénzik to zhýtsie'],
+];
+function langCard(i) {
+  const L = LANGS[i], card = document.getElementById('lang-card'), fig = card.parentElement;
+  card.innerHTML = '<button class="lc-x" onclick="closeLang()" aria-label="Κλείσιμο">✕</button><div class="lc-l">' + L[0] + '</div><div class="lang-say">' + L[1] + '</div>' +
+    (L[2] ? '<div class="lang-tr">' + L[2] + '</div>' : '') +
+    '<div class="lang-tr" style="margin-top:.35rem">' + (i ? '«Η γλώσσα είναι ζωή»' : 'Η βασική θέση του κειμένου.') + '</div>' +
+    '<button class="lc-go" onclick="openLangText(\'' + ['el','en','de','it','ru','sw','pl'][i] + '\')">' + (i ? 'Το κείμενο: ' + TRN[['el','en','de','it','ru','sw','pl'][i]] : 'Το κείμενο') + ' →</button>';
+  card.classList.add('open');
+  const b = document.querySelectorAll('.bub')[i].getBoundingClientRect(), f = fig.getBoundingClientRect();
+  const w = card.offsetWidth;
+  let left = b.left + b.width / 2 - f.left - w / 2;
+  const minL = -f.left + 16, maxL = window.innerWidth - f.left - w - 16;
+  left = Math.max(minL, Math.min(left, maxL));
+  card.style.left = left + 'px';
+  card.style.top = (b.bottom - f.top + 4) + 'px';
+}
+function closeLang() { const c = document.getElementById('lang-card'); if (c) c.classList.remove('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('.lang-card') && !e.target.closest('.bub')) closeLang(); });
+function pop(h) { $('pop-box').innerHTML = '<button class="pop-x" onclick="closePop()" aria-label="Κλείσιμο">✕</button>' + h; $('pop').classList.add('open'); }
+function closePop() { $('pop').classList.remove('open'); }
+
+/* — Θεωρία — */
+function openTheory(id) {
+  closePop(); go('theory');
+  const r = $('th-root');
+  if (!id) {
+    const groups = [...new Set(THEORY.map(t => t.group))];
+    r.innerHTML = '<div class="th-head"><div class="p-head"><h1>Θεωρία</h1></div><p>Κάρτες θεωρίας με παραδείγματα από το κείμενο.</p></div>' +
+      groups.map(g => '<div class="th-group"><h2>' + g + '</h2><div class="th-grid">' +
+        THEORY.filter(t => t.group === g).map(t => '<button class="th-tile" onclick="openTheory(\'' + t.id + '\')"><span>' + t.title + '</span><small>#' + t.tag + '</small></button>').join('') + '</div></div>').join('');
+    return;
+  }
+  const i = THEORY.findIndex(t => t.id === id), c = THEORY[i];
+  let h = '<button class="th-back" onclick="openTheory()">← Όλες οι κάρτες</button><article class="th-card"><div class="th-kicker"><span>' + c.group + '</span><span class="tg">#' + c.tag + '</span></div><h1>' + c.title + '</h1><div class="th-lead">' + c.lead + '</div>';
+  c.blocks.forEach(b => h += '<section class="th-block"><h3>' + b[0] + '</h3><p class="th-p">' + b[1] + '</p></section>');
+  if (c.refs && c.refs.length) h += '<section class="th-block"><h3>Δες στο κείμενο</h3><div class="q-links">' + c.refs.map(k => '<button class="chip" onclick="showSeg(\'' + k + '\')">«' + segText(k) + '»</button>').join('') + '</div></section>';
+  const pv = THEORY[i - 1], nx = THEORY[i + 1];
+  h += '</article><div class="th-nav">' + (pv ? '<button class="nav-btn" onclick="openTheory(\'' + pv.id + '\')">← ' + pv.title + '</button>' : '<span></span>') + (nx ? '<button class="nav-btn" onclick="openTheory(\'' + nx.id + '\')">' + nx.title + ' →</button>' : '<span></span>') + '</div>';
+  r.innerHTML = h;
+}
+function segText(k) { const el = document.querySelector('.mk[data-k="' + k + '"]'); if (!el) return k; const t = el.textContent; return t.length > 42 ? t.slice(0, 40) + '…' : t; }
+
+/* — Ασκήσεις — */
+function renderEx() {
+  $('ex-tabs').innerHTML = EX.map((s, i) => '<button class="ex-tab' + (i === exSet ? ' on' : '') + '" onclick="exSet=' + i + ';renderEx()">' + s.set + ' · ' + s.qs.length + '</button>').join('');
+  const S = EX[exSet];
+  $('ex-list').innerHTML = S.qs.map((q, j) => {
+    const key = exSet + '-' + j, a = ans[key] || {};
+    let h = '<div class="q-card" id="q' + key + '"><div class="q-num"><span>Ερώτηση ' + (j + 1) + '</span><span>' + (q.k === 'open' ? 'ανοιχτή' : q.k === 'tf' ? 'σωστό / λάθος' : 'πολλαπλή επιλογή') + '</span></div><div class="q-text">' + q.q + '</div>';
+    if (q.k === 'open') {
+      h += '<textarea class="open-a" placeholder="Γράψε την απάντησή σου…" oninput="ans[\'' + key + '\']=Object.assign(ans[\'' + key + '\']||{},{t:this.value})">' + (a.t || '').replace(/</g, '&lt;') + '</textarea>' +
+        '<button class="q-check" onclick="showModel(\'' + key + '\')">' + (a.shown ? 'Απόκρυψη πρότυπης απάντησης' : 'Πρότυπη απάντηση') + '</button>' +
+        (a.shown ? '<div class="model"><b style="font-family:var(--sans)">Πρότυπη απάντηση.</b> ' + q.m + '</div>' + links(q) : '');
+    } else {
+      const opts = q.k === 'tf' ? ['Σωστό', 'Λάθος'] : q.o;
+      h += '<div class="opts' + (q.k === 'tf' ? ' tf' : '') + '">' + opts.map((o, k) => {
+        let c = 'opt';
+        if (a.done) { if (k === q.a) c += ' ok'; else if (k === a.p) c += ' bad'; } else if (k === a.p) c += ' sel';
+        return '<button class="' + c + '" ' + (a.done ? 'disabled' : 'onclick="pick(\'' + key + '\',' + k + ')"') + '>' + o + '</button>';
+      }).join('') + '</div>';
+      if (!a.done) h += '<button class="q-check" ' + (a.p == null ? 'disabled' : '') + ' onclick="check(\'' + key + '\')">Έλεγχος</button>';
+      else h += '<div class="fb"><b>' + (a.p === q.a ? '✓ Σωστά.' : '✗ Όχι ακριβώς.') + '</b> ' + q.x + '</div>' + links(q);
+    }
+    return h + '</div>';
+  }).join('');
+  score();
+}
+function links(q) {
+  return '<div class="q-links">' + (q.s ? '<button class="chip" onclick="showSeg(\'' + q.s + '\')">📍 Στο κείμενο</button>' : '') + (q.th ? '<button class="chip" onclick="openTheory(\'' + q.th + '\')">📘 Θεωρία</button>' : '') + '</div>';
+}
+function pick(key, k) { ans[key] = Object.assign(ans[key] || {}, { p: k }); keep(key); }
+function check(key) { ans[key].done = true; keep(key); }
+function showModel(key) { ans[key] = Object.assign(ans[key] || {}, {}); ans[key].shown = !ans[key].shown; keep(key); }
+function keep(key) { const y = window.scrollY; renderEx(); window.scrollTo(0, y); }
+function score() {
+  const S = EX[exSet]; let t = 0, ok = 0;
+  S.qs.forEach((q, j) => { if (q.k === 'open') return; t++; const a = ans[exSet + '-' + j]; if (a && a.done && a.p === q.a) ok++; });
+  $('score').textContent = 'Σωστές απαντήσεις: ' + ok + ' / ' + t;
+}
+function resetEx() { Object.keys(ans).forEach(k => { if (k.startsWith(exSet + '-')) delete ans[k]; }); renderEx(); window.scrollTo(0, 0); }
+
+/* — Διάταξη — */
+function toggleSidebar() { document.body.classList.toggle('sb-collapsed'); }
+function openDrawer() { document.body.classList.add('drawer-open'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); }
+function toggleTheme() {
+  const n = document.documentElement.dataset.theme === 'night';
+  if (n) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = 'night';
+  $('theme-tx').textContent = n ? 'Σκούρο θέμα' : 'Φωτεινό θέμα';
+  try { localStorage.setItem('gl32-theme', n ? 'day' : 'night'); } catch (e) {}
+}
+try { if (localStorage.getItem('gl32-theme') === 'night') toggleTheme(); } catch (e) {}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePop(); closeLang(); } });
+setMode('none'); setLang('el'); go('home');
+</script>
+</body>
+</html>
