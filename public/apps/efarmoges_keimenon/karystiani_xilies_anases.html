@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Καρυστιάνη · Χίλιες ανάσες</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: ήρεμο σχολικό εγχειρίδιο, όπως η εφαρμογή του Καβάφη του ίδιου εκπαιδευτικού
+IDEA: σχολιασμένο ανθολόγιο· το κείμενο σε ενότητες που ανοίγουν σε κάρτα σχολίων
+PICTURE: εικονογράφηση του νησιού Κουκούτσι με το συνεργείο, στην αρχική
+COLOUR and TYPE: παλέτα και γραμματοσειρές της εφαρμογής «Καβάφης» (EB Garamond + Source Sans 3)
+LAYOUT: πλαϊνή μπάρα στον υπολογιστή, κάτω μπάρα στο κινητό
+*/
+:root{
+  --bg:#faf9f5;--bg2:#ffffff;--bg3:#f0eee6;--sb-bg:#f3f1ea;
+  --border:#e3e0d6;--border-2:#d1cec2;
+  --gold:#c15f3c;--gold-light:#a24b2e;--gold-dim:#d9a58c;
+  --text:#1f1e1b;--text-2:#3d3d3a;--text-dim:#6f6d66;
+  --tag:#3d6f8c;--hover:rgba(31,30,27,.055);--sel:rgba(193,95,60,.10);
+  --ok:#2f6b3a;--ok-bg:#e8f1e8;--ok-bd:#7fb187;--err:#a3362a;--err-bg:#fbecea;--err-bd:#e09a8f;
+  --shadow:rgba(31,30,27,.08);--sb-w:272px;
+  --sea1:#cfe1e6;--sea2:#9cc3cf;--land:#e9dcc2;--land2:#d8c6a2;--wall:#ffffff;--sky:#f6efe2;
+  --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'EB Garamond',Georgia,serif;
+}
+[data-theme="night"],[data-theme="dark"]{
+  --bg:#262624;--bg2:#30302e;--bg3:#2b2a27;--sb-bg:#1f1e1d;--border:#3d3c38;--border-2:#4d4b46;
+  --gold:#d97757;--gold-light:#ec9c7f;--gold-dim:#9a5a43;--text:#f5f3ec;--text-2:#c9c6bc;--text-dim:#a19f96;
+  --tag:#8fbcd4;--hover:rgba(255,255,255,.06);--sel:rgba(217,119,87,.16);
+  --ok:#93d3a0;--ok-bg:rgba(110,180,120,.14);--ok-bd:#4f8a5a;--err:#f0a596;--err-bg:rgba(200,80,60,.15);--err-bd:#a5574a;
+  --shadow:rgba(0,0,0,.35);--sea1:#2c4650;--sea2:#1f3640;--land:#5a5040;--land2:#463e31;--wall:#d9d4c8;--sky:#2b2a27;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:clip}
+button{font-family:inherit}
+::selection{background:var(--sel)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sb{position:fixed;top:0;left:0;bottom:0;width:var(--sb-w);background:var(--sb-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:50}
+.sb-brand{display:flex;align-items:center;gap:.7rem;padding:1rem 1rem .8rem}
+.sb-logo{width:32px;height:32px;border-radius:8px;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font:600 1.1rem var(--serif);flex-shrink:0}
+.sb-name{font:500 1.15rem/1.15 var(--serif)}
+.sb-name small{display:block;font:.75rem var(--sans);color:var(--text-dim)}
+.sb-item{display:flex;align-items:center;gap:.7rem;width:calc(100% - 1rem);margin:.1rem .5rem;padding:.6rem .7rem;border:0;border-radius:8px;background:none;color:var(--text);font:500 .95rem var(--sans);cursor:pointer;text-align:left;min-height:44px}
+.sb-item:hover{background:var(--hover)}
+.sb-item.active{background:var(--sel);color:var(--gold)}
+.sb-item svg,.bb-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sb-foot{margin-top:auto;border-top:1px solid var(--border);padding:.5rem 0}
+.sb-scrim{display:none}
+main{margin-left:var(--sb-w);min-height:100vh}
+.bb{display:none}
+@media (max-width:860px){
+  .sb{display:none}
+  main{margin-left:0;padding-bottom:70px}
+  .bb{display:flex;position:fixed;left:0;right:0;bottom:0;height:62px;background:var(--sb-bg);border-top:1px solid var(--border);z-index:45;padding-bottom:env(safe-area-inset-bottom)}
+  .bb-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;border:0;background:none;color:var(--text-dim);font:500 .7rem var(--sans);cursor:pointer}
+  .bb-btn.active{color:var(--gold)}
+}
+.page{display:none;max-width:1000px;margin:0 auto;padding:2rem 2rem 3rem}
+.page.active{display:block}
+@media (max-width:860px){.page{padding:1.1rem .8rem 2rem}}
+
+/* αρχική */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.6rem;align-items:center;padding:1.2rem 0 1rem}
+.hero .kick{font:600 .85rem var(--sans);color:var(--gold)}
+.hero h1{font:500 clamp(2.2rem,5vw,3.2rem)/1.05 var(--serif);margin:.35rem 0 .5rem;text-wrap:balance}
+.hero p{font:1.12rem/1.6 var(--serif);color:var(--text-2)}
+.hero .by{font:500 1.05rem var(--sans);color:var(--text-dim);margin-bottom:.6rem}
+.art{border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:0 2px 14px var(--shadow);background:var(--sky)}
+.art svg{display:block;width:100%;height:auto}
+.art figcaption{font:.82rem var(--sans);color:var(--text-dim);padding:.45rem .8rem;background:var(--bg2);border-top:1px solid var(--border)}
+@media (max-width:700px){.hero{grid-template-columns:1fr}.hero .art{order:-1}}
+.q-main{margin:1rem 0 0;background:var(--sel);border-radius:14px;padding:1rem 1.2rem;font:1.12rem/1.55 var(--serif)}
+.q-main b{font-family:var(--sans);font-size:.85rem;color:var(--gold);display:block;margin-bottom:.2rem}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.9rem;margin-top:1.2rem}
+@media (max-width:700px){.info{grid-template-columns:1fr}}
+.intro{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.3rem;font:1.06rem/1.62 var(--serif);color:var(--text-2)}
+.intro h2{font:500 1.35rem var(--serif);color:var(--text);margin-bottom:.4rem}
+.intro p+p{margin-top:.5rem}
+.intro ul{margin:.4rem 0 0 1.1rem}
+.intro a{color:var(--tag)}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem;margin-top:1.2rem}
+.home-card{text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1rem 1.15rem;cursor:pointer;box-shadow:0 1px 4px var(--shadow);transition:transform .15s,border-color .15s;color:var(--text)}
+.home-card:hover{transform:translateY(-2px);border-color:var(--gold-dim)}
+.home-card b{display:block;font:500 1.25rem var(--serif);margin-bottom:.25rem}
+.home-card span{font:.92rem/1.45 var(--sans);color:var(--text-dim)}
+footer{text-align:center;font:.78rem var(--sans);color:var(--text-dim);padding:1.5rem 0 .5rem}
+
+/* κείμενο */
+.p-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem}
+.p-head h1{font:500 1.9rem var(--serif)}
+.p-head small{font:.85rem var(--sans);color:var(--text-dim)}
+.p-intro{font:1.02rem/1.55 var(--serif);color:var(--text-dim);margin-bottom:.9rem;max-width:820px}
+.p-hint{display:flex;align-items:center;gap:.5rem;font:.9rem var(--sans);color:var(--text-dim);margin-bottom:.8rem}
+.text-view{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1rem;max-width:780px;box-shadow:0 1px 4px var(--shadow)}
+.pseg{position:relative;border-radius:10px;padding:.35rem 2.5rem .35rem .5rem;cursor:pointer;transition:background .15s;font:1.18rem/1.72 var(--serif)}
+.pseg:hover{background:var(--hover)}
+.pseg.cur{background:var(--sel)}
+.pseg.np{text-indent:1.6em}
+.pseg.pend{margin-bottom:.9rem}
+.seg-mark{position:absolute;right:.45rem;top:.5rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--sel);color:var(--tag);font:700 .78rem/1.6rem var(--sans);text-align:center;text-indent:0}
+.pseg:hover .seg-mark,.pseg.cur .seg-mark{background:var(--gold);color:#fff}
+.p-hint .seg-mark{position:static}
+.src{font:.85rem var(--sans);color:var(--text-dim);margin-top:.8rem}
+
+/* πατέρας */
+.cmp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem;align-items:start}
+@media (max-width:860px){.cmp{grid-template-columns:1fr}}
+.fv{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.3rem;font:1.12rem/1.7 var(--serif)}
+.fv p{text-indent:1.4em}
+.fv p+p{margin-top:.6rem}
+.fv .w{border-radius:3px;padding:0 .08em;transition:background .15s,box-shadow .15s}
+:root{--c1:rgba(61,111,140,.20);--c2:rgba(193,95,60,.22);--c3:rgba(47,107,58,.20);--c4:rgba(120,80,160,.20);--c5:rgba(200,70,110,.18)}
+.hl1 .c1{background:var(--c1)}.hl2 .c2{background:var(--c2)}.hl3 .c3{background:var(--c3)}.hl4 .c4{background:var(--c4)}.hl5 .c5{background:var(--c5)}
+.hl1 .c1.c3,.hl1 .c1.c5{box-shadow:inset 0 -2px 0 rgba(61,111,140,.6)}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.lg{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);background:var(--bg2);border-radius:999px;padding:.4rem .85rem;font:500 .88rem var(--sans);color:var(--text);cursor:pointer;min-height:40px;opacity:.55}
+.lg.on{opacity:1;border-color:var(--border-2)}
+.lg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.note{cursor:pointer;border:1px solid transparent;text-align:left;color:var(--text-2);width:100%}
+.note.on{border-color:var(--border-2)}
+.note .ex{display:block;font-style:italic;color:var(--gold-light);margin:.2rem 0}
+.note b i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:.35rem;vertical-align:-1px}
+.concl{background:var(--sel);border-radius:12px;padding:.8rem 1rem;font:1.02rem/1.5 var(--serif)}
+.notes{display:flex;flex-direction:column;gap:.6rem}
+.note{background:var(--bg3);border-radius:12px;padding:.8rem 1rem;font:1rem/1.5 var(--serif);color:var(--text-2)}
+.note b{display:block;font:600 .88rem var(--sans);color:var(--text);margin-bottom:.15rem}
+
+/* θεωρία */
+.th-head h1,.ex-head h1{font:500 1.9rem var(--serif)}
+.th-head p,.ex-head p{font:1.02rem/1.55 var(--serif);color:var(--text-dim);margin:.3rem 0 1rem}
+.th-search{width:100%;max-width:420px;padding:.6rem .9rem;border:1px solid var(--border);border-radius:10px;background:var(--bg2);color:var(--text);font:16px var(--sans);outline:none;margin-bottom:1.2rem}
+.th-search:focus{border-color:var(--gold-dim);box-shadow:0 0 0 3px var(--sel)}
+.th-group{margin-bottom:1.4rem}
+.th-group h2{font:600 .85rem var(--sans);color:var(--text-dim);margin-bottom:.5rem}
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.55rem}
+.th-tile{display:flex;justify-content:space-between;gap:.5rem;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:.8rem .95rem;font:1.08rem var(--serif);color:var(--text);cursor:pointer;min-height:44px}
+.th-tile:hover{border-color:var(--gold-dim);background:var(--bg3)}
+.th-tile small{font:600 .74rem var(--sans);color:var(--tag);white-space:nowrap}
+.th-back{background:none;border:0;color:var(--text-dim);font:500 .9rem var(--sans);cursor:pointer;padding:.4rem 0;margin-bottom:.5rem;min-height:44px}
+.th-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.6rem 1.8rem 1.4rem;box-shadow:0 2px 12px var(--shadow)}
+.th-kicker{font:600 .8rem var(--sans);color:var(--text-dim);display:flex;gap:.6rem;flex-wrap:wrap}
+.th-kicker .tg{color:var(--tag)}
+.th-card h1{font:500 1.75rem var(--serif);margin:.35rem 0 .6rem}
+.th-lead{font:1.12rem/1.6 var(--serif);color:var(--text-2);border-left:3px solid var(--gold);padding-left:.9rem}
+.th-block{margin-top:1.1rem;overflow-x:auto}
+.th-block h3{font:600 .85rem var(--sans);color:var(--gold);margin-bottom:.45rem}
+.th-item{padding:.45rem 0;border-bottom:1px dashed var(--border);font:1.04rem/1.55 var(--serif)}
+.th-item:last-child{border-bottom:0}
+.th-note{background:var(--bg3);border-radius:10px;padding:.65rem .9rem;font:1rem/1.55 var(--serif);color:var(--text-2)}
+.th-table{width:100%;border-collapse:collapse;font:1rem/1.45 var(--serif)}
+.th-table th{font:600 .78rem var(--sans);color:var(--text-dim);text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--border-2)}
+.th-table td{padding:.45rem .5rem;border-bottom:1px solid var(--border);vertical-align:top}
+.th-table td:first-child{font-weight:600;width:36%}
+.th-table td:last-child{color:var(--text-2)}
+.th-in{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font:.9rem var(--sans)}
+.th-in b{color:var(--gold);margin-right:.3rem}
+.th-nav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1rem}
+.th-nav .nav-btn{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:860px){.th-card{padding:1.1rem 1rem}.th-card h1{font-size:1.45rem}.th-table td:first-child{width:auto}}
+@media (max-width:600px){.th-table thead{display:none}.th-table tr{display:grid;padding:.4rem 0;border-bottom:1px solid var(--border)}.th-table td{border:0;padding:.1rem .2rem}}
+.chip{background:var(--sel);border:1px solid transparent;border-radius:999px;padding:.35rem .8rem;font:500 .9rem var(--sans);color:var(--tag);cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--gold-dim)}
+.chip.on{background:var(--gold);color:#fff}
+.nav-btn{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:9px;padding:.55rem 1rem;font:500 .9rem var(--sans);cursor:pointer;min-height:44px}
+.nav-btn:disabled{opacity:.4;cursor:default}
+.gt{border:0;background:none;padding:0;color:var(--tag);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+q{quotes:'«' '»';color:var(--gold-light);font-style:italic}
+
+.qx{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.5rem}
+.qx-b{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.7rem .85rem;font:1.02rem/1.45 var(--serif);color:var(--text);cursor:pointer;min-height:44px;transition:border-color .15s,transform .15s}
+.qx-b:hover{border-color:var(--gold-dim);transform:translateY(-1px)}
+.qx-b.cur{border-color:var(--gold);background:var(--sel)}
+.qx-h{font:600 .76rem var(--sans);color:var(--tag)}
+.pop-lbl{font:600 .8rem var(--sans);color:var(--gold);margin-top:.2rem}
+/* κείμενο με δείκτες */
+:root{--k-af:rgba(40,120,200,.38);--k-an:rgba(240,150,0,.45);--k-ei:rgba(40,160,70,.40);--k-as:rgba(140,80,210,.38);--k-le:rgba(230,60,140,.35);--k-xr:rgba(120,120,110,.40);--k-sy:rgba(198,40,40,.35)}
+[data-theme="night"],[data-theme="dark"]{--k-af:rgba(80,160,240,.45);--k-an:rgba(250,170,40,.45);--k-ei:rgba(80,200,110,.42);--k-as:rgba(170,120,240,.45);--k-le:rgba(240,100,170,.42);--k-xr:rgba(170,170,160,.40)}
+.tx{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.3rem;font:1.15rem/1.8 var(--serif);max-width:860px}
+.tx p{text-indent:1.4em}.tx p+p{margin-top:.6rem}
+.tx span{border-radius:3px}
+.k-af{background:var(--k-af)}.k-an{background:var(--k-an)}.k-ei{background:var(--k-ei)}.k-as{background:var(--k-as)}.k-le{background:var(--k-le)}.k-xr{background:var(--k-xr)}
+.tx .mk{background:rgba(220,30,30,.28)!important;color:#a8140c;box-shadow:inset 0 -3px 0 #d32f2f;font-weight:500}
+[data-theme="night"] .tx .mk,[data-theme="dark"] .tx .mk{color:#ff9a8f}
+sup.pole{font:700 .62em var(--sans);color:#fff;background:#c62828;border-radius:4px;padding:0 .25em;margin-right:.15em}
+@media (min-width:861px){.tx-wrap{position:sticky;top:0;z-index:5;background:var(--bg);padding:.6rem 0 .4rem}.tx{max-height:44vh;overflow:auto}}
+.com-h{font:500 1.5rem var(--serif);margin:1.4rem 0 .2rem}
+.com-sec{margin-top:1.1rem}
+.com-sec h3{display:flex;align-items:center;gap:.5rem;font:600 1.05rem var(--sans)}
+.com-sec h3 i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.com-sum{font:1.04rem/1.5 var(--serif);color:var(--text-2);margin:.3rem 0 .6rem;max-width:820px}
+.ind{display:block;max-width:860px;background:var(--bg2);border:1px solid var(--border);border-left:5px solid var(--kc);border-radius:12px;padding:.8rem 1rem;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ind:hover{border-color:var(--border-2)}
+.ind.on{border-color:#c62828;box-shadow:0 0 0 2px rgba(198,40,40,.15)}
+.ind h4{font:600 1rem var(--sans);display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.ind h4 small{font:600 .75rem var(--sans);color:#c62828;white-space:nowrap}
+.ind .qs{font:1rem/1.45 var(--serif);margin:.35rem 0}
+.ind .an{font:1.03rem/1.6 var(--serif);color:var(--text-2)}
+.ind .an p+p{margin-top:.35rem}
+.poles{display:grid;gap:.25rem;margin:.4rem 0}
+.poles div{font:1rem/1.45 var(--serif)}
+.poles b{font:700 .72rem var(--sans);color:#fff;background:#c62828;border-radius:4px;padding:.05rem .35rem;margin-right:.4rem}
+.ind-th{margin-top:.5rem}
+.back-com{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:60;border:0;background:#c62828;color:#fff;border-radius:999px;padding:.6rem 1.1rem;font:600 .9rem var(--sans);box-shadow:0 4px 14px rgba(0,0,0,.2);min-height:44px}
+.back-com.show{display:block}
+/* ασκήσεις */
+.ex-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.ex-tab{border:1px solid var(--border);background:var(--bg2);border-radius:999px;padding:.5rem 1rem;font:500 .9rem var(--sans);color:var(--text);cursor:pointer;min-height:40px}
+.ex-tab.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.q{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.2rem;margin-bottom:.8rem}
+.q-num{font:600 .78rem var(--sans);color:var(--text-dim);display:flex;justify-content:space-between;gap:.5rem}
+.q-text{font:1.12rem/1.55 var(--serif);margin:.35rem 0 .7rem}
+.opts{display:flex;flex-direction:column;gap:.4rem}
+.opts.tf{flex-direction:row}
+.opt{text-align:left;border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:.65rem .85rem;font:1.02rem/1.4 var(--serif);color:var(--text);cursor:pointer;min-height:44px}
+.opts.tf .opt{flex:1;text-align:center;font-family:var(--sans);font-weight:600}
+.opt:hover{border-color:var(--gold-dim)}
+.opt.sel{border-color:var(--gold);background:var(--sel)}
+.opt.ok{border-color:var(--ok-bd);background:var(--ok-bg);color:var(--ok)}
+.opt.bad{border-color:var(--err-bd);background:var(--err-bg);color:var(--err)}
+.q-check{margin-top:.6rem;border:0;background:var(--gold);color:#fff;border-radius:8px;padding:.55rem 1rem;font:600 .88rem var(--sans);cursor:pointer;min-height:40px}
+.q-check:disabled{opacity:.4;cursor:default}
+.fb{margin-top:.6rem;font:1rem/1.5 var(--serif);color:var(--text-2);background:var(--bg3);border-radius:10px;padding:.6rem .85rem}
+.fb b{font-family:var(--sans)}
+.q-links{margin-top:.5rem;display:flex;gap:.4rem;flex-wrap:wrap}
+.ex-reset{border:1px solid var(--border);background:var(--bg2);border-radius:8px;padding:.55rem 1rem;font:500 .88rem var(--sans);color:var(--text);cursor:pointer;min-height:44px}
+.score{font:600 .9rem var(--sans);color:var(--text-dim);margin-bottom:.8rem}
+
+/* κάρτα */
+#pop{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;background:rgba(20,20,19,.28);padding:1rem}
+#pop.open{display:flex}
+.pop-box{position:relative;width:100%;max-width:580px;max-height:85vh;overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.2rem 1rem;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.pop-x{position:absolute;top:.4rem;right:.4rem;border:0;background:none;color:var(--text-dim);font-size:1.05rem;cursor:pointer;width:40px;height:40px}
+.pop-ref{font:600 .8rem var(--sans);color:var(--gold);padding-right:2rem}
+.pop-text{font:1.06rem/1.6 var(--serif);margin:.6rem 0;padding:.6rem .8rem;background:var(--bg3);border-radius:10px}
+.pop-modes{display:flex;gap:.25rem;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.25rem;margin:.2rem 0 .7rem;overflow-x:auto}
+.pop-mode{flex:1;white-space:nowrap;border:0;background:none;border-radius:7px;padding:.5rem .6rem;font:600 .86rem var(--sans);color:var(--text-dim);cursor:pointer;min-height:40px}
+.pop-mode.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px var(--shadow)}
+.pop-com{font:1.06rem/1.65 var(--serif);color:var(--text-2)}
+.pop-com p{margin-bottom:.5rem}
+.pop-tags{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--border);font:600 .8rem var(--sans);color:var(--text-dim)}
+.pop-th{margin-top:.6rem;background:var(--bg3);border-left:3px solid var(--gold);border-radius:10px;padding:.7rem .9rem}
+.pop-tag{font:600 1.05rem var(--serif);color:var(--tag)}
+.pop-note{font:1rem/1.5 var(--serif);color:var(--text-2);margin:.3rem 0 .6rem}
+.pop-go{border:0;background:var(--gold);color:#fff;border-radius:9px;padding:.5rem .9rem;font:600 .85rem var(--sans);cursor:pointer;min-height:40px}
+.pop-nav{display:flex;justify-content:space-between;gap:.5rem;margin-top:.9rem}
+@media (max-width:860px){#pop{align-items:flex-end;padding:0}.pop-box{max-width:none;border-radius:16px 16px 0 0;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<aside class="sb">
+  <div class="sb-brand"><div class="sb-logo">Χ</div><div class="sb-name">Χίλιες ανάσες<small>Ι. Καρυστιάνη</small></div></div>
+  <button class="sb-item" id="sb-home" data-go="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>Αρχική</button>
+  <button class="sb-item" id="sb-text" data-go="text"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Το κείμενο</button>
+  <button class="sb-item" id="sb-father" data-go="father"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>Ο πατέρας αφηγείται</button>
+  <button class="sb-item" id="sb-theory" data-go="theory"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Θεωρία</button>
+  <button class="sb-item" id="sb-ex" data-go="ex"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Ασκήσεις</button>
+  <div class="sb-foot"><button class="sb-item" id="theme-btn"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="theme-tx">Σκούρο θέμα</span></button></div>
+</aside>
+
+<main>
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div>
+      <div class="kick">Νεοελληνική Λογοτεχνία · Πεζογραφία</div>
+      <h1>Χίλιες ανάσες</h1>
+      <div class="by">Ιωάννα Καρυστιάνη · μυθιστόρημα, 2018</div>
+      <p>Ένα απόσπασμα για μια κοπέλα που αποφασίζει να φύγει από το νησί της. Ποιος αφηγείται, από ποια οπτική, και τι μας αποκαλύπτουν οι κειμενικοί δείκτες για την απόφασή της.</p>
+    </div>
+    <figure class="art">
+      <svg viewBox="0 0 520 330" role="img" aria-label="Εικονογράφηση: μικρό νησί του Αιγαίου με εκκλησάκι και συνεργείο αυτοκινήτων δίπλα στη θάλασσα">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky)"/><stop offset="1" stop-color="var(--bg3)"/></linearGradient>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea1)"/><stop offset="1" stop-color="var(--sea2)"/></linearGradient>
+        </defs>
+        <rect width="520" height="330" fill="url(#sky)"/>
+        <circle cx="420" cy="70" r="30" fill="var(--gold-dim)" opacity=".55"/>
+        <path d="M0 175 Q130 160 260 172 T520 168 V330 H0Z" fill="url(#sea)"/>
+        <path d="M60 205 Q150 110 250 120 Q330 125 380 170 Q420 200 470 210 Z" fill="var(--land2)"/>
+        <path d="M80 210 Q160 140 250 140 Q320 142 360 180 Q400 205 450 214 Z" fill="var(--land)"/>
+        <g transform="translate(230 96)">
+          <rect x="0" y="18" width="34" height="26" fill="var(--wall)" stroke="var(--border-2)"/>
+          <path d="M-2 19 Q17 -2 36 19Z" fill="#4b7f9c"/>
+          <rect x="15" y="-6" width="4" height="10" fill="var(--wall)"/><rect x="11" y="-3" width="12" height="3" fill="var(--wall)"/>
+          <rect x="12" y="28" width="10" height="16" rx="5" fill="#4b7f9c"/>
+        </g>
+        <g transform="translate(130 150)">
+          <rect x="0" y="0" width="92" height="46" fill="var(--wall)" stroke="var(--border-2)"/>
+          <rect x="-4" y="-6" width="100" height="8" fill="var(--gold)"/>
+          <rect x="12" y="14" width="44" height="32" fill="#5d5a52"/>
+          <path d="M12 20h44M12 26h44M12 32h44M12 38h44" stroke="#77736a" stroke-width="1.5"/>
+          <rect x="64" y="14" width="18" height="16" fill="var(--sea1)" stroke="var(--border-2)"/>
+          <rect x="66" y="16" width="5" height="6" fill="#e8a3b4"/>
+        </g>
+        <g fill="var(--wall)" stroke="var(--border-2)">
+          <rect x="300" y="160" width="30" height="24"/><rect x="334" y="168" width="22" height="18"/>
+        </g>
+        <g transform="translate(395 232)">
+          <path d="M0 0 H62 L54 12 H8Z" fill="var(--gold)"/>
+          <path d="M30 0 V-34 L50 -6Z" fill="var(--wall)" stroke="var(--border-2)"/>
+        </g>
+        <path d="M30 250 q20 -6 40 0 t40 0 M160 285 q20 -6 40 0 t40 0 M300 270 q20 -6 40 0" fill="none" stroke="var(--bg2)" stroke-width="2" opacity=".7"/>
+      </svg>
+      <figcaption>Το Κουκούτσι, όπως το φανταζόμαστε: το εκκλησάκι, το συνεργείο και η θάλασσα γύρω (εικονογράφηση).</figcaption>
+    </figure>
+  </div>
+
+  <div class="q-main"><b>Το ζητούμενο</b>Γιατί η Πηγή, που ήταν ήδη «ξεφτέρι» στο συνεργείο, αποφασίζει ξαφνικά να δώσει Πανελλαδικές; Τι μας λένε οι κειμενικοί δείκτες για την απόφασή της, και πώς τη βλέπει ο πατέρας της;</div>
+
+  <div class="info">
+    <div class="intro">
+      <h2>Η συγγραφέας</h2>
+      <p>Η <b>Ιωάννα Καρυστιάνη</b> γεννήθηκε στα Χανιά το 1952, σε οικογένεια με ρίζες από τη Μικρά Ασία. Σπούδασε νομικά και δούλεψε για χρόνια ως σκιτσογράφος σε εφημερίδες και περιοδικά.</p>
+      <p>Έγραψε σενάρια για ταινίες του Παντελή Βούλγαρη, όπως οι <i>Νύφες</i> και η <i>Ψυχή βαθιά</i>. Τιμήθηκε με το Κρατικό Βραβείο Μυθιστορήματος για τη <i>Μικρά Αγγλία</i>. Άλλα έργα της: <i>Κουστούμι στο χώμα</i>, <i>Ψιλά γράμματα</i>, <i>Το φαράγγι</i>.</p>
+      <p>Στα βιβλία της ζουν απλοί άνθρωποι των νησιών και της θάλασσας, και η γραφή της έχει τη ζωντάνια του προφορικού λόγου.</p>
+    </div>
+    <div class="intro">
+      <h2>Η υπόθεση</h2>
+      <p>Η ιστορία εκτυλίσσεται στο <b>Κουκούτσι</b>, ένα μικρό, απομονωμένο νησί του Αιγαίου. Πρωταγωνίστριες είναι τρεις φίλες από τα σχολικά χρόνια, τα «3Π»: η <b>Πηγή</b>, μηχανικός αυτοκινήτων που κρατά το συνεργείο του πατέρα της, η <b>Πόπη</b> και η <b>Πέπη</b>.</p>
+      <p>Αφορμή είναι ο ξαφνικός θάνατος του Στέλιου, του άντρα της Πηγής, που βρίσκεται πνιγμένος. Ήταν αυτοκτονία, έγκλημα ή ατύχημα; Η αφήγηση πηγαίνει πίσω-μπρος στον χρόνο, από την εφηβεία ως τη μέση ηλικία, στην Ελλάδα της κρίσης.</p>
+      <p style="font-size:.95rem;color:var(--text-dim)">Πηγές: <a href="https://www.athensvoice.gr/culture/book/483728_i-ioanna-karystiani-epistrefei-me-tis-hilies-anases" target="_blank" rel="noopener">Athens Voice</a> · <a href="https://www.goodreads.com/book/show/41957683" target="_blank" rel="noopener">Goodreads</a> · <a href="https://en.wikipedia.org/wiki/Ioanna_Karystiani" target="_blank" rel="noopener">Wikipedia</a></p>
+    </div>
+  </div>
+
+  <div class="home-grid">
+    <button class="home-card" data-go="text"><b>Το κείμενο</b><span>Οι δείκτες χρωματισμένοι μέσα στο κείμενο, με σχολιασμό για το τι δίνει ο καθένας στην ερμηνεία.</span></button>
+    <button class="home-card" data-go="father"><b>Ο πατέρας αφηγείται</b><span>Το ίδιο απόσπασμα με αφηγητή τον ίδιο τον πατέρα (ομοδιηγητικό).</span></button>
+    <button class="home-card" data-go="theory"><b>Θεωρία</b><span>Ο αφηγητής και τι ξέρει, οι αντιθέσεις και τα ασύνδετα, τα σύμβολα και η απόφαση της Πηγής.</span></button>
+    <button class="home-card" data-go="ex"><b>Ασκήσεις</b><span>Ερωτήσεις με άμεση εξήγηση και παραπομπές στο κείμενο.</span></button>
+  </div>
+  <footer>Σ. Μητσέλος · ΛΕΒΙΑΘΑΝ 2026</footer>
+</section>
+
+<section class="page" id="page-text">
+  <div class="p-head"><h1>Ι. Καρυστιάνη, «Χίλιες ανάσες»</h1><small>απόσπασμα</small></div>
+  <div class="p-intro">Άναψε ή σβήσε κάθε κατηγορία δεικτών για να χρωματιστούν τα χωρία της. Στον σχολιασμό κάτω από το κείμενο, πάτησε έναν δείκτη: τα χωρία του κοκκινίζουν μέσα στο κείμενο.</div>
+  <div class="tx-wrap"><div class="legend" id="ilegend"></div><div class="tx" id="tx"></div></div>
+  <div class="src">Ιωάννα Καρυστιάνη, <i>Χίλιες ανάσες</i>, Καστανιώτης, 2018.</div>
+  <h2 class="com-h">Σχολιασμός: τι μας δίνει κάθε δείκτης για την ερμηνεία</h2>
+  <div id="com"></div>
+  <button id="back-com" class="back-com">↓ Πίσω στο σχόλιο</button>
+</section>
+
+<section class="page" id="page-father">
+  <div class="p-head"><h1>Ο πατέρας αφηγείται</h1><small>μετασχηματισμός</small></div>
+  <div class="p-intro">Το ίδιο υλικό, αφηγημένο από τον πατέρα: ομοδιηγητικός αφηγητής με εσωτερική εστίαση. Δεν ξέρει τι σκέφτεται η κόρη του· βλέπει, υποθέτει και παρερμηνεύει, με τα μάτια ενός απλού ανθρώπου του νησιού, χωρίς γυναίκα στο πλευρό του. Το λεξιλόγιό του το δείχνει: άναψε ή σβήσε κάθε χρώμα για να το δεις στο κείμενο.</div>
+  <div class="legend" id="legend"></div>
+  <div class="cmp">
+    <div class="fv" id="fv"></div>
+    <div class="notes" id="fnotes"></div>
+  </div>
+</section>
+
+<section class="page" id="page-theory">
+  <div id="th-index">
+    <div class="th-head"><h1>Θεωρία</h1><p>Κάθε κάρτα δείχνει στο τέλος σε ποιες ενότητες του κειμένου εμφανίζεται το φαινόμενο.</p></div>
+    <input type="search" id="th-search" class="th-search" placeholder="Αναζήτηση…" aria-label="Αναζήτηση στη θεωρία">
+    <div id="th-groups"></div>
+  </div>
+  <div id="th-card" style="display:none"></div>
+</section>
+
+<section class="page" id="page-ex">
+  <div class="ex-head"><h1>Ασκήσεις</h1><p>Διάλεξε ενότητα και πάτα «Έλεγχος» για να δεις την εξήγηση και τις παραπομπές.</p></div>
+  <div class="ex-tabs" id="ex-tabs"></div>
+  <div class="score" id="score"></div>
+  <div id="ex-list"></div>
+  <button class="ex-reset" id="ex-reset">↺ Από την αρχή</button>
+</section>
+</main>
+
+<nav class="bb">
+  <button class="bb-btn" id="bb-home" data-go="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>Αρχική</button>
+  <button class="bb-btn" id="bb-text" data-go="text"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Κείμενο</button>
+  <button class="bb-btn" id="bb-father" data-go="father"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>Πατέρας</button>
+  <button class="bb-btn" id="bb-theory" data-go="theory"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Θεωρία</button>
+  <button class="bb-btn" id="bb-ex" data-go="ex"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Ασκήσεις</button>
+</nav>
+
+<div id="pop"><div class="pop-box" id="pop-box"></div></div>
+
+<script>
+{
+const PARAS = [
+ `Αλλά το διάβασμα δεν έμενε πίσω, σε ισχύ ο ανταγωνισμός των τριών και για τους βαθμούς, ποιος ο πρώτος των πρώτων στην τάξη, ποιος αργότερα, ο Ισίδωρος ήθελε να διαπρέψει ως ιστορικός, ο Ηλίας να πλουτίσει ως χημικός μηχανικός, ο Στέλιος να σώσει τις οικονομίες του Τρίτου Κόσμου και η Πηγή, από κει που της έφτανε ένα απολυτήριο Μέσης Εκπαίδευσης, γιατί σκόπευε να αναλάβει το συνεργείο αυτοκινήτων, ξεφτέρι κιόλας στη δουλειά, ανακοίνωσε πως θα δώσει κι αυτή Πανελλαδικές, καλή στη φυσική και στην γεωμετρία, ήθελε να πάει φοιτήτρια κάπου, οπουδήποτε, αρκεί να μην αποχωριζόταν τον αγαπημένο της. Αρνιόταν να ζυγίσει σοβαρά πόσο θα της έλειπε η δουλειά που είχε μάθει και αγαπήσει με κίνητρο την αδυναμία στον πατέρα της, εκείνος δεν είχε ξαναπαντρευτεί για να μη βάλει στο σπίτι την λέξη μητριά και αυτή για χάρη του από τα δεκατρία της είχε χωθεί στις μουτζούρες και στα λάδια και από τα δεκαπέντε της το έπαιζε κιόλας αφεντικό.`,
+ `Αντρική δουλειά, επαναστάτρια θυγατέρα με τετράγωνο μυαλό, έλεγε τότε ο μπαμπάς της. […]`,
+ `Με τον καιρό, παρακολουθώντας ολόγυρα και συμμετέχοντας όπως-όπως στα κοινωνικά, γάμοι, βαφτίσια, κηδείες, Δεκαπενταύγουστοι στην Παναγίτσα, είχε αποκτήσει την αίσθηση ότι η ζωή σε ένα μικρό νησί δεν μπορεί να λάβει μεγάλες διαστάσεις.`,
+ `Η Πηγή του λοιπόν ας πήγαινε όπου τραβούσε η καρδιά της.`,
+ `Του άρεσε που σκεφτόταν να μακρύνει τα πάντα κοντοκουρεμένα μαλλιά της, που είχε βάλει καθρέφτη πάνω από το νιπτηράκι και στο αποχωρητήριο του συνεργείου, που καθάριζε σχολαστικά τα νύχια της και τα περνούσε ένα απαλό ροζ βερνίκι, που προτού βγει στεκόταν μπροστά του, έκανε μια στροφή, μια βαθιά υπόκλιση και έφευγε πετώντας.`
+];
+
+const ICATS = [
+ { id:'af', n:'Ο αφηγητής' },
+ { id:'an', n:'Αντιθέσεις' },
+ { id:'ei', n:'Εικόνες και σύμβολα' },
+ { id:'as', n:'Ασύνδετα' },
+ { id:'le', n:'Λεξιλόγιο' },
+ { id:'xr', n:'Χρόνος' },
+ { id:'sy', n:'Σύνθεση' }
+];
+
+// sp: χωρία που κοκκινίζουν (b: σκέλος αντίθεσης) · a: ανάλυση · th: κάρτα θεωρίας
+const IND = [
+ { id:'AF1', cat:'af', t:'Ετεροδιηγητικός αφηγητής', th:'afigitis', sp:['ανακοίνωσε πως θα δώσει κι αυτή Πανελλαδικές','έλεγε τότε ο μπαμπάς της','Του άρεσε'],
+   a:'<p>Ο αφηγητής μιλά για όλα τα πρόσωπα σε γ΄ πρόσωπο: για την Πηγή («ανακοίνωσε»), για τον πατέρα («ο μπαμπάς της», «Του άρεσε»). Πουθενά δεν υπάρχει «εγώ» ή «εμείς».</p><p>Άρα δεν είναι πρόσωπο της ιστορίας: είναι <b>ετεροδιηγητικός</b>. Στέκεται έξω από την οικογένεια, αλλά, όπως δείχνουν οι επόμενοι δείκτες, ξέρει πολλά.</p>' },
+ { id:'AF2', cat:'af', t:'Ξέρει τα σχέδια όλων', th:'gnosi', sp:['ο Ισίδωρος ήθελε να διαπρέψει ως ιστορικός','ο Ηλίας να πλουτίσει ως χημικός μηχανικός','ο Στέλιος να σώσει τις οικονομίες του Τρίτου Κόσμου'],
+   a:'<p>Ο αφηγητής ξέρει τι θέλει ο καθένας από τους τρεις νέους: διάκριση, πλούτο, κοινωνική προσφορά. Δεν τα μαθαίνουμε από διάλογο· τα ξέρει ο ίδιος.</p><p>Είναι σημάδι <b>παντογνώστη</b> αφηγητή, που μπαίνει στο μυαλό όλων των προσώπων.</p>' },
+ { id:'AF3', cat:'af', t:'Ξέρει το κρυφό κίνητρο της Πηγής', th:'gnosi', sp:['αρκεί να μην αποχωριζόταν τον αγαπημένο της','Αρνιόταν να ζυγίσει σοβαρά πόσο θα της έλειπε η δουλειά'],
+   a:'<p>Η Πηγή απλώς «ανακοίνωσε» την απόφασή της. Το γιατί δεν το είπε σε κανέναν· το λέει ο αφηγητής: «αρκεί να μην αποχωριζόταν τον αγαπημένο της».</p><p>Ξέρει ακόμη και τι <b>αποφεύγει να σκεφτεί</b> η Πηγή («Αρνιόταν να ζυγίσει σοβαρά»). Είναι η πιο καθαρή απόδειξη παντογνωσίας: γνώση που δεν έχει κανένα άλλο πρόσωπο.</p>' },
+ { id:'AF4', cat:'af', t:'Ξέρει το παρελθόν και τα κίνητρα', th:'gnosi', sp:['με κίνητρο την αδυναμία στον πατέρα της','εκείνος δεν είχε ξαναπαντρευτεί για να μη βάλει στο σπίτι την λέξη μητριά','αυτή για χάρη του'],
+   a:'<p>Ο αφηγητής ξέρει γιατί η Πηγή αγάπησε τη δουλειά (από αδυναμία στον πατέρα) και γιατί ο πατέρας δεν ξαναπαντρεύτηκε (για να προστατέψει το παιδί).</p><p>Γνωρίζει δηλαδή τα βαθύτερα κίνητρα <b>και των δύο</b> προσώπων. Έτσι ο αναγνώστης καταλαβαίνει ότι η απόφαση της Πηγής δεν είναι απλή αλλαγή σχεδίων: σπάει έναν δεσμό αμοιβαίας θυσίας.</p>' },
+ { id:'AF5', cat:'af', t:'Από τη μεριά του πατέρα', th:'gnosi', sp:['είχε αποκτήσει την αίσθηση','Η Πηγή του λοιπόν','Του άρεσε','στεκόταν μπροστά του'],
+   a:'<p>Στο τελευταίο μέρος ο αφηγητής μένει στον πατέρα: τι έχει καταλάβει για το νησί, τι αποφασίζει («Η Πηγή <b>του</b> λοιπόν»), τι του αρέσει.</p><p>Την Πηγή τη βλέπουμε πια <b>μόνο απ’ έξω</b>, όπως τη βλέπει εκείνος: μαλλιά, καθρέφτης, βερνίκι, υπόκλιση «μπροστά του». Δεν μαθαίνουμε τι νιώθει η ίδια.</p><p>Η φωνή μένει του αφηγητή (γ΄ πρόσωπο)· αλλάζει μόνο το σημείο από το οποίο βλέπουμε. Έτσι η απόφαση φωτίζεται από δύο πλευρές: την αιτία της και τον αντίκτυπό της στον πατέρα.</p>' },
+ { id:'AF6', cat:'af', t:'Τα λόγια του πατέρα (ευθύς λόγος)', th:'eythys', sp:['Αντρική δουλειά, επαναστάτρια θυγατέρα με τετράγωνο μυαλό, έλεγε τότε ο μπαμπάς της'],
+   a:'<p>Ακούμε αυτούσια τα λόγια του πατέρα, χωρίς εισαγωγικά, μέσα στη ροή της αφήγησης. Ο λόγος γίνεται ζωντανός, σαν να τον ακούμε.</p><p>Φανερώνεται η <b>περηφάνια</b> του για την κόρη που έκανε «αντρική δουλειά». Ο παρατατικός «έλεγε» δείχνει ότι το έλεγε συχνά, και το «τότε» ότι αυτή η εποχή έχει περάσει.</p>' },
+
+ { id:'AN1', cat:'an', t:'Τα αγόρια / η Πηγή', th:'antithesi', sp:[{s:'ο Ισίδωρος ήθελε να διαπρέψει ως ιστορικός',b:'α'},{s:'ο Ηλίας να πλουτίσει ως χημικός μηχανικός',b:'α'},{s:'ο Στέλιος να σώσει τις οικονομίες του Τρίτου Κόσμου',b:'α'},{s:'κάπου, οπουδήποτε, αρκεί να μην αποχωριζόταν τον αγαπημένο της',b:'β'}],
+   a:'Τα αγόρια κυνηγούν <b>καριέρα</b>· η Πηγή κυνηγά <b>έναν έρωτα</b>. Η αντίθεση την ξεχωρίζει από την παρέα και φωτίζει ότι το κίνητρό της είναι συναισθηματικό, όχι επαγγελματικό.' },
+ { id:'AN2', cat:'an', t:'Ο πατέρας / ο αγαπημένος', th:'antithesi', sp:[{s:'με κίνητρο την αδυναμία στον πατέρα της',b:'α'},{s:'αρκεί να μην αποχωριζόταν τον αγαπημένο της',b:'β'}],
+   a:'Η πιο βαθιά αντίθεση του αποσπάσματος. Η αγάπη της Πηγής δεν χάνεται, <b>αλλάζει κατεύθυνση</b>: από τον πατέρα, για τον οποίο έμαθε τη δουλειά, στον αγαπημένο, για τον οποίο την αφήνει. Αυτή είναι η ουσία της απόφασης και η ενηλικίωσή της.' },
+ { id:'AN3', cat:'an', t:'Απολυτήριο / Πανελλαδικές', th:'antithesi', sp:[{s:'της έφτανε ένα απολυτήριο Μέσης Εκπαίδευσης',b:'α'},{s:'ανακοίνωσε πως θα δώσει κι αυτή Πανελλαδικές',b:'β'}],
+   a:'Από το «της έφτανε» στο «ανακοίνωσε»: μια <b>απότομη ανατροπή</b> των σχεδίων. Η αντίθεση δείχνει πόσο ισχυρό είναι το νέο κίνητρο, αφού η Πηγή αφήνει ένα μέλλον εξασφαλισμένο, στο οποίο ήταν ήδη «ξεφτέρι».' },
+ { id:'AN4', cat:'an', t:'Αντρική δουλειά / θηλυκότητα', th:'antithesi', sp:[{s:'μουτζούρες και στα λάδια',b:'α'},{s:'Αντρική δουλειά',b:'α'},{s:'καθρέφτη',b:'β'},{s:'απαλό ροζ βερνίκι',b:'β'}],
+   a:'Από το αγορίστικο «αφεντικό» του συνεργείου στη νεαρή γυναίκα που φροντίζει την εμφάνισή της. Η αντίθεση δείχνει τη <b>μετάβαση στη θηλυκότητα</b>, που η Πηγή είχε παραμερίσει για χάρη του πατέρα, και δένεται με τον έρωτα.' },
+ { id:'AN5', cat:'an', t:'Κοντά / μακριά μαλλιά', th:'antithesi', sp:[{s:'τα πάντα κοντοκουρεμένα μαλλιά της',b:'α'},{s:'να μακρύνει',b:'β'}],
+   a:'Η μεταμόρφωση γίνεται ορατή, σχεδόν σωματική. Το «πάντα» τονίζει πόσο σταθερό ήταν το «πριν»· γι’ αυτό η αλλαγή φαίνεται μεγάλη, σαν <b>ρήξη με το παρελθόν</b>.' },
+ { id:'AN6', cat:'an', t:'Καθρέφτης / συνεργείο', th:'antithesi', sp:[{s:'καθρέφτη',b:'α'},{s:'στο αποχωρητήριο του συνεργείου',b:'β'}],
+   a:'Ο καθρέφτης, σύμβολο θηλυκότητας, μπαίνει μέσα στον χώρο της «αντρικής δουλειάς». Η νέα ταυτότητα της Πηγής <b>εισβάλλει στον κόσμο του πατέρα</b>. Η εικόνα έχει ήπια ειρωνεία και τρυφερότητα.' },
+ { id:'AN7', cat:'an', t:'«Επαναστάτρια» τότε / η φυγή τώρα', th:'antithesi', sp:[{s:'επαναστάτρια θυγατέρα',b:'α'},{s:'ας πήγαινε όπου τραβούσε η καρδιά της',b:'β'}],
+   a:'Ο πατέρας την έλεγε «επαναστάτρια» επειδή έκανε αντρική δουλειά. Η <b>πραγματική της επανάσταση</b> όμως είναι να αφήσει το συνεργείο για τον έρωτα. Η αντίθεση έχει ειρωνεία.' },
+ { id:'AN8', cat:'an', t:'Μικρό νησί / μεγάλες διαστάσεις', th:'antithesi', sp:[{s:'μικρό νησί',b:'α'},{s:'μεγάλες διαστάσεις',b:'β'}],
+   a:'Ο τόπος είναι <b>όριο</b>, η φυγή <b>διέξοδος</b>. Η αντίθεση αιτιολογεί την αποδοχή του πατέρα: έχει καταλάβει ότι στο νησί η ζωή δεν μπορεί να μεγαλώσει, γι’ αυτό αφήνει την κόρη του να φύγει.' },
+
+ { id:'EI1', cat:'ei', t:'Μουτζούρες και λάδια', th:'symvola', sp:['χωθεί στις μουτζούρες και στα λάδια'],
+   a:'<p>Η εικόνα αποδίδει τον κόσμο του πατέρα, το συνεργείο. Η Πηγή «χώθηκε» εκεί «για χάρη του» από τα δεκατρία της.</p><p>Γίνεται <b>σύμβολο</b> της αγάπης πατέρα και κόρης, αλλά και του χρέους της απέναντί του. Από αυτόν τον κόσμο τώρα απομακρύνεται.</p>' },
+ { id:'EI2', cat:'ei', t:'Μαλλιά, καθρέφτης, βερνίκι', th:'symvola', sp:['να μακρύνει τα πάντα κοντοκουρεμένα μαλλιά της','καθρέφτη','απαλό ροζ βερνίκι'],
+   a:'<p>Οπτικές εικόνες από την καθημερινότητα, που γίνονται <b>σύμβολα</b> της θηλυκότητας και του έρωτα.</p><p>Ο πατέρας τις βλέπει και χαίρεται· ο αναγνώστης, που ξέρει για τον «αγαπημένο», καταλαβαίνει τι κρύβουν. Δείχνουν την ενηλικίωση της Πηγής.</p>' },
+ { id:'EI3', cat:'ei', t:'Στροφή και υπόκλιση', th:'symvola', sp:['στεκόταν μπροστά του, έκανε μια στροφή, μια βαθιά υπόκλιση'],
+   a:'<p>Κινητική εικόνα, σαν μικρή παράσταση. Η Πηγή δείχνει τη νέα της εικόνα στον πιο αγαπημένο της θεατή, τον πατέρα.</p><p>Η «βαθιά υπόκλιση» μπορεί να διαβαστεί ως αίτημα επιδοκιμασίας ή ως <b>αποχαιρετισμός</b>.</p>' },
+ { id:'EI4', cat:'ei', t:'«Έφευγε πετώντας»', th:'symvola', sp:['έφευγε πετώντας'],
+   a:'<p>Μεταφορά: η Πηγή δεν περπατά, «πετά». Αποδίδει χαρά, ελαφράδα, ελευθερία.</p><p>Το πέταγμα <b>προοικονομεί τη φυγή</b>: όπως το πουλί αφήνει τη φωλιά, έτσι κι εκείνη ετοιμάζεται να αφήσει το σπίτι και το νησί.</p>' },
+ { id:'EI5', cat:'ei', t:'Ο κύκλος του νησιού', th:'symvola', sp:['γάμοι, βαφτίσια, κηδείες, Δεκαπενταύγουστοι στην Παναγίτσα'],
+   a:'<p>Η εικόνα της κοινωνικής ζωής του νησιού: γάμος, γέννηση, θάνατος, γιορτή. Ο ίδιος κύκλος ξανά και ξανά.</p><p>Συμβολίζει μια ζωή που <b>δεν ανανεώνεται</b>. Από εκεί προκύπτει η πεποίθηση του πατέρα ότι στο μικρό νησί η ζωή «δεν μπορεί να λάβει μεγάλες διαστάσεις».</p>' },
+
+ { id:'AS1', cat:'as', t:'Ο ανταγωνισμός των νέων', th:'syntaxi', sp:['ποιος ο πρώτος των πρώτων στην τάξη, ποιος αργότερα, ο Ισίδωρος ήθελε να διαπρέψει ως ιστορικός, ο Ηλίας να πλουτίσει ως χημικός μηχανικός, ο Στέλιος να σώσει τις οικονομίες του Τρίτου Κόσμου'],
+   a:'<p>Οι φράσεις διαδέχονται η μία την άλλη χωρίς συνδέσμους. Ο ρυθμός γίνεται γρήγορος, σαν προφορική αφήγηση που δεν παίρνει ανάσα, και αποδίδει τον <b>ενθουσιασμό και τον ανταγωνισμό</b> της εφηβείας.</p>' },
+ { id:'AS2', cat:'as', t:'«κάπου, οπουδήποτε»', th:'syntaxi', sp:['κάπου, οπουδήποτε'],
+   a:'<p>Κλιμάκωση χωρίς σύνδεσμο: από το «κάπου» στο «οπουδήποτε». Η βιαστική διατύπωση δείχνει πόσο <b>αδιάφορος</b> είναι για την Πηγή ο προορισμός· μετρά μόνο να είναι με τον αγαπημένο της.</p>' },
+ { id:'AS3', cat:'as', t:'Το καμάρι του πατέρα', th:'syntaxi', sp:['Αντρική δουλειά, επαναστάτρια θυγατέρα με τετράγωνο μυαλό'],
+   a:'<p>Συσσώρευση επαινετικών χαρακτηρισμών, σαν <b>καμάρι</b> που λέγεται απνευστί. Δίνει τη ζωντάνια του προφορικού λόγου και την περηφάνια του πατέρα.</p>' },
+ { id:'AS4', cat:'as', t:'Η ζωή του νησιού', th:'syntaxi', sp:['γάμοι, βαφτίσια, κηδείες, Δεκαπενταύγουστοι στην Παναγίτσα'],
+   a:'<p>Απαρίθμηση χωρίς συνδέσμους, που δημιουργεί αίσθηση <b>μονοτονίας</b>: τα γεγονότα της ζωής περνούν το ένα μετά το άλλο, πάντα τα ίδια. Στηρίζει το συμπέρασμα για το «μικρό νησί».</p>' },
+ { id:'AS5', cat:'as', t:'Η στροφή και το πέταγμα', th:'syntaxi', sp:['έκανε μια στροφή, μια βαθιά υπόκλιση και έφευγε πετώντας'],
+   a:'<p>Γρήγορη διαδοχή κινήσεων: ο ρυθμός γίνεται σχεδόν <b>χορευτικός</b> και αποδίδει την ελαφράδα και τη χαρά της Πηγής.</p>' },
+
+ { id:'LE1', cat:'le', t:'Λαϊκές λέξεις του συνεργείου', th:'lexi', sp:['ξεφτέρι','χωθεί στις μουτζούρες και στα λάδια','το έπαιζε κιόλας αφεντικό'],
+   a:'<p>Λέξεις και εκφράσεις της καθημερινής, προφορικής γλώσσας, από τον κόσμο του συνεργείου.</p><p>Δίνουν <b>αυθεντικότητα</b> και ζωντάνια, και μια ελαφριά χιουμοριστική τρυφερότητα («το έπαιζε κιόλας αφεντικό»).</p>' },
+ { id:'LE2', cat:'le', t:'«την λέξη μητριά»', th:'lexi', sp:['για να μη βάλει στο σπίτι την λέξη μητριά'],
+   a:'<p>Ο πατέρας δεν φοβάται τόσο το πρόσωπο όσο <b>τη λέξη</b>· η λέξη μπαίνει στη θέση του προσώπου.</p><p>Φανερώνει πόσο ήθελε να προστατέψει το παιδί, ακόμη και από το βάρος μιας λέξης, και δείχνει το μέγεθος της θυσίας του.</p>' },
+ { id:'LE3', cat:'le', t:'Οικειότητα και τρυφερότητα', th:'lexi', sp:['ο μπαμπάς της','νιπτηράκι','Παναγίτσα'],
+   a:'<p>Ο οικείος τύπος «μπαμπάς» και τα υποκοριστικά («νιπτηράκι», «Παναγίτσα») δίνουν <b>τρυφερότητα</b> και ζεστασιά. Ο αφηγητής, αν και ετεροδιηγητικός, πλησιάζει τον κόσμο των ηρώων.</p>' },
+ { id:'LE4', cat:'le', t:'Μεταφορές της καθημερινής γλώσσας', th:'lexi', sp:['τετράγωνο μυαλό','όπου τραβούσε η καρδιά της'],
+   a:'<p>«Τετράγωνο μυαλό» (λογική, πρακτική σκέψη), «όπου τραβούσε η καρδιά της» (όπου ήθελε, από αγάπη): μεταφορές από την καθημερινή γλώσσα.</p><p>Η δεύτερη δείχνει ότι ο πατέρας καταλαβαίνει, έστω θολά, πως η απόφαση είναι <b>συναισθηματική</b>.</p>' },
+
+ { id:'XR1', cat:'xr', t:'Αναδρομή', th:'xronos', sp:['εκείνος δεν είχε ξαναπαντρευτεί','από τα δεκατρία της είχε χωθεί','από τα δεκαπέντε της'],
+   a:'<p>Η αφήγηση γυρίζει στο παρελθόν: η χηρεία του πατέρα, η μαθητεία της Πηγής από τα 13 και τα 15 της.</p><p>Η αναδρομή εξηγεί <b>πόσο βαριά</b> είναι η απόφαση: η Πηγή αφήνει κάτι που χτίστηκε με χρόνια αμοιβαίας θυσίας.</p>' },
+ { id:'XR2', cat:'xr', t:'Παρατατικός επανάληψης', th:'xronos', sp:['καθάριζε','στεκόταν','έφευγε'],
+   a:'<p>Οι παρατατικοί δείχνουν κάτι που γινόταν <b>ξανά και ξανά</b>: μια καθημερινή τελετουργία.</p><p>Ο πατέρας την παρακολουθεί κάθε φορά με τρυφερότητα· η επανάληψη κάνει τη σκηνή να μοιάζει με ανάμνηση που του έχει χαραχτεί.</p>' },
+ { id:'XR3', cat:'xr', t:'Υπερσυντέλικος', th:'xronos', sp:['είχε αποκτήσει την αίσθηση'],
+   a:'<p>Ο υπερσυντέλικος δείχνει ότι η πεποίθηση του πατέρα είχε ωριμάσει <b>πολύ πριν</b> από την απόφαση της κόρης. Γι’ αυτό την αποδέχεται χωρίς αντίσταση.</p>' },
+
+ { id:'SY1', cat:'sy', t:'Η απόφαση της Πηγής', th:'erm', sp:['κάπου, οπουδήποτε','αρκεί να μην αποχωριζόταν τον αγαπημένο της','Αρνιόταν να ζυγίσει σοβαρά','με κίνητρο την αδυναμία στον πατέρα της','απαλό ροζ βερνίκι','έφευγε πετώντας','Η Πηγή του λοιπόν ας πήγαινε όπου τραβούσε η καρδιά της'],
+   a:'<p><b>Η ρητή αιτία:</b> ο έρωτας («αρκεί να μην αποχωριζόταν τον αγαπημένο της»)· ο προορισμός δεν μετρά («κάπου, οπουδήποτε»).</p><p><b>Ο χαρακτήρας της:</b> παρορμητική· η Πηγή αποφεύγει να δει το κόστος («Αρνιόταν να ζυγίσει σοβαρά»).</p><p><b>Το βαθύτερο νόημα:</b> η αγάπη μετατοπίζεται από τον πατέρα στον αγαπημένο. Η Πηγή αποδεσμεύεται από τον ρόλο που έπαιζε για χάρη του, ανακαλύπτει τη θηλυκότητά της («απαλό ροζ βερνίκι») και διεκδικεί τη δική της ζωή («έφευγε πετώντας»): <b>ενηλικιώνεται</b>.</p><p><b>Ο αντίκτυπος:</b> ο πατέρας, με αγάπη και κάποια πίκρα, την αφήνει να φύγει («Η Πηγή του λοιπόν ας πήγαινε…»).</p><p><b>Για προσωπική ανταπόκριση:</b> Είναι σωστό να αλλάζει κανείς πορεία ζωής για τον έρωτα; Είναι η Πηγή «επαναστάτρια» ή υποχωρεί σε ένα παραδοσιακό πρότυπο;</p>' }
+];
+
+const CARDS = [
+ { id:'afigitis', group:'Ο αφηγητής', tag:'αφηγητής', title:'Το είδος του αφηγητή',
+   lead:'Αφηγητής είναι η φωνή που λέει την ιστορία· δεν ταυτίζεται με τον συγγραφέα. Τον κατατάσσουμε ανάλογα με τη <b>θέση του απέναντι στην ιστορία</b>: συμμετέχει ή όχι σε όσα αφηγείται;',
+   blocks:[{ h:'Τα είδη', table:{ head:['Αφηγητής','Τι σημαίνει'], rows:[
+     ['Ετεροδιηγητικός','Δεν συμμετέχει στην ιστορία· αφηγείται σε γ΄ πρόσωπο.'],
+     ['Ομοδιηγητικός','Είναι πρόσωπο της ιστορίας, αλλά όχι ο κεντρικός ήρωας· αφηγείται σε α΄ πρόσωπο, συνήθως ως μάρτυρας.'],
+     ['Αυτοδιηγητικός','Είναι ο ίδιος ο πρωταγωνιστής· αφηγείται σε α΄ πρόσωπο τη δική του ιστορία.']] } },
+    { h:'Πώς τον αναγνωρίζω', items:[
+     { t:'<b>Ρηματικό πρόσωπο και αντωνυμίες:</b> υπάρχει «εγώ», «εμείς», ή μόνο γ΄ πρόσωπο;' },
+     { t:'<b>Αναφορά στον εαυτό του:</b> μιλά ο αφηγητής για τις δικές του πράξεις και σκέψεις;' },
+     { t:'<b>Πώς ονομάζει τα πρόσωπα:</b> «ο πατέρας μου» ή «ο πατέρας της»;' }] },
+    { h:'Γιατί μετρά', note:'Η επιλογή αφηγητή καθορίζει την απόσταση από τα γεγονότα, την αξιοπιστία και τη συναισθηματική φόρτιση της αφήγησης.' }] },
+ { id:'gnosi', group:'Ο αφηγητής', tag:'γνώση του αφηγητή', title:'Πόσα ξέρει ο αφηγητής',
+   lead:'Εκτός από το <b>ποιος αφηγείται</b>, ρωτάμε <b>πόσα ξέρει</b> και από ποια θέση βλέπει τα γεγονότα.',
+   blocks:[{ h:'Δύο περιπτώσεις', table:{ head:['Αφηγητής','Τι ξέρει'], rows:[
+     ['Παντογνώστης','Ξέρει σκέψεις, συναισθήματα, παρελθόν και κρυφά κίνητρα όλων των προσώπων· κινείται ελεύθερα από πρόσωπο σε πρόσωπο. Συνήθως ετεροδιηγητικός.'],
+     ['Με περιορισμένη γνώση','Ξέρει μόνο όσα βλέπει, ακούει και νιώθει ο ίδιος· για τους άλλους μόνο υποθέτει. Συνήθως ομοδιηγητικός ή αυτοδιηγητικός.']] } },
+    { h:'Ενδείξεις παντογνωσίας', items:[
+     { t:'Ρήματα σκέψης και συναισθήματος για πολλά πρόσωπα (ήθελε, αρνιόταν, του άρεσε).' },
+     { t:'Αποκάλυψη κινήτρων που τα πρόσωπα δεν έχουν πει σε κανέναν.' },
+     { t:'Γνώση του παρελθόντος και των αιτιών.' }] },
+    { h:'Ενδείξεις περιορισμένης γνώσης', items:[
+     { t:'Εικασίες: «ίσως», «μπορεί», «φαινόταν», «σκέφτηκα πως».' },
+     { t:'Ερωτήματα που μένουν χωρίς απάντηση και παρερμηνείες.' },
+     { t:'Για τα άλλα πρόσωπα, μόνο εξωτερικά σημάδια: τι κάνουν, πώς φαίνονται.' }] },
+    { h:'Από τη μεριά ενός προσώπου', note:'Ένας παντογνώστης μπορεί σε κάποιο σημείο να «μείνει» σε ένα πρόσωπο: να δείχνει μόνο τι βλέπει και νιώθει εκείνο, ενώ η φωνή μένει δική του. Τότε βλέπουμε τα γεγονότα από τη μεριά του προσώπου. Στη θεωρία της αφήγησης η γνώση και η οπτική του αφηγητή λέγονται <b>εστίαση</b>: μηδενική για τον παντογνώστη, εσωτερική όταν βλέπουμε μέσα από ένα πρόσωπο.' }] },
+ { id:'antithesi', group:'Σχήματα και εικόνες', tag:'αντίθεση', title:'Αντίθεση',
+   lead:'Παρατίθενται δύο έννοιες, εικόνες ή καταστάσεις με <b>αντίθετο περιεχόμενο</b>, ώστε η μία να φωτίζει την άλλη.',
+   blocks:[{ h:'Τα δύο σκέλη', note:'Τα σκέλη μπορεί να βρίσκονται στην ίδια φράση ή να απέχουν πολύ μέσα στο κείμενο· μπορεί και το ένα να υπονοείται. Συχνά η αντίθεση δείχνει ένα «πριν» και ένα «μετά».' },
+    { h:'Συνήθεις λειτουργίες', items:[
+     { t:'Αναδεικνύει μια <b>αλλαγή</b> σε πρόσωπο ή κατάσταση.' },
+     { t:'<b>Χαρακτηρίζει</b> πρόσωπα συγκρίνοντάς τα μεταξύ τους.' },
+     { t:'<b>Τονίζει</b> μια έννοια με το αντίθετό της.' },
+     { t:'Δημιουργεί <b>ειρωνεία</b>.' },
+     { t:'<b>Αιτιολογεί</b> μια στάση ή απόφαση.' }] },
+    { h:'Στην απάντηση', items:[
+     { t:'1. Εντοπίζω τα δύο σκέλη με χωρία.' },
+     { t:'2. Λέω τι αντιπαρατίθεται.' },
+     { t:'3. Εξηγώ τη λειτουργία της αντίθεσης.' },
+     { t:'4. Τη συνδέω με το θέμα ή το πρόσωπο.' }] },
+    { h:'Προσοχή', note:'Η απλή διαπίστωση «υπάρχει αντίθεση» δεν αρκεί· χωρίς χωρία και λειτουργία η απάντηση δεν τεκμηριώνεται.' }] },
+ { id:'symvola', group:'Σχήματα και εικόνες', tag:'εικόνα και σύμβολο', title:'Εικόνα και σύμβολο',
+   lead:'<b>Εικόνα</b>: περιγραφή που απευθύνεται στις αισθήσεις. <b>Σύμβολο</b>: συγκεκριμένο αντικείμενο, πράξη ή τόπος που παραπέμπει σε μια αφηρημένη έννοια.',
+   blocks:[{ h:'Είδη εικόνων', table:{ head:['Εικόνα','Απευθύνεται'], rows:[
+     ['Οπτική','στην όραση: χρώματα, σχήματα, πρόσωπα'],
+     ['Ακουστική','στην ακοή: ήχοι, φωνές'],
+     ['Οσφρητική, γευστική, απτική','στην όσφρηση, τη γεύση, την αφή'],
+     ['Κινητική','στην αίσθηση της κίνησης: χειρονομίες, βήματα']] } },
+    { h:'Από την εικόνα στο σύμβολο', items:[
+     { t:'Το σύμβολο δεν δηλώνεται· ο αναγνώστης το ερμηνεύει από τα συμφραζόμενα.' },
+     { t:'Μια καθημερινή λεπτομέρεια (ρούχο, αντικείμενο, χειρονομία) μπορεί να φανερώνει τον εσωτερικό κόσμο ενός προσώπου.' }] },
+    { h:'Λειτουργίες', note:'Οι εικόνες ζωντανεύουν την αφήγηση, χαρακτηρίζουν πρόσωπα, υποβάλλουν συναισθήματα και μπορούν να προοικονομούν όσα θα ακολουθήσουν.' }] },
+ { id:'syntaxi', group:'Σχήματα και εικόνες', tag:'ασύνδετο', title:'Ασύνδετο σχήμα',
+   lead:'Όροι ή προτάσεις τοποθετούνται ο ένας μετά τον άλλον <b>χωρίς συνδέσμους</b>, μόνο με κόμμα.',
+   blocks:[{ h:'Λειτουργίες', items:[
+     { t:'<b>Γρήγορος ρυθμός</b>, ζωντάνια, προφορικότητα.' },
+     { t:'<b>Συσσώρευση</b> στοιχείων: εικόνων, χαρακτηρισμών, γεγονότων.' },
+     { t:'<b>Κλιμάκωση</b> και ένταση του συναισθήματος, βιασύνη.' },
+     { t:'Σε απαρίθμηση: αίσθηση <b>πληθώρας</b> ή <b>μονοτονίας</b>.' }] },
+    { h:'Μακροπερίοδος λόγος', note:'Όταν πολλά ασύνδετα μπαίνουν σε μια μεγάλη περίοδο, η αφήγηση μοιάζει με προφορική διήγηση που κυλά χωρίς ανάσα.' }] },
+ { id:'eythys', group:'Άλλα στοιχεία', tag:'ευθύς λόγος', title:'Ευθύς λόγος',
+   lead:'Τα λόγια ενός προσώπου μεταφέρονται <b>αυτούσια</b>, όπως ειπώθηκαν.',
+   blocks:[{ h:'Ευθύς και πλάγιος', table:{ head:['Τρόπος','Πώς γίνεται'], rows:[
+     ['Ευθύς λόγος','Αυτούσια λόγια, με εισαγωγικά ή παύλα, αλλά και χωρίς αυτά, ενσωματωμένα στην αφήγηση.'],
+     ['Πλάγιος λόγος','Τα λόγια μεταφέρονται από τον αφηγητή με «ότι», «πως»· αλλάζουν πρόσωπο και χρόνος.']] } },
+    { h:'Λειτουργίες', items:[
+     { t:'Ζωντάνια, αμεσότητα, θεατρικότητα.' },
+     { t:'Χαρακτηρίζει το πρόσωπο μέσα από τη δική του γλώσσα.' },
+     { t:'Χωρίς εισαγωγικά, ο λόγος του προσώπου «χύνεται» στη ροή της αφήγησης.' }] }] },
+ { id:'xronos', group:'Άλλα στοιχεία', tag:'χρόνος', title:'Αφηγηματικός χρόνος',
+   lead:'Η σειρά με την οποία αφηγείται ο αφηγητής δεν ταυτίζεται πάντα με τη σειρά των γεγονότων· και οι ρηματικοί χρόνοι δίνουν αποχρώσεις.',
+   blocks:[{ h:'Σειρά', table:{ head:['Τεχνική','Τι κάνει'], rows:[
+     ['Αναδρομή','Επιστροφή σε γεγονότα του παρελθόντος· εξηγεί, φωτίζει αιτίες.'],
+     ['Πρόληψη, προοικονομία','Υπαινιγμός ή αναφορά σε κάτι που θα συμβεί αργότερα.']] } },
+    { h:'Ρηματικοί χρόνοι', table:{ head:['Χρόνος','Απόχρωση'], rows:[
+     ['Παρατατικός','διάρκεια ή επανάληψη, συνήθεια'],
+     ['Αόριστος','στιγμιαίο, ολοκληρωμένο γεγονός'],
+     ['Υπερσυντέλικος','κάτι που είχε ολοκληρωθεί πριν από άλλο γεγονός του παρελθόντος']] } }] },
+ { id:'lexi', group:'Άλλα στοιχεία', tag:'λεξιλόγιο', title:'Λεξιλόγιο και ύφος',
+   lead:'Οι λέξεις που διαλέγει ο συγγραφέας δημιουργούν το <b>ύφος</b> του κειμένου.',
+   blocks:[{ h:'Επιλογές και αποτέλεσμα', table:{ head:['Λεξιλόγιο','Αποτέλεσμα'], rows:[
+     ['Λαϊκό, προφορικό','αυθεντικότητα, οικειότητα, ζωντάνια'],
+     ['Υποκοριστικά','τρυφερότητα, οικειότητα (ή ειρωνεία)'],
+     ['Μεταφορές της καθημερινής γλώσσας','παραστατικότητα, φυσικότητα'],
+     ['Λόγιο, επίσημο','απόσταση, σοβαρότητα']] } },
+    { h:'Λεξιλόγιο και αφηγητής', note:'Το λεξιλόγιο φανερώνει και ποιος μιλά ή βλέπει: λέξεις από τον κόσμο ενός προσώπου δείχνουν ότι η αφήγηση πλησιάζει τη δική του ματιά.' }] },
+ { id:'erm', group:'Ερμηνεία', tag:'ερμηνεία', title:'Ερμηνεία με κειμενικούς δείκτες',
+   lead:'<b>Κειμενικοί δείκτες</b> είναι τα στοιχεία του κειμένου (αφηγητής, σχήματα, εικόνες, λεξιλόγιο, σύνταξη) που στηρίζουν μια ερμηνεία.',
+   blocks:[{ h:'Βήματα', items:[
+     { t:'1. Διατυπώνω την ερμηνευτική μου θέση.' },
+     { t:'2. Επιλέγω δύο ή τρεις δείκτες.' },
+     { t:'3. Για καθέναν παραθέτω χωρίο.' },
+     { t:'4. Εξηγώ τη λειτουργία του: τι δείχνει.' },
+     { t:'5. Συνδέω με τη θέση και κλείνω με συμπέρασμα.' }] },
+    { h:'Προσοχή', note:'Δείκτης χωρίς χωρίο ή χωρίς λειτουργία δεν πείθει. Η προσωπική ανταπόκριση έρχεται στο τέλος, τεκμηριωμένη.' }] },
+ { id:'metasx', group:'Ερμηνεία', tag:'μετασχηματισμός', title:'Μετασχηματισμός αφηγητή',
+   lead:'Ξαναγράφουμε ένα απόσπασμα με <b>άλλον αφηγητή</b>, για να δούμε τι αλλάζει.',
+   blocks:[{ h:'Τι αλλάζει', items:[
+     { t:'<b>Το πρόσωπο:</b> από γ΄ σε α΄ (ή αντίστροφα).' },
+     { t:'<b>Η γνώση:</b> ο ομοδιηγητικός ξέρει μόνο όσα βλέπει και νιώθει, γι’ αυτό υποθέτει και μπορεί να παρερμηνεύει.' },
+     { t:'<b>Το λεξιλόγιο:</b> ο αφηγητής μιλά με τις δικές του λέξεις και εικόνες.' },
+     { t:'<b>Το αποτέλεσμα:</b> η αφήγηση γίνεται πιο υποκειμενική και φορτισμένη· ο αναγνώστης μπορεί να ξέρει περισσότερα από τον αφηγητή (δραματική ειρωνεία).' }] },
+    { h:'Προσοχή', note:'Ο μετασχηματισμός είναι δημιουργική άσκηση, όχι ερμηνεία του πρωτοτύπου. Ό,τι προσθέτουμε δεν υπάρχει στο αρχικό κείμενο.' }] }
+];
+
+// {αριθμοί|λέξεις} = κατηγορία λεξιλογίου
+const FATHER = [
+ `Το διάβασμα πάντως δεν το παράτησαν. Τρεις τους ήταν, και {3|τρώγονταν} ποιος θα πάρει τον καλύτερο βαθμό, ποιος θα βγει μπροστά. Ο Ισίδωρος έλεγε για ιστορικός. Ο Ηλίας για χημικός μηχανικός, να βγάλει λεφτά, {4|αυτός τουλάχιστον ήξερε τι ήθελε}. Και ο Στέλιος, {3|άκου}, θα έσωζε τον Τρίτο Κόσμο. {5|Γελούσα από μέσα μου}. {1|Εμείς εδώ} δεν σώζουμε ούτε {2|τη βάρκα μας από τη σκουριά}.`,
+ `Η Πηγή όμως δεν ήταν σαν αυτούς. Αυτή είχε {3|τόπο να πατήσει}, {2|το συνεργείο}. {1|Το είχαμε πει} χωρίς να το πούμε: ένα απολυτήριο και μετά δικό της {2|το μαγαζί}. Και τα χέρια της τα είχε για τέτοια δουλειά. {2|Μηχανή που δεν έπαιρνε μπρος}, την άκουγε και ήξερε. Ώσπου ένα βράδυ, στο τραπέζι, {1 3|μου το πέταξε}: «Θα δώσω κι εγώ Πανελλαδικές. Κάπου, οπουδήποτε, δεν με νοιάζει πού».`,
+ `{1 3|Έμεινα με το πιρούνι στον αέρα}. Το «οπουδήποτε» {5|με πείραξε} περισσότερο απ’ όλα. {4|Σκέφτηκα πως τη ζάλισαν τα αγόρια} με τις φιλοδοξίες τους και δεν ήθελε να μείνει πίσω απ’ αυτούς. Γιατί και στη φυσική και στη γεωμετρία ήταν καλή, και πεισματάρα πάντα, {1|σαν τη μάνα της}. {4|Ή μπορεί να βαρέθηκε} {2|τα λάδια}. {4|Ή να βαρέθηκε} {1|εμένα}. Αυτό το τελευταίο το έδιωξα γρήγορα {1|από το μυαλό μου}.`,
+ `{4|Ήθελα να τη ρωτήσω αν το σκέφτηκε.} Αν της πάρει ένα χρόνο να μη μυρίσει {2|λάδι}, να μην πιάσει {2|κλειδί}, θα το αντέξει; Δεν ρώτησα. {5|Φοβήθηκα} {4|μήπως μου πει πως δεν θα της λείψει τίποτα}. Γιατί {1|εγώ ξέρω} για ποιον το έμαθε αυτό το επάγγελμα. {1|Για μένα}. Ήταν δεκατριών χρονών και τριγύριζε μέσα στις {2|μουτζούρες} για να μη {1|με} αφήνει μόνο. {1|Δεν έφερα} άλλη γυναίκα στο σπίτι, για να μην ακούσει ποτέ {1|το παιδί} τη λέξη «μητριά». Κι εκείνη {1|μου} το ξεπλήρωσε με τον τρόπο της. Στα δεκαπέντε της έδινε κιόλας οδηγίες στους πελάτες σαν αφεντικό.`,
+ `«Αντρική δουλειά», {1|της έλεγα} και {3 5|φούσκωνα από περηφάνια}. «Επαναστάτρια θυγατέρα με τετράγωνο μυαλό». […]`,
+ `Μόνο που τα χρόνια περνάνε. {1|Πήγαινα} σε γάμους, σε βαφτίσια, σε κηδείες, {1|ανέβαινα} τον Δεκαπενταύγουστο στην Παναγίτσα. Έβλεπα πάντα τα ίδια πρόσωπα, τις ίδιες κουβέντες, και {3 5|μάζευα μέσα μου}. Ένα νησί σαν {1|το δικό μας} σε χωράει, μα δεν σε αφήνει να μεγαλώσεις.`,
+ `Ας πάει λοιπόν όπου {3|τη σέρνει η καρδιά της}. Καλύτερα να φύγει παρά να {1|μου} μείνει εδώ {1|για χάρη μου}, {1 5|όπως έμεινα κι εγώ}.`,
+ `Κάτι όμως είχε αλλάξει πάνω της, και {1|το έβλεπα}. Είπε πως θα αφήσει τα μαλλιά της να μακρύνουν, αυτή που τα κούρευε πάντα σαν αγόρι. Κρέμασε καθρέφτη πάνω από το νιπτηράκι, ακόμα και στο αποχωρητήριο του {2|συνεργείου}. Καθάριζε τα νύχια της ώρα πολλή και τα έβαφε ένα ροζ απαλό, που δεν ταίριαζε καθόλου με {2|τα γράσα}. {4|Ετοιμάζεται για φοιτήτρια, σκεφτόμουν. Εκεί στην πόλη δεν θα πήγαινε} με {2|τα λάδια} στα χέρια. {4|Κάποια γυναίκα θα της τα είχε πει αυτά, κάποια φίλη.} {1 5|Εγώ δεν ήξερα τι να της πω για τέτοια πράγματα. Ποτέ δεν ήξερα.}`,
+ `Και πριν φύγει, ερχόταν και στεκόταν {1|μπροστά μου}. Έκανε μια στροφή και μια υπόκλιση, βαθιά, και χανόταν πετώντας.`,
+ `{1 5|Μου άρεσε} να τη βλέπω έτσι. Μόνο εκείνο το «οπουδήποτε» {4|κάπου δεν μου ακουγόταν καλά στο αυτί}. {2|Σαν μηχανή που δουλεύει, αλλά κάτι βγάζει, ένα χτυπηματάκι}, {4|και δεν βρίσκεις από πού}. {3|Το άφηνα}. {1|Έλεγα}, θα το ξαναδώ αύριο.`
+];
+const CATS = [
+ { n:1, c:'var(--c1)', t:'α΄ πρόσωπο', ex:'«μου το πέταξε», «Για μένα», «Δεν έφερα άλλη γυναίκα», «το παιδί», «μπροστά μου»',
+   d:'Ο αφηγητής είναι πρόσωπο της ιστορίας: ομοδιηγητικός. Μιλά για τον εαυτό του και για την κόρη του από τη θέση του γονιού («το παιδί»).' },
+ { n:2, c:'var(--c2)', t:'Λεξιλόγιο της δουλειάς του', ex:'«μηχανή που δεν έπαιρνε μπρος», «λάδι», «κλειδί», «γράσα», «σκουριά», «χτυπηματάκι»',
+   d:'Βλέπει και εξηγεί τον κόσμο με τα εργαλεία του συνεργείου. Ακόμη και την ανησυχία του τη νιώθει σαν βλάβη σε μηχανή.' },
+ { n:3, c:'var(--c3)', t:'Προφορικός, λαϊκός λόγος', ex:'«τρώγονταν», «άκου», «μου το πέταξε», «Έμεινα με το πιρούνι στον αέρα», «μάζευα μέσα μου»',
+   d:'Ακούμε τη φωνή ενός απλού ανθρώπου του νησιού, όχι ενός αφηγητή που στέκεται έξω από την ιστορία.' },
+ { n:4, c:'var(--c4)', t:'Εικασίες και παρερμηνείες', ex:'«Σκέφτηκα πως…», «Ή μπορεί…», «μήπως μου πει», «Ετοιμάζεται για φοιτήτρια, σκεφτόμουν», «δεν βρίσκεις από πού»',
+   d:'Βλέπουμε μόνο μέσα από τα δικά του μάτια: δεν ξέρει τι σκέφτεται η κόρη του, υποθέτει και κάνει λάθος. Η λέξη «αγαπημένος» δεν εμφανίζεται πουθενά.' },
+ { n:5, c:'var(--c5)', t:'Τα δικά του συναισθήματα', ex:'«Γελούσα από μέσα μου», «με πείραξε», «Φοβήθηκα», «φούσκωνα από περηφάνια», «Μου άρεσε»',
+   d:'Ξέρουμε μόνο τι νιώθει ο ίδιος· τα συναισθήματα της Πηγής μένουν κρυφά.' }
+];
+const hlOn = new Set([1,2,3,4,5]);
+
+const EX = [
+ { set:'Αφηγητής', qs:[
+  { t:'mc', q:'Τι είδους αφηγητή έχει το απόσπασμα;', o:['Ομοδιηγητικό: τον πατέρα της Πηγής','Ετεροδιηγητικό: δεν συμμετέχει στην ιστορία','Αυτοδιηγητικό: την ίδια την Πηγή','Ομοδιηγητικό: έναν από τους συμμαθητές'], a:1, e:'Ο αφηγητής μιλά σε γ΄ πρόσωπο («έλεγε τότε ο μπαμπάς της», «Του άρεσε») και δεν είναι πρόσωπο της ιστορίας.', th:'afigitis', i:'AF1' },
+  { t:'mc', q:'«Αρνιόταν να ζυγίσει σοβαρά πόσο θα της έλειπε η δουλειά»: τι μας δείχνει αυτή η φράση για τον αφηγητή;', o:['Καταγράφει μόνο ό,τι φαίνεται απ’ έξω','Είναι ο πατέρας, που μιλά για την κόρη του','Είναι παντογνώστης: ξέρει τι αποφεύγει να σκεφτεί η Πηγή','Είναι η ίδια η Πηγή, που εξομολογείται'], a:2, e:'Μόνο ένας παντογνώστης ξέρει τι αρνείται κάποιος να σκεφτεί.', th:'gnosi', i:'AF3' },
+  { t:'multi', q:'Ποια χωρία δείχνουν ότι ο αφηγητής ξέρει <b>σκέψεις και κρυφά κίνητρα</b> των προσώπων;', o:['«αρκεί να μην αποχωριζόταν τον αγαπημένο της»','«με κίνητρο την αδυναμία στον πατέρα της»','«είχε βάλει καθρέφτη πάνω από το νιπτηράκι»','«δεν είχε ξαναπαντρευτεί για να μη βάλει στο σπίτι την λέξη μητριά»','«έκανε μια στροφή, μια βαθιά υπόκλιση»'], a:[0,1,3], e:'Το κρυφό κίνητρο της Πηγής, ο λόγος που έμαθε τη δουλειά και ο λόγος που ο πατέρας δεν ξαναπαντρεύτηκε είναι γνώση παντογνώστη. Ο καθρέφτης και η υπόκλιση είναι πράγματα που απλώς φαίνονται.', th:'gnosi', i:'AF4' },
+  { t:'mc', q:'«Η Πηγή του λοιπόν ας πήγαινε όπου τραβούσε η καρδιά της»: από ποια μεριά βλέπουμε εδώ τα πράγματα;', o:['Από τη μεριά της Πηγής, που αποφασίζει να φύγει','Από τη μεριά του πατέρα: το «του» και το «λοιπόν» είναι δικά του','Από τη μεριά του αγαπημένου της','Από τη μεριά των συμμαθητών της'], a:1, e:'Ο αφηγητής μεταφέρει τη σκέψη και το συμπέρασμα του πατέρα: «η Πηγή του», «λοιπόν».', th:'gnosi', i:'AF5' },
+  { t:'tf', q:'Στο τελευταίο μέρος την Πηγή τη βλέπουμε μόνο απ’ έξω, όπως τη βλέπει ο πατέρας της.', a:0, e:'Σωστό. «είχε βάλει καθρέφτη», «στεκόταν μπροστά του»: ο αφηγητής δεν μας λέει πια τι νιώθει η Πηγή.', th:'gnosi', i:'AF5' },
+  { t:'mc', q:'Αν αφηγούνταν ο ίδιος ο πατέρας (ομοδιηγητικός αφηγητής), ποιο από τα παρακάτω <b>δεν</b> θα μπορούσε να το πει με βεβαιότητα;', o:['Ότι η κόρη του έβαφε τα νύχια της ροζ','Ότι η Πηγή έδινε Πανελλαδικές για να μην αποχωριστεί τον αγαπημένο της','Ότι η Πηγή ήταν ξεφτέρι στη δουλειά','Ότι δεν ξαναπαντρεύτηκε για χάρη της'], a:1, e:'Το κρυφό κίνητρο το ξέρει μόνο ο παντογνώστης. Ο πατέρας θα μπορούσε μόνο να το υποψιαστεί.', th:'metasx', i:'AF3' },
+  { t:'mc', f:1, q:'Αναθεωρημένη εκδοχή: «Σαν μηχανή που δουλεύει, αλλά κάτι βγάζει, ένα χτυπηματάκι, και δεν βρίσκεις από πού». Τι δείχνει αυτό το λεξιλόγιο;', o:['Ότι ο πατέρας ανησυχεί για το συνεργείο','Ότι μιλά ο ίδιος ο πατέρας και εξηγεί την ανησυχία του με τα μέτρα της δουλειάς του, χωρίς να ξέρει την αιτία','Ότι ο αφηγητής ειρωνεύεται τον πατέρα','Ότι ο πατέρας έχει καταλάβει πως η κόρη του είναι ερωτευμένη'], a:1, e:'Λεξιλόγιο του συνεργείου σε α΄ πρόσωπο: ομοδιηγητικός αφηγητής που ξέρει μόνο όσα νιώθει. Κάτι τον ενοχλεί, αλλά «δεν βρίσκει από πού».', th:'metasx' },
+  { t:'multi', f:1, q:'Αναθεωρημένη εκδοχή: ποιες φράσεις δείχνουν ότι ο πατέρας <b>δεν ξέρει, μόνο υποθέτει</b>;', o:['«Σκέφτηκα πως τη ζάλισαν τα αγόρια»','«Ή μπορεί να βαρέθηκε τα λάδια»','«Ετοιμάζεται για φοιτήτρια, σκεφτόμουν»','«Δεν έφερα άλλη γυναίκα στο σπίτι»','«Μηχανή που δεν έπαιρνε μπρος, την άκουγε και ήξερε»'], a:[0,1,2], e:'Τα «σκέφτηκα πως», «ή μπορεί», «σκεφτόμουν» δείχνουν εικασία. Τα άλλα δύο είναι πράγματα που ο πατέρας ξέρει από πρώτο χέρι.', th:'metasx' },
+  { t:'mc', f:1, q:'Γιατί στην αναθεωρημένη εκδοχή δεν εμφανίζεται πουθενά η λέξη «αγαπημένος»;', o:['Γιατί ο πατέρας δεν εγκρίνει τη σχέση','Γιατί ο πατέρας δεν ξέρει την αιτία της απόφασης· βλέπουμε μόνο όσα αντιλαμβάνεται εκείνος','Γιατί ο αγαπημένος δεν υπάρχει στην αναθεωρημένη ιστορία','Για λόγους ύφους, να μην επαναλαμβάνεται η λέξη'], a:1, e:'Ο ομοδιηγητικός αφηγητής ξέρει μόνο όσα βλέπει. Η αιτία μένει κρυφή, και ο αναγνώστης τη μαντεύει από τα σημάδια.', th:'metasx' }
+ ] },
+ { set:'Αντιθέσεις', qs:[
+  { t:'mc', q:'Ποια είναι η λειτουργία της αντίθεσης ανάμεσα στα σχέδια των αγοριών («να διαπρέψει», «να πλουτίσει») και στο «κάπου, οπουδήποτε, αρκεί να μην αποχωριζόταν τον αγαπημένο της»;', o:['Δείχνει ότι η Πηγή ήταν καλύτερη μαθήτρια','Ξεχωρίζει την Πηγή από την παρέα: εκείνοι κυνηγούν καριέρα, εκείνη έναν έρωτα','Επικρίνει τη φιλοδοξία των νέων','Προοικονομεί την αποτυχία των αγοριών'], a:1, e:'Η αντίθεση φωτίζει ότι το κίνητρο της Πηγής είναι συναισθηματικό, όχι επαγγελματικό.', th:'antithesi', i:'AN1' },
+  { t:'mc', q:'«με κίνητρο την αδυναμία στον πατέρα της» / «αρκεί να μην αποχωριζόταν τον αγαπημένο της»: ποια είναι η λειτουργία αυτής της αντίθεσης;', o:['Δείχνει ότι η Πηγή δεν αγαπούσε πια τον πατέρα της','Φωτίζει τη μετατόπιση της αγάπης της από τον πατέρα στον αγαπημένο: την ουσία της απόφασης και της ενηλικίωσής της','Τονίζει ότι ο πατέρας ήταν αυστηρός','Δείχνει ότι η Πηγή διάλεξε τη δουλειά της τυχαία'], a:1, e:'Η αγάπη δεν χάνεται, αλλάζει κατεύθυνση. Η αντίθεση κάνει ορατή την ενηλικίωση της Πηγής.', th:'antithesi', i:'AN2' },
+  { t:'mc', q:'«της έφτανε ένα απολυτήριο» / «ανακοίνωσε πως θα δώσει κι αυτή Πανελλαδικές»: τι τονίζει η αντίθεση;', o:['Ότι η Πηγή ήταν πάντα αναποφάσιστη','Την ξαφνική ανατροπή των σχεδίων της και πόσο ισχυρό είναι το νέο κίνητρο','Ότι ο πατέρας την πίεζε να σπουδάσει','Ότι το απολυτήριο δεν είχε αξία'], a:1, e:'Από το «της έφτανε» στο «ανακοίνωσε»: μια απότομη αλλαγή πορείας, που προϋποθέτει δυνατό λόγο.', th:'antithesi', i:'AN3' },
+  { t:'mc', q:'«Αντρική δουλειά», «μουτζούρες και λάδια» / «απαλό ροζ βερνίκι»: ποια είναι η λειτουργία της αντίθεσης;', o:['Δείχνει ότι η Πηγή ντρέπεται για τη δουλειά της','Δείχνει τη μετάβαση από το αγορίστικο «αφεντικό» στη νεαρή ερωτευμένη γυναίκα','Δείχνει ότι το συνεργείο κλείνει','Τονίζει την καθαριότητα της Πηγής'], a:1, e:'Η θηλυκότητα που είχε παραμερίσει για χάρη του πατέρα επιστρέφει: η αλλαγή ταυτότητας γίνεται ορατή.', th:'antithesi', i:'AN4' },
+  { t:'mc', q:'«τα πάντα κοντοκουρεμένα μαλλιά της» / «να μακρύνει»: τι τονίζει το επίρρημα «πάντα»;', o:['Ότι η Πηγή δεν άλλαζε ποτέ γνώμη','Τη ρήξη με ό,τι ίσχυε ως τότε: η αλλαγή είναι μεγάλη, σχεδόν σωματική','Ότι ο πατέρας της έκοβε τα μαλλιά','Ότι η Πηγή δεν νοιαζόταν για την εμφάνισή της'], a:1, e:'Όσο πιο σταθερό ήταν το «πριν», τόσο πιο έντονο φαίνεται το «μετά».', th:'antithesi', i:'AN5' },
+  { t:'mc', q:'Ο καθρέφτης «στο αποχωρητήριο του συνεργείου»: ποια είναι η λειτουργία αυτής της αντιθετικής εικόνας;', o:['Δείχνει ότι το συνεργείο είναι βρόμικο','Η νέα, γυναικεία ταυτότητα της Πηγής μπαίνει μέσα στον αντρικό χώρο του πατέρα· η εικόνα έχει ήπια ειρωνεία και τρυφερότητα','Τονίζει ότι η Πηγή είναι ματαιόδοξη','Δείχνει ότι ο πατέρας θέλει να εκσυγχρονίσει το μαγαζί'], a:1, e:'Ο καθρέφτης, σύμβολο θηλυκότητας, στον χώρο της «αντρικής δουλειάς».', th:'antithesi', i:'AN6' },
+  { t:'mc', q:'Ο πατέρας έλεγε την Πηγή «επαναστάτρια θυγατέρα». Πώς λειτουργεί η λέξη σε αντίθεση με την απόφασή της;', o:['Επιβεβαιώνει ότι η Πηγή θα γίνει πολιτικά δραστήρια','Ειρωνικά: η πραγματική «επανάσταση» της Πηγής δεν είναι η αντρική δουλειά αλλά να φύγει από το συνεργείο για τον έρωτα','Δείχνει ότι ο πατέρας ήταν αυστηρός μαζί της','Δεν έχει καμία σχέση με την απόφαση'], a:1, e:'Το «τότε» της επανάστασης (η δουλειά) έρχεται σε αντίθεση με το «τώρα» (η φυγή).', th:'antithesi', i:'AN7' },
+  { t:'mc', q:'«μικρό νησί» / «μεγάλες διαστάσεις»: ποια είναι η λειτουργία της αντίθεσης;', o:['Περιγράφει τη γεωγραφία του νησιού','Αιτιολογεί την αποδοχή του πατέρα: ο τόπος είναι όριο, η φυγή διέξοδος','Δείχνει ότι ο πατέρας θέλει να φύγει κι εκείνος','Τονίζει την ομορφιά του νησιού'], a:1, e:'Ο πατέρας έχει καταλάβει ότι η ζωή εκεί δεν μπορεί να μεγαλώσει· γι’ αυτό αφήνει την κόρη του να φύγει.', th:'antithesi', i:'AN8' },
+  { t:'tf', q:'Σε μια ερμηνευτική απάντηση αρκεί να γράψουμε ότι «υπάρχει αντίθεση», χωρίς να εξηγήσουμε τη λειτουργία της.', a:1, e:'Λάθος. Εντοπίζουμε την αντίθεση με χωρία και εξηγούμε τι φωτίζει για την Πηγή ή τον πατέρα.', th:'antithesi' }
+ ] },
+ { set:'Εικόνες & σύμβολα', qs:[
+  { t:'mc', q:'Τι συμβολίζουν οι «μουτζούρες» και τα «λάδια»;', o:['Τη φτώχεια της οικογένειας','Τον κόσμο του πατέρα και την αγάπη, αλλά και το χρέος της Πηγής απέναντί του','Την ακαταστασία της Πηγής','Τη ρύπανση του νησιού'], a:1, e:'Η Πηγή χώθηκε στις μουτζούρες «για χάρη του»· είναι ο χώρος της σχέσης πατέρα και κόρης.', th:'symvola', i:'EI1' },
+  { t:'mc', q:'Τι δηλώνουν τα μακριά μαλλιά, ο καθρέφτης και το ροζ βερνίκι;', o:['Ότι η Πηγή βαρέθηκε το συνεργείο','Ότι ετοιμάζεται για τις εξετάσεις','Την ανακάλυψη της θηλυκότητας και του έρωτα· την ενηλικίωσή της','Ότι θέλει να ευχαριστήσει τον πατέρα της'], a:2, e:'Σε αντίθεση με την «αντρική δουλειά», δείχνουν μια νέα, γυναικεία ταυτότητα, που δένεται με τον έρωτα.', th:'symvola', i:'EI2' },
+  { t:'mc', q:'«προτού βγει στεκόταν μπροστά του, έκανε μια στροφή, μια βαθιά υπόκλιση»: τι υποδηλώνει η εικόνα;', o:['Ότι η Πηγή κοροϊδεύει τον πατέρα της','Μια μικρή παράσταση για τον πιο αγαπημένο της θεατή: ζητά την επιδοκιμασία του ή τον αποχαιρετά','Ότι η Πηγή κάνει μαθήματα χορού','Ότι ο πατέρας την επιθεωρεί αυστηρά'], a:1, e:'Η Πηγή δείχνει στον πατέρα τη νέα της εικόνα· η «βαθιά υπόκλιση» έχει και τόνο αποχαιρετισμού.', th:'symvola', i:'EI3' },
+  { t:'mc', q:'Τι υποδηλώνει το «έφευγε πετώντας»;', o:['Κούραση και βιασύνη','Χαρά, ελαφράδα, ελευθερία· προοικονομεί το πέταγμα από τη φωλιά','Ειρωνεία της Πηγής προς τον πατέρα','Φόβο για το μέλλον'], a:1, e:'Το «πετώντας» είναι μεταφορά χαράς και ελευθερίας και προοικονομεί τη φυγή.', th:'symvola', i:'EI4' },
+  { t:'mc', q:'Η εικόνα «γάμοι, βαφτίσια, κηδείες, Δεκαπενταύγουστοι στην Παναγίτσα» υποδηλώνει:', o:['Τη χαρούμενη κοινωνική ζωή του νησιού','Έναν κύκλο ζωής που επαναλαμβάνεται ίδιος και δεν ανανεώνεται','Τη θρησκευτικότητα του πατέρα','Την πολυάσχολη ζωή του πατέρα'], a:1, e:'Γέννηση, γάμος, θάνατος, γιορτή: ο ίδιος κύκλος ξανά και ξανά. Από εκεί η αίσθηση ότι η ζωή στο νησί «δεν μπορεί να λάβει μεγάλες διαστάσεις».', th:'symvola', i:'EI5' },
+  { t:'mc', q:'Τι είδους εικόνα είναι «έκανε μια στροφή, μια βαθιά υπόκλιση και έφευγε πετώντας»;', o:['Ηχητική','Οσφρητική','Οπτική και κινητική: μια σειρά από κινήσεις που αποδίδουν ζωντάνια','Γευστική'], a:2, e:'Βλέπουμε την Πηγή να κινείται: στροφή, υπόκλιση, φυγή. Η κίνηση αποδίδει τη ζωντάνια και τη χαρά της.', th:'symvola', i:'EI3' }
+ ] },
+ { set:'Η απόφαση της Πηγής', qs:[
+  { t:'mc', q:'Ποια είναι η ρητή αιτία που ο αφηγητής δίνει για την απόφαση της Πηγής;', o:['Η αγάπη της για τη φυσική και τη γεωμετρία','Η επιθυμία να μην αποχωριστεί τον αγαπημένο της','Η κούραση από τη δουλειά στο συνεργείο','Η πίεση του πατέρα να σπουδάσει'], a:1, e:'«αρκεί να μην αποχωριζόταν τον αγαπημένο της». Η επίδοση στα μαθήματα αναφέρεται, αλλά δεν είναι το κίνητρο.', th:'erm', i:'SY1' },
+  { t:'mc', q:'Τι δείχνει η φράση «κάπου, οπουδήποτε»;', o:['Ότι η Πηγή δεν ξέρει ακόμη τι της αρέσει','Ότι φοβάται πως δεν θα περάσει σε καλή σχολή','Ότι η σχολή και ο τόπος δεν έχουν σημασία· μετρά μόνο να είναι με τον αγαπημένο της','Ότι θέλει να φύγει όσο πιο μακριά από τον πατέρα της'], a:2, e:'Η αδιαφορία για τον προορισμό φανερώνει ότι το κίνητρο είναι ερωτικό, όχι επαγγελματικό.', th:'erm', i:'AS2' },
+  { t:'tf', q:'Η Πηγή είχε μάθει τη δουλειά του συνεργείου από καθαρή κλίση, ανεξάρτητα από τον πατέρα της.', a:1, e:'Λάθος. Την έμαθε «με κίνητρο την αδυναμία στον πατέρα της», «για χάρη του».', th:'erm', i:'AF4' },
+  { t:'mc', q:'Τι δείχνει το «Αρνιόταν να ζυγίσει σοβαρά»;', o:['Ότι η απόφαση είναι παρορμητική και η Πηγή αποφεύγει να δει το κόστος','Ότι η Πηγή έχει υπολογίσει ψυχρά όλες τις συνέπειες','Ότι ο πατέρας της απαγόρευσε να το συζητήσουν','Ότι η δουλειά δεν της άρεσε ποτέ'], a:0, e:'Ο αφηγητής υπαινίσσεται ότι η απόφαση έχει κόστος, που η Πηγή δεν θέλει να αντικρίσει.', th:'erm', i:'AF3' },
+  { t:'mc', q:'Πώς δέχεται ο πατέρας την απόφαση;', o:['Με θυμό, γιατί χάνει τη διάδοχό του','Με αδιαφορία','Με αποδοχή: έχει καταλάβει ότι στο μικρό νησί η ζωή δεν μπορεί να πάρει μεγάλες διαστάσεις','Με ενθουσιασμό, γιατί ήθελε πάντα να σπουδάσει η κόρη του'], a:2, e:'«Η Πηγή του λοιπόν ας πήγαινε όπου τραβούσε η καρδιά της»: αποδοχή που πηγάζει από τη δική του εμπειρία του τόπου.', th:'antithesi', i:'AN8' }
+ ] },
+ { set:'Γλώσσα & ύφος', qs:[
+  { t:'mc', q:'Τι πετυχαίνει ο μακροπερίοδος λόγος με τα ασύνδετα στην πρώτη παράγραφο;', o:['Επισημότητα και ψυχρότητα','Γρήγορη, προφορική ροή που αποδίδει τον ενθουσιασμό και τον ανταγωνισμό της εφηβείας','Αργό, στοχαστικό ρυθμό','Σκόπιμη ασάφεια'], a:1, e:'Η ροή μιμείται την προφορική αφήγηση και τη βιασύνη της νεότητας.', th:'syntaxi', i:'AS1' },
+  { t:'mc', q:'Ποια είναι η λειτουργία του ασύνδετου «κάπου, οπουδήποτε»;', o:['Δείχνει ότι η Πηγή δεν έχει αποφασίσει αν θα δώσει εξετάσεις','Κλιμάκωση που τονίζει την αδιαφορία της για τον προορισμό: μετρά μόνο ο αγαπημένος','Δίνει επίσημο, λόγιο ύφος','Δείχνει ότι φοβάται την αποτυχία'], a:1, e:'Από το «κάπου» στο «οπουδήποτε» η σημασία κλιμακώνεται, και η βιαστική διατύπωση δείχνει πόσο λίγο την ενδιαφέρει ο τόπος.', th:'syntaxi', i:'AS2' },
+  { t:'mc', q:'«Αντρική δουλειά, επαναστάτρια θυγατέρα με τετράγωνο μυαλό»: ποια είναι η λειτουργία του ασύνδετου;', o:['Δείχνει ότι ο πατέρας μιλά βιαστικά επειδή θυμώνει','Συσσωρεύει επαινετικούς χαρακτηρισμούς, σαν καμάρι που λέγεται απνευστί','Δίνει επίσημο ύφος','Δείχνει αμφιβολία του πατέρα'], a:1, e:'Η ασύνδετη συσσώρευση αποδίδει την περηφάνια του πατέρα με τη ζωντάνια του προφορικού λόγου.', th:'syntaxi', i:'AS3' },
+  { t:'multi', q:'Επίλεξε τις λέξεις ή φράσεις του <b>λαϊκού, προφορικού</b> λεξιλογίου.', o:['ξεφτέρι','απολυτήριο Μέσης Εκπαίδευσης','χωθεί στις μουτζούρες','διαπρέψει','το έπαιζε κιόλας αφεντικό','σχολαστικά'], a:[0,2,4], e:'Λαϊκά: ξεφτέρι, χωθεί στις μουτζούρες, το έπαιζε αφεντικό. Τα άλλα είναι πιο επίσημα ή λόγια.', th:'lexi', i:'LE1' },
+  { t:'mc', q:'«για να μη βάλει στο σπίτι την λέξη μητριά»: τι δείχνει η επιλογή της λέξης αντί για το πρόσωπο;', o:['Ότι ο πατέρας δεν ήθελε να ξαναπαντρευτεί επειδή ήταν φτωχός','Πόσο ήθελε να προστατέψει το παιδί, ακόμη και από το βάρος της λέξης','Ότι η Πηγή είχε κακή σχέση με κάποια μητριά','Ότι ο αφηγητής ειρωνεύεται τον πατέρα'], a:1, e:'Η λέξη στη θέση του προσώπου φανερώνει την τρυφερή, προστατευτική στάση του πατέρα.', th:'lexi', i:'LE2' }
+ ] }
+];
+
+
+let curSet = 0;
+const CSUM = {
+ af:'Ο παντογνώστης αφηγητής μάς αποκαλύπτει την κρυφή αιτία της απόφασης. Στο τέλος, βλέποντας από τη μεριά του πατέρα, μας δείχνει τον αντίκτυπό της.',
+ an:'Οι αντιθέσεις βάζουν δίπλα δίπλα το «πριν» και το «μετά» της Πηγής· κάνουν την απόφαση ορατή αλλαγή ταυτότητας.',
+ ei:'Οι εικόνες δείχνουν, χωρίς να το λένε, τη μεταμόρφωση της Πηγής και το κλειστό περιβάλλον του νησιού.',
+ as:'Τα ασύνδετα δίνουν ρυθμό: ενθουσιασμό, βιασύνη, μονοτονία ή χαρά, ανάλογα με το σημείο.',
+ le:'Το λαϊκό, τρυφερό λεξιλόγιο φέρνει κοντά τον κόσμο του συνεργείου και τη σχέση πατέρα και κόρης.',
+ xr:'Οι χρόνοι εξηγούν το βάρος της απόφασης (αναδρομή) και την τρυφερή ματιά του πατέρα (παρατατικός).',
+ sy:'Όλοι οι δείκτες μαζί: τι αποφασίζει η Πηγή, γιατί, και τι σημαίνει αυτό για εκείνη και τον πατέρα της.'
+};
+const KCOL = { af:'var(--k-af)', an:'var(--k-an)', ei:'var(--k-ei)', as:'var(--k-as)', le:'var(--k-le)', xr:'var(--k-xr)', sy:'var(--k-sy)' };
+const LCATS = ICATS.filter(c=>c.id!=='sy').map(c=>c.id);
+const catOn = new Set(['af']);
+let activeInd = null;
+
+const $ = id => document.getElementById(id);
+const card = id => CARDS.find(c => c.id === id);
+const qf = s => String(s).replace(/«([^»]+)»/g,'<q>$1</q>');
+const spS = sp => typeof sp === 'string' ? sp : sp.s;
+const isMob = () => window.matchMedia('(max-width:860px)').matches;
+
+// — κείμενο με δείκτες —
+function renderTx(){
+  const act = activeInd ? IND.find(i=>i.id===activeInd) : null;
+  $('tx').innerHTML = PARAS.map(p=>{
+    const n = p.length, cls = Array.from({length:n},()=>[]), sup = {};
+    IND.forEach(ind=>{
+      if(ind.cat==='sy' || !catOn.has(ind.cat)) return;
+      ind.sp.forEach(sp=>{ const s = spS(sp), k = p.indexOf(s); if(k<0) return; for(let j=k;j<k+s.length;j++) if(!cls[j].includes('k-'+ind.cat)) cls[j].push('k-'+ind.cat); });
+    });
+    if(act) act.sp.forEach(sp=>{ const s = spS(sp), k = p.indexOf(s); if(k<0) return; for(let j=k;j<k+s.length;j++) cls[j].push('mk'); if(sp.b && !sup[k]) sup[k] = sp.b; });
+    let h = '', i = 0;
+    while(i<n){
+      const key = cls[i].join(' '); let j = i;
+      while(j<n && cls[j].join(' ')===key && (j===i || !sup[j])) j++;
+      const txt = (sup[i]?'<sup class="pole">'+sup[i]+'</sup>':'') + p.slice(i,j);
+      h += key ? '<span class="'+key+'">'+txt+'</span>' : txt;
+      i = j;
+    }
+    return '<p>'+h+'</p>';
+  }).join('');
+}
+function renderLegend(){
+  $('ilegend').innerHTML = '<button class="lg'+(catOn.size===LCATS.length?' on':'')+'" data-icat="all">Όλοι</button>'+
+    ICATS.filter(c=>c.id!=='sy').map(c=>'<button class="lg'+(catOn.has(c.id)?' on':'')+'" data-icat="'+c.id+'"><i style="background:'+KCOL[c.id]+'"></i>'+c.n+'</button>').join('');
+}
+function indHTML(ind){
+  let q;
+  if(ind.cat==='an'){
+    const A = ind.sp.filter(s=>s.b==='α').map(s=>'«'+s.s+'»').join(' · '), B = ind.sp.filter(s=>s.b==='β').map(s=>'«'+s.s+'»').join(' · ');
+    q = '<div class="poles"><div><b>α</b>'+qf(A)+'</div><div><b>β</b>'+qf(B)+'</div></div><div class="an"><p><b>Λειτουργία.</b> '+qf(ind.a)+'</p></div>';
+  } else {
+    q = '<div class="qs">'+qf(ind.sp.map(s=>'«'+spS(s)+'»').join(' · '))+'</div><div class="an">'+qf(ind.a)+'</div>';
+  }
+  const c = card(ind.th);
+  return '<div class="ind'+(ind.id===activeInd?' on':'')+'" id="ind-'+ind.id+'" data-ind="'+ind.id+'" role="button" tabindex="0" style="--kc:'+KCOL[ind.cat]+'">'+
+    '<h4><span>'+ind.t+'</span><small>'+(ind.id===activeInd?'● στο κείμενο':'δείξε στο κείμενο')+'</small></h4>'+q+
+    (c?'<div class="ind-th"><button class="chip" data-card="'+c.id+'">#'+c.tag+'</button></div>':'')+'</div>';
+}
+function renderCom(){
+  $('com').innerHTML = ICATS.filter(c=>c.id==='sy' || catOn.has(c.id)).map(c=>
+    '<section class="com-sec"><h3><i style="background:'+KCOL[c.id]+'"></i>'+c.n+'</h3><p class="com-sum">'+CSUM[c.id]+'</p>'+
+    IND.filter(i=>i.cat===c.id).map(indHTML).join('')+'</section>').join('');
+}
+function renderRead(){ renderLegend(); renderTx(); renderCom(); }
+function toggleCat(v){
+  catOn.clear();
+  if(v==='all') LCATS.forEach(c=>catOn.add(c)); else catOn.add(v);
+  if(activeInd){ const a = IND.find(i=>i.id===activeInd); if(a.cat!=='sy' && !catOn.has(a.cat)) activeInd = null; }
+  renderRead();
+}
+function selectInd(id, force){
+  activeInd = (!force && activeInd===id) ? null : id;
+  const a = IND.find(i=>i.id===id);
+  if(a.cat!=='sy'){ catOn.clear(); catOn.add(a.cat); }
+  renderRead();
+  if(!activeInd){ $('back-com').classList.remove('show'); return; }
+  const m = document.querySelector('#tx .mk');
+  if(m){
+    if(isMob()){ m.scrollIntoView({block:'center',behavior:'smooth'}); $('back-com').classList.add('show'); }
+    else { const box = $('tx'); box.scrollTop = Math.max(0, m.offsetTop - box.offsetTop - 40); }
+  }
+}
+function backToCom(){
+  $('back-com').classList.remove('show');
+  const el = $('ind-'+activeInd); if(el) el.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function openInd(id){ go('text'); selectInd(id, true); if(!isMob()){ const el = $('ind-'+id); if(el) el.scrollIntoView({block:'center'}); } }
+
+// — θεωρία —
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function renderIndex(){
+  const q = norm($('th-search').value.trim()), groups = {}, order = [];
+  CARDS.forEach(c=>{ if(q && norm(c.title+' '+c.tag+' '+c.lead+' '+JSON.stringify(c.blocks)).indexOf(q)<0) return; if(!groups[c.group]){groups[c.group]=[];order.push(c.group);} groups[c.group].push(c); });
+  $('th-groups').innerHTML = order.length ? order.map(g=>'<div class="th-group"><h2>'+g+'</h2><div class="th-grid">'+groups[g].map(c=>'<button class="th-tile" data-card="'+c.id+'"><span>'+c.title+'</span><small>#'+c.tag+'</small></button>').join('')+'</div></div>').join('') : '<p style="color:var(--text-dim)">Δεν βρέθηκε κάρτα.</p>';
+}
+function renderCard(c){
+  const i = CARDS.indexOf(c), prev = CARDS[i-1], next = CARDS[i+1];
+  let h = '<button class="th-back" data-card="">← Όλες οι κάρτες</button><article class="th-card"><div class="th-kicker"><span>'+c.group+'</span><span class="tg">#'+c.tag+'</span></div><h1>'+c.title+'</h1><div class="th-lead">'+c.lead+'</div>';
+  c.blocks.forEach(b=>{
+    h += '<section class="th-block"><h3>'+b.h+'</h3>';
+    if(b.note) h += '<div class="th-note">'+b.note+'</div>';
+    if(b.items) h += b.items.map(it=>'<div class="th-item">'+it.t+'</div>').join('');
+    if(b.table) h += '<table class="th-table"><thead><tr>'+b.table.head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+b.table.rows.map(r=>'<tr>'+r.map(x=>'<td>'+qf(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+    h += '</section>';
+  });
+  const inds = IND.filter(x=>x.th===c.id);
+  if(inds.length) h += '<div class="th-in"><b>Δες στο κείμενο</b>'+inds.map(x=>'<button class="chip" data-ind="'+x.id+'">'+x.t+'</button>').join('')+'</div>';
+  if(c.id==='metasx') h += '<div class="th-in"><b>Εφαρμογή</b><button class="chip" data-go="father">Ο πατέρας αφηγείται</button></div>';
+  h += '</article><div class="th-nav">'+(prev?'<button class="nav-btn" data-card="'+prev.id+'">← '+prev.title+'</button>':'<span></span>')+(next?'<button class="nav-btn" data-card="'+next.id+'">'+next.title+' →</button>':'<span></span>')+'</div>';
+  return h;
+}
+function openTheory(id){
+  const c = id && card(id);
+  $('th-index').style.display = c ? 'none' : '';
+  $('th-card').style.display = c ? '' : 'none';
+  if(c) $('th-card').innerHTML = renderCard(c); else renderIndex();
+  go('theory', true);
+}
+
+function renderFather(){
+  const mk = t => t.replace(/\{([\d ]+)\|([^}]+)\}/g,(m,n,w)=>'<span class="w '+n.trim().split(/\s+/).map(x=>'c'+x).join(' ')+'">'+w+'</span>');
+  $('fv').innerHTML = FATHER.map(p=>'<p>'+mk(p)+'</p>').join('');
+  renderHL();
+}
+function renderHL(){
+  $('fv').className = 'fv '+[...hlOn].map(n=>'hl'+n).join(' ');
+  $('legend').innerHTML = '<button class="lg'+(hlOn.size===5?' on':'')+'" data-hl="all">Όλα</button>'+CATS.map(c=>'<button class="lg'+(hlOn.has(c.n)?' on':'')+'" data-hl="'+c.n+'"><i style="background:'+c.c+'"></i>'+c.t+'</button>').join('');
+  $('fnotes').innerHTML = CATS.map(c=>'<button class="note'+(hlOn.has(c.n)?' on':'')+'" data-hl="'+c.n+'"><b><i style="background:'+c.c+'"></i>'+c.t+'</b><span class="ex">'+c.ex+'</span>'+c.d+'</button>').join('') +
+    '<div class="concl"><b>Συμπέρασμα.</b> Το λεξιλόγιο φανερώνει ομοδιηγητικό αφηγητή με εσωτερική εστίαση: μιλά ο ίδιος ο πατέρας (α΄ πρόσωπο, προφορικός λόγος, λέξεις της δουλειάς του) και ξέρει μόνο όσα βλέπει και νιώθει (εικασίες, δικά του συναισθήματα). Γι’ αυτό η αιτία της απόφασης της Πηγής δεν λέγεται ποτέ.</div>'+
+    '<button class="chip" data-card="metasx" style="align-self:flex-start">#μετασχηματισμός: σύγκριση</button>';
+}
+function toggleHL(v){
+  if(v==='all'){ if(hlOn.size===5) hlOn.clear(); else [1,2,3,4,5].forEach(n=>hlOn.add(n)); }
+  else { const n=+v; if(hlOn.size===5){ hlOn.clear(); hlOn.add(n); } else if(hlOn.has(n)) hlOn.delete(n); else hlOn.add(n); }
+  renderHL();
+}
+
+
+// — ασκήσεις —
+const answered = {};
+function renderEx(){
+  $('ex-tabs').innerHTML = EX.map((s,i)=>'<button class="ex-tab'+(i===curSet?' on':'')+'" data-set="'+i+'">'+s.set+' · '+s.qs.length+'</button>').join('');
+  let base = 0; for(let k=0;k<curSet;k++) base += EX[k].qs.length;
+  $('ex-list').innerHTML = EX[curSet].qs.map((q,j)=>{
+    const key = curSet+'_'+j, opts = q.t==='tf' ? ['Σωστό','Λάθος'] : q.o;
+    return '<div class="q" id="q'+key+'"><div class="q-num"><span>Ερώτηση '+(base+j+1)+'</span><span>'+(q.t==='multi'?'πολλές σωστές':q.t==='tf'?'Σωστό / Λάθος':'μία σωστή')+'</span></div>'+
+      '<div class="q-text">'+q.q.replace(/«([^»]+)»/g,'<q>$1</q>')+'</div><div class="opts'+(q.t==='tf'?' tf':'')+'">'+
+      opts.map((o,k)=>'<button class="opt" data-key="'+key+'" data-k="'+k+'">'+o.replace(/«([^»]+)»/g,'<q>$1</q>')+'</button>').join('')+'</div>'+
+      '<button class="q-check" data-check="'+key+'" disabled>Έλεγχος</button><div class="fb-wrap"></div></div>';
+  }).join('');
+  Object.keys(answered).forEach(k=>{ if(+k.split('_')[0]===curSet) restore(k); });
+  renderScore();
+}
+const qOf = key => { const [s,j] = key.split('_').map(Number); return EX[s].qs[j]; };
+const isRight = key => { const q = qOf(key), good = Array.isArray(q.a)?q.a:[q.a], sel = answered[key]; return sel.length===good.length && sel.every(k=>good.includes(k)); };
+function renderScore(){
+  const keys = Object.keys(answered), total = EX.reduce((n,s)=>n+s.qs.length,0);
+  $('score').textContent = keys.length ? 'Απαντήθηκαν '+keys.length+' από '+total+' · σωστές '+keys.filter(isRight).length : '';
+}
+function pick(key,k){
+  if(answered[key]) return;
+  const q = qOf(key), box = $('q'+key);
+  box.querySelectorAll('.opt').forEach(b=>{ if(q.t==='multi'){ if(+b.dataset.k===k) b.classList.toggle('sel'); } else b.classList.toggle('sel', +b.dataset.k===k); });
+  box.querySelector('.q-check').disabled = !box.querySelector('.opt.sel');
+}
+function check(key){ answered[key] = [...$('q'+key).querySelectorAll('.opt.sel')].map(b=>+b.dataset.k); restore(key); renderScore(); }
+function restore(key){
+  const q = qOf(key), box = $('q'+key), sel = answered[key], good = Array.isArray(q.a)?q.a:[q.a];
+  box.querySelectorAll('.opt').forEach(b=>{ const k=+b.dataset.k; b.classList.remove('sel'); if(good.includes(k)) b.classList.add('ok'); else if(sel.includes(k)) b.classList.add('bad'); });
+  box.querySelector('.q-check').style.display = 'none';
+  box.querySelector('.fb-wrap').innerHTML = '<div class="fb"><b>'+(isRight(key)?'✓ Σωστά.':'✗ Όχι ακριβώς.')+'</b> '+q.e.replace(/«([^»]+)»/g,'<q>$1</q>')+'</div><div class="q-links">'+
+    (q.th?'<button class="chip" data-card="'+q.th+'">#'+card(q.th).tag+'</button>':'')+(q.i?'<button class="chip" data-ind="'+q.i+'">Στο κείμενο: '+IND.find(x=>x.id===q.i).t+'</button>':'')+(q.f?'<button class="chip" data-go="father">Ο πατέρας αφηγείται</button>':'')+'</div>';
+}
+
+
+// — πλοήγηση —
+function go(pg, keep){
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active', x.id==='page-'+pg));
+  ['home','text','father','theory','ex'].forEach(k=>{ const a=$('sb-'+k), b=$('bb-'+k); if(a) a.classList.toggle('active',k===pg); if(b) b.classList.toggle('active',k===pg); });
+  if(pg==='theory' && !keep){ $('th-index').style.display=''; $('th-card').style.display='none'; renderIndex(); }
+  if(pg==='ex') renderEx();
+  window.scrollTo(0,0);
+}
+function toggleTheme(){
+  const n = document.documentElement.getAttribute('data-theme')==='night';
+  if(n) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme','night');
+  $('theme-tx').textContent = n ? 'Σκούρο θέμα' : 'Φωτεινό θέμα';
+  try{ localStorage.setItem('kar_theme', n?'':'night'); }catch(e){}
+}
+
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button,[data-ind]'); if(!t) return;
+  const d = t.dataset;
+  if(d.icat) return toggleCat(d.icat);
+  if(d.hl) return toggleHL(d.hl);
+  if(d.card != null) return openTheory(d.card || null);
+  if(d.ind){ if(t.classList.contains('ind')) return selectInd(d.ind); return openInd(d.ind); }
+  if(d.go) return go(d.go);
+  if(d.set != null){ curSet = +d.set; return renderEx(); }
+  if(d.key) return pick(d.key, +d.k);
+  if(d.check) return check(d.check);
+  if(t.id==='ex-reset'){ Object.keys(answered).forEach(k=>delete answered[k]); renderEx(); window.scrollTo(0,0); return; }
+  if(t.id==='theme-btn') return toggleTheme();
+  if(t.id==='back-com') return backToCom();
+});
+document.addEventListener('keydown', e=>{
+  const el = e.target.closest && e.target.closest('.ind');
+  if(el && e.target===el && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); selectInd(el.dataset.ind); }
+});
+$('th-search').addEventListener('input', renderIndex);
+try{ if(localStorage.getItem('kar_theme')==='night') toggleTheme(); }catch(e){}
+renderRead(); renderFather(); renderIndex(); go('home');
+}
+</script>
+</body>
+</html>

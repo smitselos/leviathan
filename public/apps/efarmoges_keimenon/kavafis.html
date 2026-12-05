@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Κ. Π. Καβάφης · Ποιήματα</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf9f5;--bg2:#ffffff;--bg3:#f0eee6;--sb-bg:#f3f1ea;
+  --border:#e3e0d6;--border-2:#d1cec2;
+  --gold:#c15f3c;--gold-light:#a24b2e;--gold-dim:#d9a58c;
+  --text:#1f1e1b;--text-2:#3d3d3a;--text-dim:#6f6d66;
+  --tag:#3d6f8c;
+  --hover:rgba(31,30,27,.055);--sel:rgba(193,95,60,.10);
+  --ok:#2f6b3a;--ok-bg:#e8f1e8;--ok-bd:#7fb187;
+  --err:#a3362a;--err-bg:#fbecea;--err-bd:#e09a8f;
+  --shadow:rgba(31,30,27,.08);
+  --sb-w:272px;
+  --sans:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'EB Garamond',Georgia,serif;
+}
+[data-theme="night"]{
+  --bg:#262624;--bg2:#30302e;--bg3:#2b2a27;--sb-bg:#1f1e1d;
+  --border:#3d3c38;--border-2:#4d4b46;
+  --gold:#d97757;--gold-light:#ec9c7f;--gold-dim:#9a5a43;
+  --text:#f5f3ec;--text-2:#c9c6bc;--text-dim:#a19f96;
+  --tag:#8fbcd4;
+  --hover:rgba(255,255,255,.06);--sel:rgba(217,119,87,.16);
+  --ok:#93d3a0;--ok-bg:rgba(110,180,120,.14);--ok-bd:#4f8a5a;
+  --err:#f0a596;--err-bg:rgba(200,80,60,.15);--err-bd:#a5574a;
+  --shadow:rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+::selection{background:var(--sel)}
+button{font-family:inherit}
+
+/* — πλαϊνή μπάρα — */
+.sb{position:fixed;top:0;left:0;bottom:0;width:var(--sb-w);background:var(--sb-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:50;transition:width .2s}
+.sb-brand{display:flex;align-items:center;gap:.7rem;padding:1rem 1rem .8rem}
+.sb-logo{width:32px;height:32px;border-radius:8px;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font:600 1.1rem var(--serif);flex-shrink:0}
+.sb-name{font:500 1.15rem/1.15 var(--serif)}
+.sb-name small{display:block;font:.75rem var(--sans);color:var(--text-dim)}
+.sb-collapse{margin-left:auto;border:0;background:none;color:var(--text-dim);cursor:pointer;padding:.3rem;border-radius:6px}
+.sb-collapse:hover{background:var(--hover)}
+.sb-item{display:flex;align-items:center;gap:.7rem;width:calc(100% - 1rem);margin:.1rem .5rem;padding:.55rem .7rem;border:0;border-radius:8px;background:none;color:var(--text);font:500 .95rem var(--sans);cursor:pointer;text-align:left}
+.sb-item:hover{background:var(--hover)}
+.sb-item.active{background:var(--sel);color:var(--gold)}
+.sb-item svg,.bb-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sb-label{font:600 .72rem var(--sans);color:var(--text-dim);padding:1rem 1.2rem .3rem;text-transform:uppercase;letter-spacing:.04em}
+.sb-foot{margin-top:auto;border-top:1px solid var(--border);padding:.5rem 0}
+.sb-scrim{display:none}
+body.sb-collapsed .sb{width:60px}
+body.sb-collapsed .sb .sb-tx,body.sb-collapsed .sb .sb-name,body.sb-collapsed .sb .sb-label{display:none}
+body.sb-collapsed .sb-brand{flex-direction:column;padding:.8rem .5rem}
+body.sb-collapsed .sb-collapse{margin:0}
+main{margin-left:var(--sb-w);min-height:100vh;transition:margin .2s}
+body.sb-collapsed main{margin-left:60px}
+
+/* — κάτω μπάρα κινητού — */
+.bb{display:none}
+@media (max-width:860px){
+  .sb{transform:translateX(-100%);transition:transform .25s;width:280px;box-shadow:none}
+  body.drawer-open .sb{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  body.drawer-open .sb-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:40}
+  .sb-collapse{display:none}
+  main,body.sb-collapsed main{margin-left:0;padding-bottom:70px}
+  .bb{display:flex;position:fixed;left:0;right:0;bottom:0;height:62px;background:var(--sb-bg);border-top:1px solid var(--border);z-index:45;padding-bottom:env(safe-area-inset-bottom)}
+  .bb-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;border:0;background:none;color:var(--text-dim);font:500 .7rem var(--sans);cursor:pointer}
+  .bb-btn.active{color:var(--gold)}
+}
+
+.page{display:none;max-width:1000px;margin:0 auto;padding:2rem 2rem 3rem}
+.page.active{display:block}
+@media (max-width:860px){.page{padding:1.1rem .8rem 2rem}}
+
+/* — αρχική — */
+.hero{text-align:center;padding:2.5rem 0 1.5rem}
+.hero .kick{font:600 .78rem var(--sans);color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font:500 3rem/1.1 var(--serif);margin:.4rem 0}
+.hero p{font:1.15rem/1.6 var(--serif);color:var(--text-2);max-width:620px;margin:0 auto}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.8rem;margin-top:1.8rem}
+.home-card{text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.2rem;cursor:pointer;box-shadow:0 1px 4px var(--shadow);transition:transform .15s,border-color .15s}
+.home-card:hover{transform:translateY(-2px);border-color:var(--gold-dim)}
+.home-card b{display:block;font:500 1.3rem var(--serif);margin-bottom:.25rem}
+.home-card span{font:.92rem/1.45 var(--sans);color:var(--text-dim)}
+.intro{margin-top:2rem;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.4rem;font:1.08rem/1.65 var(--serif);color:var(--text-2)}
+.intro h2{font:500 1.35rem var(--serif);color:var(--text);margin-bottom:.4rem}
+
+/* — κείμενο — */
+.p-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.p-head h1{font:500 1.9rem var(--serif)}
+.p-head small{font:.85rem var(--sans);color:var(--text-dim)}
+.modes{display:flex;gap:.3rem;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:.3rem;margin-bottom:1rem;overflow-x:auto}
+.mode-btn{flex:1;white-space:nowrap;border:0;background:none;border-radius:9px;padding:.55rem .8rem;font:600 .9rem var(--sans);color:var(--text-dim);cursor:pointer}
+.mode-btn.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px var(--shadow)}
+.ptable{width:100%;border-collapse:separate;border-spacing:0;background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.ptable thead th{background:var(--bg3);font:600 .78rem var(--sans);color:var(--text-dim);text-align:left;padding:.7rem 1.1rem;border-bottom:1px solid var(--border)}
+.ptable td{vertical-align:top;padding:1.1rem 1.2rem;border-bottom:1px solid var(--border)}
+.ptable tr:last-child td{border-bottom:0}
+.td-poem{width:46%;border-right:1px solid var(--border)}
+.verse{display:flex;gap:.7rem;font:1.2rem/1.75 var(--serif)}
+.verse .n{width:1.6rem;flex-shrink:0;text-align:right;font:.72rem/2.6 var(--sans);color:var(--text-dim)}
+.seg-ref{font:600 .72rem var(--sans);color:var(--gold);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.04em}
+.td-com{font:1.08rem/1.7 var(--serif);color:var(--text-2)}
+.td-com p{margin-bottom:.55rem}
+.td-com p:last-child{margin-bottom:0}
+.td-com q{quotes:'«' '»';color:var(--gold-light);font-style:italic}
+.gt{border:0;background:none;padding:0;color:var(--tag);font:inherit;font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.gt:hover{opacity:.8}
+.seg-hide{display:none!important}
+body.seg-full tr.stz-end td{border-bottom:3px double var(--border-2)}
+.seg-bar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:1rem}
+.nav-btn{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:9px;padding:.55rem 1rem;font:500 .9rem var(--sans);cursor:pointer}
+.nav-btn:disabled{opacity:.4;cursor:default}
+.seg-mid{text-align:center;font:.85rem var(--sans);color:var(--text-dim)}
+.dots{display:flex;gap:.3rem;justify-content:center;margin-top:.35rem;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;border:0;background:var(--border-2);cursor:pointer;padding:0}
+.dot.on{background:var(--gold)}
+.seg-swipe{display:none;font:.75rem var(--sans);color:var(--text-dim)}
+.seg-all{display:block;margin:.8rem auto 0;border:1px solid var(--border);background:var(--bg2);border-radius:999px;padding:.45rem 1rem;font:500 .88rem var(--sans);color:var(--text);cursor:pointer}
+body.seg-full .seg-bar{display:none}
+.seg-in-l{animation:inl .22s ease}.seg-in-r{animation:inr .22s ease}
+@keyframes inl{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes inr{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@media (pointer:coarse){.seg-bar .nav-btn{display:none}.seg-swipe{display:block}.seg-bar{justify-content:center}}
+@media (max-width:860px){
+  .ptable,.ptable tbody,.ptable tr,.ptable td{display:block;width:100%}
+  .ptable thead{display:none}
+  .td-poem{border-right:0;border-bottom:1px dashed var(--border)!important;background:var(--bg3)}
+  .verse{font-size:1.12rem}
+  .p-head h1{font-size:1.5rem}
+}
+
+/* — θεωρία — */
+.th-head h1{font:500 1.9rem var(--serif)}
+.th-head p{font:1.02rem/1.55 var(--serif);color:var(--text-dim);margin:.3rem 0 1rem}
+.th-search{width:100%;max-width:420px;padding:.6rem .9rem;border:1px solid var(--border);border-radius:10px;background:var(--bg2);color:var(--text);font:1rem var(--sans);outline:none;margin-bottom:1.2rem}
+.th-search:focus{border-color:var(--gold-dim);box-shadow:0 0 0 3px var(--sel)}
+.th-group{margin-bottom:1.4rem}
+.th-group h2{font:600 .8rem var(--sans);color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.5rem}
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.55rem}
+.th-tile{display:flex;justify-content:space-between;gap:.5rem;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:.8rem .95rem;font:1.08rem var(--serif);color:var(--text);cursor:pointer}
+.th-tile:hover{border-color:var(--gold-dim);background:var(--bg3)}
+.th-tile small{font:600 .72rem var(--sans);color:var(--tag);white-space:nowrap}
+.th-back{background:none;border:0;color:var(--text-dim);font:500 .9rem var(--sans);cursor:pointer;padding:.2rem 0;margin-bottom:.7rem}
+.th-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.6rem 1.8rem 1.4rem;box-shadow:0 2px 12px var(--shadow)}
+.th-kicker{font:600 .76rem var(--sans);color:var(--text-dim);display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.th-kicker .tg{color:var(--tag)}
+.th-card h1{font:500 1.75rem var(--serif);margin:.35rem 0 .6rem}
+.th-lead{font:1.12rem/1.6 var(--serif);color:var(--text-2);border-left:3px solid var(--gold);padding-left:.9rem;margin-bottom:.4rem}
+.th-block{margin-top:1.1rem;overflow-x:auto}
+.th-block h3{font:600 .82rem var(--sans);color:var(--gold);margin-bottom:.45rem}
+.th-item{padding:.45rem 0;border-bottom:1px dashed var(--border);font:1.04rem/1.55 var(--serif)}
+.th-item:last-child{border-bottom:0}
+.th-ex{font-style:italic;color:var(--gold-light);margin:.2rem 0 0 .9rem}
+.th-ex::before{content:'▸ ';font-style:normal;color:var(--gold-dim);font-size:.8em}
+.th-note{background:var(--bg3);border-radius:10px;padding:.65rem .9rem;font:1rem/1.55 var(--serif);color:var(--text-2)}
+.th-table{width:100%;border-collapse:collapse;font:1rem/1.45 var(--serif)}
+.th-table th{font:600 .74rem var(--sans);color:var(--text-dim);text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--border-2)}
+.th-table td{padding:.45rem .5rem;border-bottom:1px solid var(--border);vertical-align:top}
+.th-table td:first-child{font-weight:600;width:32%}
+.th-table td:last-child{font-style:italic;color:var(--gold-light)}
+.th-table td .v{font:600 .72rem var(--sans);color:var(--text-dim);font-style:normal;margin-left:.3rem}
+.th-in{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font:.9rem var(--sans)}
+.th-in b{color:var(--gold);margin-right:.3rem}
+.chip{background:var(--sel);border:1px solid transparent;border-radius:999px;padding:.3rem .75rem;font:500 .9rem var(--sans);color:var(--tag);cursor:pointer}
+.chip:hover{border-color:var(--gold-dim)}
+.th-nav{display:flex;justify-content:space-between;gap:.6rem;margin-top:1rem}
+.th-nav .nav-btn{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:860px){.th-card{padding:1.1rem 1rem}.th-card h1{font-size:1.45rem}.th-table td:first-child{width:auto}}
+
+/* — ασκήσεις — */
+.ex-head h1{font:500 1.9rem var(--serif)}
+.ex-head p{font:1.02rem/1.55 var(--serif);color:var(--text-dim);margin:.3rem 0 1rem}
+.ex-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.ex-tab{border:1px solid var(--border);background:var(--bg2);border-radius:999px;padding:.45rem .95rem;font:500 .9rem var(--sans);color:var(--text);cursor:pointer}
+.ex-tab.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.q{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.2rem;margin-bottom:.8rem}
+.q-num{font:600 .75rem var(--sans);color:var(--text-dim);display:flex;justify-content:space-between;gap:.5rem}
+.q-text{font:1.12rem/1.55 var(--serif);margin:.35rem 0 .7rem}
+.q-text q{quotes:'«' '»';font-style:italic;color:var(--gold-light)}
+.opts{display:flex;flex-direction:column;gap:.4rem}
+.opts.tf{flex-direction:row}
+.opt{text-align:left;border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:.6rem .85rem;font:1.02rem/1.4 var(--serif);color:var(--text);cursor:pointer}
+.opts.tf .opt{flex:1;text-align:center;font-family:var(--sans);font-weight:600}
+.opt:hover{border-color:var(--gold-dim)}
+.opt.sel{border-color:var(--gold);background:var(--sel)}
+.opt.ok{border-color:var(--ok-bd);background:var(--ok-bg);color:var(--ok)}
+.opt.bad{border-color:var(--err-bd);background:var(--err-bg);color:var(--err)}
+.q-check{margin-top:.6rem;border:0;background:var(--gold);color:#fff;border-radius:8px;padding:.45rem .9rem;font:600 .85rem var(--sans);cursor:pointer}
+.q-check:disabled{opacity:.4;cursor:default}
+.fb{margin-top:.6rem;font:1rem/1.5 var(--serif);color:var(--text-2);background:var(--bg3);border-radius:10px;padding:.6rem .85rem}
+.fb b{font-family:var(--sans)}
+.q-links{margin-top:.5rem;display:flex;gap:.4rem;flex-wrap:wrap}
+.ex-reset{border:1px solid var(--border);background:var(--bg2);border-radius:8px;padding:.45rem .9rem;font:500 .88rem var(--sans);color:var(--text);cursor:pointer}
+
+/* — αναδυόμενο καρτάκι — */
+#pop{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;background:rgba(20,20,19,.28);padding:1rem}
+#pop.open{display:flex}
+.pop-box{position:relative;width:100%;max-width:460px;max-height:85vh;overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.1rem 1.2rem 1rem;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.pop-x{position:absolute;top:.55rem;right:.6rem;border:0;background:none;color:var(--text-dim);font-size:1rem;cursor:pointer}
+.pop-tag{font:600 1.2rem var(--serif);color:var(--tag)}
+.pop-ref{font:.75rem var(--sans);color:var(--text-dim);margin-top:.1rem}
+.pop-verses{font:1.08rem/1.65 var(--serif);margin:.6rem 0;padding:.6rem .8rem;background:var(--bg3);border-radius:10px}
+.pop-note{font:1rem/1.5 var(--serif);color:var(--text-2);margin:.4rem 0 .8rem}
+.pop-go{border:0;background:var(--gold);color:#fff;border-radius:9px;padding:.45rem .9rem;font:600 .85rem var(--sans);cursor:pointer}
+@media (max-width:860px){#pop{align-items:flex-end;padding:0}.pop-box{max-width:none;border-radius:16px 16px 0 0;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}}
+footer{text-align:center;font:.78rem var(--sans);color:var(--text-dim);padding:1.5rem 0 .5rem}
+
+.p-intro{font:1.02rem/1.55 var(--serif);color:var(--text-dim);margin:-.4rem 0 1rem;max-width:820px}
+.sb-poem .sb-tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-tab.sub{font-size:.85rem;padding:.35rem .8rem}
+.ex-tab.sub.on{background:var(--sel);color:var(--gold);border-color:var(--gold-dim)}
+.th-in + .th-in{border-top:0;margin-top:.3rem;padding-top:0}
+
+/* — ποίημα χωρίς σχόλια, κάρτα με πάτημα — */
+.p-hint{display:flex;align-items:center;gap:.5rem;font:.9rem var(--sans);color:var(--text-dim);margin-bottom:.8rem}
+.p-hint .seg-mark{position:static;opacity:1}
+.poem-view{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1rem 1.3rem .6rem;max-width:760px;box-shadow:0 1px 4px var(--shadow)}
+.pseg{position:relative;border-radius:10px;padding:.2rem 2.4rem .2rem .2rem;cursor:pointer;transition:background .15s;outline:none}
+.pseg + .pseg{margin-top:.15rem}
+.pseg:hover,.pseg:focus-visible{background:var(--hover)}
+.pseg.cur{background:var(--sel)}
+.pseg.stz-end{margin-bottom:1.2rem}
+.pseg:last-child{margin-bottom:0}
+.seg-mark{position:absolute;right:.45rem;top:.45rem;width:1.55rem;height:1.55rem;border-radius:50%;background:var(--sel);color:var(--tag);font:700 .82rem/1.55rem var(--sans);text-align:center;opacity:.75;flex-shrink:0}
+.pseg:hover .seg-mark,.pseg.cur .seg-mark{opacity:1;background:var(--gold);color:#fff}
+.pop-box{max-width:560px}
+.pop-ref{font:600 .78rem var(--sans);color:var(--gold);text-transform:uppercase;letter-spacing:.04em;padding-right:1.5rem}
+.pop-modes{display:flex;gap:.25rem;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.25rem;margin:.2rem 0 .7rem;overflow-x:auto}
+.pop-mode{flex:1;white-space:nowrap;border:0;background:none;border-radius:7px;padding:.45rem .6rem;font:600 .84rem var(--sans);color:var(--text-dim);cursor:pointer}
+.pop-mode.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px var(--shadow)}
+.pop-com{font:1.06rem/1.65 var(--serif);color:var(--text-2)}
+.pop-com p{margin-bottom:.5rem}
+.pop-com q{quotes:'«' '»';color:var(--gold-light);font-style:italic}
+.pop-tags{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--border);font:600 .78rem var(--sans);color:var(--text-dim)}
+.pop-tags .lbl{margin-right:.2rem;text-transform:uppercase;letter-spacing:.04em}
+.chip.on{background:var(--gold);color:#fff}
+.pop-th{margin-top:.6rem;background:var(--bg3);border-left:3px solid var(--gold);border-radius:10px;padding:.7rem .9rem}
+.pop-th .pop-tag{font-size:1.05rem}
+.pop-th .pop-note{margin:.3rem 0 .6rem}
+.pop-nav{display:flex;justify-content:space-between;gap:.5rem;margin-top:.9rem}
+.pop-nav .nav-btn{padding:.45rem .8rem;font-size:.85rem}
+@media (max-width:860px){.poem-view{padding:1rem .5rem 1rem .2rem}.pseg{padding-right:2.2rem}}
+
+/* — εκτύπωση: παράθυρο ρυθμίσεων — */
+.print-btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:9px;padding:.45rem .85rem;font:500 .88rem var(--sans);cursor:pointer}
+.print-btn:hover{border-color:var(--gold-dim)}
+.print-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pop-box.pm{padding:0;max-width:520px}
+.pm-hdr{position:sticky;top:0;z-index:2;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;border-bottom:1px solid var(--border)}
+.pm-hdr h2{font:500 1.3rem var(--serif)}
+.pm-hdr .pop-x{position:static}
+.pm-sec{padding:.9rem 1.2rem;border-bottom:1px solid var(--border)}
+.pm-sec h3{font:600 .78rem var(--sans);color:var(--gold);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.65rem}
+.pm-lbl{display:block;font:600 .72rem var(--sans);color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.25rem}
+.pm-in{width:100%;padding:.5rem .65rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:.92rem var(--sans);outline:none}
+.pm-in:focus{border-color:var(--gold-dim);box-shadow:0 0 0 3px var(--sel)}
+textarea.pm-in{min-height:56px;resize:vertical}
+.pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.pm-f{margin-bottom:.6rem}
+.pm-f:last-child{margin-bottom:0}
+.pm-row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.35rem 0;font:500 .92rem var(--sans);cursor:pointer}
+.pm-row small{display:block;font:.78rem var(--sans);color:var(--text-dim)}
+.pm-sw{position:relative;width:42px;height:24px;flex-shrink:0}
+.pm-sw input{opacity:0;width:0;height:0}
+.pm-sw span{position:absolute;inset:0;background:var(--border-2);border-radius:24px;transition:.25s}
+.pm-sw span::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.25s}
+.pm-sw input:checked + span{background:var(--gold)}
+.pm-sw input:checked + span::before{transform:translateX(18px)}
+.pr-poems{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem}
+.pm-foot{position:sticky;bottom:0;background:var(--bg2);display:flex;gap:.5rem;padding:.8rem 1.2rem;border-top:1px solid var(--border)}
+.pm-foot button{flex:1;padding:.65rem;border-radius:9px;font:600 .92rem var(--sans);cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text)}
+.pm-foot .go{background:var(--gold);border-color:var(--gold);color:#fff}
+.pm-foot .go:disabled{opacity:.4;cursor:default}
+@media (max-width:860px){.pop-box.pm{max-height:92vh}}
+
+/* — εκτύπωση: έντυπο (τιμές από τις ρυθμίσεις μέσω μεταβλητών) — */
+#print-area{display:none}
+@media print{
+  html,body{background:#fff!important;color:#000!important}
+  body > *:not(#print-area){display:none!important}
+  #print-area{display:block;font-family:var(--pf);font-size:var(--ps);line-height:var(--plh);color:#000}
+  #print-area *{color:inherit}
+  .pa-sec{break-before:page}
+  .pa-sec:first-of-type{break-before:auto}
+  .pa-hdr{width:100%;border-collapse:collapse;margin-bottom:.4em}
+  .pa-hdr td{padding:2px 0;vertical-align:top}
+  .pa-hr{border:0;border-top:1.5px solid #333;margin-bottom:.9em}
+  .pa-title{text-align:center;font-size:1.25em;font-weight:bold;text-transform:uppercase;letter-spacing:2px;margin-bottom:.4em}
+  .pa-instr{text-align:justify;margin-bottom:.3em}
+  .pa-score{font-style:italic;color:#444!important;margin-bottom:.8em}
+  .pa-kick{font-size:.68em;text-transform:uppercase;letter-spacing:.06em;color:#555!important}
+  .pa-h1{font-size:1.45em;line-height:1.2;margin:.1em 0 .45em}
+  .pa-h2{font-size:1.06em;font-weight:bold;margin:.8em 0 .4em;border-bottom:1px solid #999;padding-bottom:.1em;break-after:avoid}
+  .pa-intro{font-style:italic;font-size:.9em;line-height:1.35;color:#333!important;margin-bottom:.6em}
+  .pa-v{display:flex;gap:.8em;break-inside:avoid;line-height:calc(var(--plh) * .8)}
+  .pa-v .n{width:1.9em;text-align:right;font-size:.65em;color:#666!important;flex-shrink:0;padding-top:.45em}
+  .pa-gap{height:.55em}
+  .pa-q{break-inside:avoid;margin-bottom:var(--pq)}
+  .pa-q .no{font-weight:bold;margin-right:.3em}
+  .pa-q .qk{font-style:italic;font-size:.8em;color:#555!important}
+  #print-area q{quotes:'«' '»';font-style:italic}
+  .pa-opts{display:flex;flex-direction:column;gap:var(--po);margin:.3em 0 0 1.4em}
+  .pa-o{display:flex;gap:.45em}
+  .pa-o .k{font-weight:bold;white-space:nowrap}
+  .pa-tf{display:flex;gap:2.5em;margin:.3em 0 0 1.4em}
+  .pa-card{break-inside:avoid;border:1px solid #bbb;border-radius:6px;padding:.5em .7em;margin-bottom:var(--pq);font-size:.92em}
+  .pa-card h3{font-size:1.12em;margin-bottom:.15em}
+  .pa-card h3 small{font-size:.65em;font-weight:bold;color:#555!important;margin-left:.4em}
+  .pa-card .ld{margin-bottom:.3em}
+  .pa-card h4{font-size:.75em;text-transform:uppercase;letter-spacing:.04em;color:#444!important;margin:.45em 0 .15em}
+  .pa-card table{width:100%;border-collapse:collapse;font-size:.95em}
+  .pa-card th{font-size:.75em;text-align:left;border-bottom:1px solid #888;padding:.1em .3em}
+  .pa-card td{border-bottom:1px solid #ddd;padding:.15em .3em;vertical-align:top}
+  .pa-card td:first-child{font-weight:bold;width:36%}
+  .pa-card .v{font-size:.7em;color:#666!important;margin-left:.25em;font-weight:bold}
+  .pa-card .it{margin:.1em 0}
+  .pa-card .nt{background:#f2f2f2;padding:.3em .5em;border-radius:4px}
+  .pa-wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);font-size:80pt;font-weight:900;white-space:nowrap;letter-spacing:8px;pointer-events:none;z-index:9999}
+}
+
+/* --- Βιογραφικό & Αλεξάνδρεια --- */
+.bio{display:flex;gap:1.3rem;align-items:flex-start;margin-top:1.2rem;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.2rem;box-shadow:0 1px 4px var(--shadow)}
+.bio figure{flex:0 0 150px;margin:0;text-align:center}
+.bio img{width:150px;height:200px;object-fit:cover;border-radius:10px;filter:grayscale(.15) sepia(.12);background:var(--bg3)}
+.bio figcaption,.alx-fig figcaption{font:.72rem/1.35 var(--sans);color:var(--text-dim);margin-top:.35rem}
+.bio h2{font:500 1.35rem var(--serif);margin-bottom:.35rem}
+.bio p{font:1rem/1.6 var(--serif);color:var(--text-2);margin:.3rem 0}
+.bio .yrs{font:600 .78rem var(--sans);color:var(--gold);letter-spacing:.04em}
+.bio .alx-btn{margin-top:.6rem}
+@media (max-width:620px){.bio{flex-direction:column;align-items:center;text-align:left}.bio figure{flex:none}}
+.alx-fig{margin:.7rem 0 .5rem}
+.alx-fig img{width:100%;max-height:260px;object-fit:cover;border-radius:10px;filter:sepia(.15);background:var(--bg3)}
+.alx ul{margin:.3rem 0 .8rem 1.1rem;font:1rem/1.55 var(--serif);color:var(--text-2)}
+.alx li{margin:.25rem 0}
+.alx .q{font:italic 1.02rem/1.6 var(--serif);border-left:3px solid var(--gold);padding:.2rem .8rem;margin:.6rem 0;color:var(--text-2)}
+</style>
+</head>
+<body>
+
+<aside class="sb" id="sb">
+  <div class="sb-brand">
+    <div class="sb-logo">Κ</div>
+    <div class="sb-name">Καβάφης<small>Ποιήματα</small></div>
+    <button class="sb-collapse" onclick="toggleSidebar()" title="Σύμπτυξη"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+  </div>
+  <button class="sb-item" id="sb-home" onclick="go('home')" title="Αρχική"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg><span class="sb-tx">Αρχική</span></button>
+  <button class="sb-item" id="sb-theory" onclick="openTheory()" title="Θεωρία"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><span class="sb-tx">Θεωρία</span></button>
+  <button class="sb-item" id="sb-ex" onclick="go('ex')" title="Ασκήσεις"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="sb-tx">Ασκήσεις</span></button>
+  <div class="sb-label">Ποιήματα</div>
+  <nav id="sb-poems"></nav>
+  <div class="sb-foot">
+    <button class="sb-item" onclick="printDialog()" title="Εκτύπωση"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg><span class="sb-tx">Εκτύπωση</span></button>
+    <button class="sb-item" onclick="toggleTheme()" title="Θέμα"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sb-tx" id="theme-tx">Σκούρο θέμα</span></button>
+  </div>
+</aside>
+<div class="sb-scrim" onclick="closeDrawer()"></div>
+
+<main>
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="kick">Νεοελληνική Λογοτεχνία</div>
+    <h1>Κ. Π. Καβάφης</h1>
+    <p>Ποιήματα στίχο-στίχο, με ερμηνευτικά σχόλια, εκφραστικά μέσα και γλώσσα· κοινή θεωρία με παραπομπές σε όλα τα ποιήματα και ασκήσεις.</p>
+  </div>
+
+  <div class="bio">
+    <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Konstantinos_Kavafis.jpg?width=400" alt="Ο Κ. Π. Καβάφης" loading="lazy" onerror="this.closest('figure').style.display='none'"><figcaption>Ο Καβάφης στο σπίτι του στην Αλεξάνδρεια (1929)</figcaption></figure>
+    <div>
+      <div class="yrs">Αλεξάνδρεια, 1863 – 1933</div>
+      <h2>Ο ποιητής</h2>
+      <p>Ο Κωνσταντίνος Π. Καβάφης γεννήθηκε στην Αλεξάνδρεια στις 29 Απριλίου 1863, σε εύπορη οικογένεια εμπόρων με ρίζες στην Κωνσταντινούπολη. Μετά τον θάνατο του πατέρα του έζησε παιδί στην Αγγλία και, έφηβος, στην Κωνσταντινούπολη· από το 1885 εγκαταστάθηκε οριστικά στην Αλεξάνδρεια.</p>
+      <p>Εργάστηκε τριάντα χρόνια ως υπάλληλος στην Υπηρεσία Αρδεύσεων (1892–1922) και από το 1907 έμενε στην οδό Λέψιους, όπου σήμερα λειτουργεί το Μουσείο Καβάφη. Δεν κυκλοφόρησε ποτέ βιβλίο στο εμπόριο· τύπωνε τα ποιήματά του σε φυλλάδια και τα μοίραζε σε φίλους. Πέθανε στις 29 Απριλίου 1933, ανήμερα των γενεθλίων του.</p>
+      <button class="pop-go alx-btn" onclick="openAlex()">🏛 Η Αλεξάνδρεια του Καβάφη →</button>
+    </div>
+  </div>
+  <div class="home-grid" id="home-poems"></div>
+  <div class="home-grid">
+    <div class="home-card" onclick="openTheory()"><b>Θεωρία</b><span>Η ποίηση του Καβάφη, ειρωνεία, φωνές, σύμβολα, γλώσσα και σχήματα λόγου, με παραπομπές στους στίχους.</span></div>
+    <div class="home-card" onclick="openAlex()"><b>Η Αλεξάνδρεια</b><span>Η πόλη του ποιητή: η ελληνιστική πρωτεύουσα και το κοσμοπολίτικο λιμάνι της εποχής του, με φωτογραφία.</span></div>
+    <div class="home-card" onclick="go('ex')"><b>Ασκήσεις</b><span>Ερμηνεία, εκφραστικά μέσα και γλώσσα για κάθε ποίημα.</span></div>
+  </div>
+  <footer>Σ. Μητσέλος · ΛΕΒΙΑΘΑΝ 2026</footer>
+</section>
+
+<section class="page" id="page-text">
+  <div class="p-head"><h1 id="p-title"></h1><span style="display:flex;align-items:center;gap:.8rem"><small id="seg-range"></small><button class="print-btn" onclick="printDialog(cur)"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg>Εκτύπωση</button></span></div>
+  <div class="p-intro" id="p-intro"></div>
+  <div class="p-hint"><span class="seg-mark">#</span> Πάτησε σε μια ομάδα στίχων για να δεις τα σχόλια και τη θεωρία.</div>
+  <div class="poem-view" id="poem-view"></div>
+</section>
+
+<section class="page" id="page-theory">
+  <div id="th-index">
+    <div class="th-head"><h1>Θεωρία</h1><p>Κοινή θεωρία για όλα τα ποιήματα· κάθε κάρτα δείχνει στο τέλος σε ποιους στίχους εμφανίζεται το φαινόμενο.</p></div>
+    <input type="search" id="th-search" class="th-search" placeholder="Αναζήτηση…" oninput="renderIndex()">
+    <div id="th-groups"></div>
+  </div>
+  <div id="th-card" style="display:none"></div>
+</section>
+
+<section class="page" id="page-ex">
+  <div class="ex-head"><div class="p-head" style="margin-bottom:0"><h1>Ασκήσεις</h1><button class="print-btn" onclick="printDialog(exP,{ex:1})"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg>Εκτύπωση</button></div><p>Διάλεξε ποίημα και ενότητα· πάτα «Έλεγχος» για να δεις την εξήγηση και τις παραπομπές.</p></div>
+  <div class="ex-tabs" id="ex-poems"></div>
+  <div class="ex-tabs" id="ex-tabs"></div>
+  <div id="ex-list"></div>
+  <button class="ex-reset" onclick="resetEx()">↺ Από την αρχή</button>
+</section>
+</main>
+
+<nav class="bb">
+  <button class="bb-btn" id="bb-home" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>Αρχική</button>
+  <button class="bb-btn" id="bb-text" onclick="openPoem(cur)"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Ποίημα</button>
+  <button class="bb-btn" id="bb-theory" onclick="openTheory()"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Θεωρία</button>
+  <button class="bb-btn" id="bb-ex" onclick="go('ex')"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>Ασκήσεις</button>
+  <button class="bb-btn" onclick="printDialog(document.getElementById('page-ex').classList.contains('active') ? exP : cur)"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg>Εκτύπωση</button>
+  <button class="bb-btn" onclick="openDrawer()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Ποιήματα</button>
+</nav>
+
+<div id="print-area"></div>
+<div id="pop" onclick="if(event.target===this)closePop()"><div class="pop-box" id="pop-box"></div></div>
+
+<script>
+const ITH_VERSES = [
+  'Σα βγεις στον πηγαιμό για την Ιθάκη,',
+  'να εύχεσαι να ’ναι μακρύς ο δρόμος,',
+  'γεμάτος περιπέτειες, γεμάτος γνώσεις.',
+  'Τους Λαιστρυγόνας και τους Κύκλωπας,',
+  'τον θυμωμένο Ποσειδώνα μη φοβάσαι,',
+  'τέτοια στον δρόμο σου ποτέ σου δεν θα βρεις,',
+  'αν μέν’ η σκέψις σου υψηλή, αν εκλεκτή',
+  'συγκίνησις το πνεύμα και το σώμα σου αγγίζει.',
+  'Τους Λαιστρυγόνας και τους Κύκλωπας,',
+  'τον άγριο Ποσειδώνα δεν θα συναντήσεις,',
+  'αν δεν τους κουβανείς μες στην ψυχή σου,',
+  'αν η ψυχή σου δεν τους στήνει εμπρός σου.',
+  'Να εύχεσαι να ’ναι μακρύς ο δρόμος.',
+  'Πολλά τα καλοκαιρινά πρωιά να είναι',
+  'που με τι ευχαρίστησι, με τι χαρά',
+  'θα μπαίνεις σε λιμένας πρωτοειδωμένους·',
+  'να σταματήσεις σ’ εμπορεία Φοινικικά,',
+  'και τες καλές πραγμάτειες ν’ αποκτήσεις,',
+  'σεντέφια και κοράλλια, κεχριμπάρια κ’ έβενους,',
+  'και ηδονικά μυρωδικά κάθε λογής,',
+  'όσο μπορείς πιο άφθονα ηδονικά μυρωδικά·',
+  'σε πόλεις Αιγυπτιακές πολλές να πας,',
+  'να μάθεις και να μάθεις απ’ τους σπουδασμένους.',
+  'Πάντα στον νου σου να ’χεις την Ιθάκη.',
+  'Το φθάσιμον εκεί είν’ ο προορισμός σου.',
+  'Αλλά μη βιάζεις το ταξείδι διόλου.',
+  'Καλλίτερα χρόνια πολλά να διαρκέσει·',
+  'και γέρος πια ν’ αράξεις στο νησί,',
+  'πλούσιος με όσα κέρδισες στον δρόμο,',
+  'μη προσδοκώντας πλούτη να σε δώσει η Ιθάκη.',
+  'Η Ιθάκη σ’ έδωσε τ’ ωραίο ταξείδι.',
+  'Χωρίς αυτήν δεν θα ’βγαινες στον δρόμο.',
+  'Άλλα δεν έχει να σε δώσει πια.',
+  'Κι αν πτωχική την βρεις, η Ιθάκη δεν σε γέλασε.',
+  'Έτσι σοφός που έγινες, με τόση πείρα,',
+  'ήδη θα το κατάλαβες η Ιθάκες τι σημαίνουν.'
+];
+const ITH_STANZA = [12, 23, 30, 33, 36];
+
+// [[id]] ή [[id|ετικέτα]] = παραπομπή στη θεωρία· «…» = παράθεμα
+const ITH_SEGS = [
+ { v: [1, 3],
+   interp: 'Ο ποιητής απευθύνεται σε δεύτερο πρόσωπο στον αναγνώστη-ταξιδιώτη [[didaktiko]]. Δεν πρόκειται για ταξίδι νόστου, όπως του Οδυσσέα, αλλά για ταξίδι <b>πηγαιμού</b>: ο ταξιδιώτης ξεκινά για την Ιθάκη, δεν επιστρέφει σε αυτήν [[omiros]].|Πρέπει να ευχόμαστε το ταξίδι να διαρκέσει πολύ, γεμάτο περιπέτειες (εναλλαγές της τύχης) και γνώσεις (εμπειρίες). Ο Οδυσσέας ευχόταν το δικό του ταξίδι, της επιστροφής, να είναι σύντομο· το ταξίδι του αναγνώστη πρέπει να είναι μακρύ. Το ταξίδι είναι η ζωή και η Ιθάκη ο στόχος [[symvola]].',
+   expr: '«πηγαιμό για την Ιθάκη»: το ταξίδι αποδίδει αλληγορικά την πορεία της ζωής [[metafora]].|«γεμάτος περιπέτειες, γεμάτος γνώσεις»: επαναφορά και ασύνδετο σχήμα [[epanafora]] [[asyndeto]].|«να εύχεσαι»: προτρεπτική υποτακτική, που δίνει τον τόνο της παραίνεσης [[didaktiko]].',
+   lang: '«Σα βγεις»: ο λαϊκός χρονικός σύνδεσμος σα(ν) = όταν. «πηγαιμό»: λαϊκή λέξη (= μετάβαση).|«να ’ναι»: έκθλιψη, προφορικός τόνος. Η βάση της γλώσσας είναι η δημοτική [[glossa]].' },
+ { v: [4, 8],
+   interp: 'Οι Λαιστρυγόνες, οι Κύκλωπες και ο θυμωμένος Ποσειδώνας είναι τα εμπόδια του ομηρικού ταξιδιού [[omiros]]· εδώ συμβολίζουν τις μεγάλες δυσκολίες της ζωής [[symvola]].|Ο ταξιδιώτης δεν θα τα βρει στον δρόμο του, αν η σκέψη του μένει υψηλή: αν δεν ασχολείται με μικροπράγματα, αν έχει στο μυαλό του τον στόχο του και επιμένει. Πρέπει επίσης να προσφέρει στο πνεύμα και στο σώμα του «εκλεκτή συγκίνηση», συγκινήσεις υψηλής ποιότητας, και όχι ανούσιες απολαύσεις.|Αν δεν φροντίζει για την πνευματική του καλλιέργεια, δεν θα χρειαστούν Κύκλωπες· οποιοδήποτε ασήμαντο εμπόδιο θα αρκεί για να τον βγάλει από την πορεία του.',
+   expr: '«Τους Λαιστρυγόνας… μη φοβάσαι»: τα αντικείμενα προτάσσονται για έμφαση [[yperbato]].|«αν μέν’…, αν εκλεκτή…»: επαναφορά των υποθετικών προτάσεων, που τονίζει τις προϋποθέσεις [[epanafora]].|«θυμωμένο Ποσειδώνα»: το επίθετο ζωντανεύει τη θεϊκή οργή· «το πνεύμα και το σώμα»: ζεύγος που δηλώνει τον άνθρωπο ως ολότητα.',
+   lang: '«Λαιστρυγόνας», «Κύκλωπας»: αιτιατική πληθυντικού σε -ας, λόγιοι τύποι. «σκέψις», «συγκίνησις»: λόγιοι τύποι σε -ις (καθαρεύουσα) [[glossa]].|«μέν’»: μένει, με έκθλιψη. «υψηλή», «εκλεκτή»: λόγιες λέξεις.' },
+ { v: [9, 12],
+   interp: 'Επανέρχεται το ίδιο μοτίβο με μια κρίσιμη αλλαγή: τα εμπόδια δεν είναι εξωτερικά, βρίσκονται μέσα μας. Μόνο αν ο ταξιδιώτης φοβάται, σκέφτεται αρνητικά και μεγαλοποιεί τα προβλήματά του, θα δυσκολευτεί να συνεχίσει.|Οι ίδιοι οι άνθρωποι στήνουν εμπόδια στον δρόμο τους, γιατί φοβούνται να τολμήσουν, φοβούνται να διεκδικήσουν τα όνειρά τους [[symvola]].',
+   expr: 'Επανάληψη του στ. 4 με παραλλαγή: «θυμωμένο» → «άγριο», «μη φοβάσαι» → «δεν θα συναντήσεις» [[epanalipsi]].|«αν η ψυχή σου δεν τους στήνει εμπρός σου»: προσωποποίηση της ψυχής [[prosopopoiia]]. «κουβανείς μες στην ψυχή»: μεταφορά [[metafora]].|«αν…, αν…»: επαναφορά [[epanafora]].',
+   lang: '«κουβανείς»: λαϊκός, ιδιωματικός τύπος (= κουβαλάς) [[glossa]].|«μες»: λαϊκός τύπος του «μέσα»· «εμπρός»: λογιότερος τύπος του «μπροστά».' },
+ { v: [13, 13],
+   interp: 'Μονόστιχη στροφή: ο ποιητής επαναλαμβάνει την προτροπή του στ. 2, γιατί θεωρεί πολύ σημαντικό να μη βιαστούμε να ολοκληρώσουμε το ταξίδι μας. Το ταξίδι ταυτίζεται με τη ζωή μας, γι’ αυτό πρέπει να ευχόμαστε να έχει μεγάλη διάρκεια.',
+   expr: 'Επανάληψη του στ. 2, που λειτουργεί σαν επωδός και ανοίγει τη νέα στροφή [[epanalipsi]].|Προτρεπτική υποτακτική [[didaktiko]].',
+   lang: '«να ’ναι»: έκθλιψη, προφορικός τόνος [[glossa]].' },
+ { v: [14, 16],
+   interp: 'Πολλά να είναι τα πρωινά που θα μπαίνουμε για πρώτη φορά σε νέα λιμάνια. Η προτροπή μπορεί να διαβαστεί κυριολεκτικά (η αξία της γνωριμίας με νέους τόπους) ή μεταφορικά: κάθε νέα εμπειρία και κάθε νέος άνθρωπος που γνωρίζουμε είναι κέρδος [[symvola]].|Η ειδυλλιακή εικόνα του καλοκαιρινού πρωινού αποδίδει τη γαλήνη και τον ενθουσιασμό που πρέπει να έχει ο άνθρωπος για κάθε νέα του περιπέτεια.',
+   expr: '«καλοκαιρινά πρωιά… λιμένας πρωτοειδωμένους»: οπτική εικόνα [[eikones]].|«με τι ευχαρίστησι, με τι χαρά»: επαναφορά με θαυμαστικό τόνο, που δηλώνει ενθουσιασμό [[epanafora]].|«Πολλά τα καλοκαιρινά πρωιά να είναι»: υπερβατό [[yperbato]].',
+   lang: '«ευχαρίστησι»: λόγια κατάληξη. «λιμένας» (λόγιο: ο λιμήν, τους λιμένας) αντί για «λιμάνια». «πρωτοειδωμένους»: λόγια σύνθετη μετοχή (= που τα βλέπεις πρώτη φορά) [[glossa]].|«πρωιά»: λαϊκός τύπος.' },
+ { v: [17, 19],
+   interp: 'Η Φοινίκη (ο σημερινός Λίβανος) ήταν στην αρχαιότητα σημαντικό εμπορικό κέντρο, όπου συγκεντρώνονταν προϊόντα και άνθρωποι από όλη την περιοχή και την Ανατολή. Ο ποιητής μάς προτρέπει να βρεθούμε σε τόπους όπου ερχόμαστε σε επαφή με ξένους πολιτισμούς, που διευρύνουν τις γνώσεις και τον τρόπο σκέψης μας.|Τα πολύτιμα εμπορεύματα είναι ό,τι πολυτιμότερο έχει να δώσει κάθε λαός, κυρίως τα προϊόντα του πνευματικού του πολιτισμού [[symvola]].',
+   expr: '«σεντέφια και κοράλλια, κεχριμπάρια κ’ έβενους»: απαρίθμηση με εναλλαγή πολυσύνδετου και ασύνδετου [[asyndeto]].|Οπτική εικόνα πολύτιμων υλικών [[eikones]].',
+   lang: '«εμπορεία» (λόγιο: εμπορικοί σταθμοί), «πραγματείες» (= εμπορεύματα). «τες καλές»: το άρθρο τες, λαϊκός και κωνσταντινουπολίτικος τύπος [[glossa]].|Λεξιλόγιο: σεντέφια = μάργαρος, η σκληρή ουσία στο εσωτερικό του οστράκου· κεχριμπάρια = ήλεκτρο· έβενοι = πολύτιμο ξύλο τροπικών δέντρων.' },
+ { v: [20, 21],
+   interp: 'Ο ποιητής δεν περιορίζεται στον πλουτισμό των γνώσεων· μας προτρέπει να γνωρίσουμε και τον έρωτα, τις αισθητικές απολαύσεις, αφού ο άνθρωπος δεν έχει μόνο πνευματικές ανάγκες. Για να είναι πλήρης, πρέπει να φροντίζει και το πνεύμα και το σώμα του (πβ. στ. 8).',
+   expr: '«ηδονικά μυρωδικά… ηδονικά μυρωδικά»: επανάληψη που τονίζει την ένταση της απόλαυσης [[epanalipsi]].|Οσφρητική εικόνα [[eikones]]. «όσο μπορείς πιο άφθονα»: επιτατική έκφραση.',
+   lang: '«ηδονικά»: λέξη χαρακτηριστική του καβαφικού λεξιλογίου. «κάθε λογής»: λαϊκή έκφραση [[glossa]].' },
+ { v: [22, 23],
+   interp: 'Οι αιγυπτιακές πόλεις δηλώνουν τον θαυμασμό του ποιητή για τον αιγυπτιακό πολιτισμό, από τους σημαντικότερους και πλούσιο σε γνώσεις, αλλά και την ευγνωμοσύνη του προς την Αίγυπτο, όπου γεννήθηκε και έζησε το μεγαλύτερο μέρος της ζωής του [[poiitiki]].|«Να μάθεις και να μάθεις…»: η γνώση είναι για τον ποιητή το σημαντικότερο απόκτημα. Προκύπτει από τις εμπειρίες του ταξιδιού, αλλά και από τη γνωριμία με μορφωμένους ανθρώπους.',
+   expr: '«να μάθεις και να μάθεις»: επανάληψη που δηλώνει τη διάρκεια και την αξία της μάθησης [[epanalipsi]].|Προτρεπτική υποτακτική [[didaktiko]].',
+   lang: '«σπουδασμένους»: λαϊκή μετοχή (= μορφωμένους). «απ’ τους»: έκθλιψη [[glossa]].' },
+ { v: [24, 25],
+   interp: 'Ο ταξιδιώτης πρέπει να έχει πάντα στο νου του την Ιθάκη, τον στόχο που έθεσε στη ζωή του [[symvola]]. Αν δεν σκέφτεται διαρκώς την πραγματοποίησή του, κινδυνεύει να εγκαταλείψει την προσπάθεια, να συμβιβαστεί με κάτι λιγότερο σημαντικό και να μην ολοκληρώσει σωστά το ταξίδι του.',
+   expr: 'Ο στ. 25 έχει αποφθεγματικό τόνο: διατυπώνει σαν γνωμικό τον προορισμό της ζωής [[didaktiko]].',
+   lang: '«Το φθάσιμον»: λόγιο ουσιαστικοποιημένο ουδέτερο σε -ον (= η άφιξη). «είν’»: έκθλιψη [[glossa]].' },
+ { v: [26, 28],
+   interp: 'Δεν υπάρχει λόγος να βιαστούμε, γιατί το ταξίδι είναι η ζωή μας και το τέλος του ταυτίζεται με το τέλος της ζωής. Μόνο μέσα από το ταξίδι ζούμε εμπειρίες και αποκτούμε γνώσεις, γι’ αυτό δεν πρέπει να το επισπεύσουμε.|Όταν πια έχουμε γεράσει και το τέλος πλησιάζει, τότε μπορούμε να φτάσουμε στην Ιθάκη.',
+   expr: '«Αλλά»: ο αντιθετικός σύνδεσμος περιορίζει την προτροπή των στ. 24–25 [[antithesi]].|«ν’ αράξεις στο νησί»: μεταφορά για το τέλος της ζωής [[metafora]].|«Καλλίτερα χρόνια πολλά να διαρκέσει»: υπερβατό [[yperbato]].',
+   lang: '«ταξείδι», «Καλλίτερα»: η ιδιόρρυθμη ορθογραφία του Καβάφη [[glossa]].|«διόλου» = καθόλου. «ν’ αράξεις»: ναυτικός όρος (αράζω = αγκυροβολώ).' },
+ { v: [29, 30],
+   interp: 'Στην Ιθάκη θα φτάσουμε πλούσιοι από τις γνώσεις και τις εμπειρίες που αποκτήσαμε στο ταξίδι. Η Ιθάκη δεν έχει να μας δώσει πλούτη· είναι το τέλος του ταξιδιού.',
+   expr: '«πλούσιος… μη προσδοκώντας πλούτη»: αντίθεση ανάμεσα στον πλούτο του δρόμου και στα πλούτη που δεν δίνει η Ιθάκη [[antithesi]].|Ο πλούτος = οι εμπειρίες και οι γνώσεις [[metafora]].',
+   lang: '«προσδοκώντας»: λόγια μετοχή.|«να σε δώσει»: αιτιατική αντί για γενική (= να σου δώσει), κωνσταντινουπολίτικος ιδιωματισμός [[glossa]].' },
+ { v: [31, 33],
+   interp: 'Η Ιθάκη υπήρξε το κίνητρο του ταξιδιού: για χάρη της γνωρίσαμε νέους τόπους και ανθρώπους και αποκτήσαμε γνώσεις και εμπειρίες. Δεν έχει τίποτε άλλο να δώσει πέρα από το ίδιο το μακρύ ταξίδι που κάναμε για να φτάσουμε σε αυτήν [[symvola]].',
+   expr: '«Η Ιθάκη σ’ έδωσε τ’ ωραίο ταξείδι»: προσωποποίηση [[prosopopoiia]].|Λιτοί, σχεδόν πεζολογικοί στίχοι, που κλείνουν τον συλλογισμό [[poiitiki]].',
+   lang: '«σ’ έδωσε», «να σε δώσει»: αιτιατική αντί για γενική, κωνσταντινουπολίτικος ιδιωματισμός [[glossa]].|«Άλλα» (= άλλα πράγματα) ≠ «Αλλά» (σύνδεσμος, στ. 26).' },
+ { v: [34, 36],
+   interp: 'Ο ταξιδιώτης ξεκινά άπειρος και θεωρεί την Ιθάκη κάτι ξεχωριστό. Φτάνοντας, έχει αποκτήσει τόση γνώση, ώστε καταλαβαίνει ότι η μεγαλύτερη αξία της είναι ότι υπήρξε το κίνητρο του ταξιδιού, η πηγή δύναμης για να ξεπερνά τις δυσκολίες.|Ο πληθυντικός «Ιθάκες» δείχνει ότι δεν υπάρχει μόνο μία Ιθάκη αλλά πολλές, όσοι και οι στόχοι μας: κάθε φορά που κατακτούμε έναν, θέτουμε έναν νέο, υψηλότερο [[symvola]].',
+   expr: '«πτωχική… δεν σε γέλασε»: αντίθεση ανάμεσα στη φαινομενική φτώχεια της Ιθάκης και στην πραγματική της αξία [[antithesi]].|«η Ιθάκη δεν σε γέλασε»: προσωποποίηση [[prosopopoiia]].',
+   lang: '«πτωχική»: λόγιος τύπος (= φτωχική). «δεν σε γέλασε»: λαϊκό (= δεν σε ξεγέλασε).|«η Ιθάκες»: ο Καβάφης γράφει «η» το άρθρο του θηλυκού στον πληθυντικό [[glossa]].' }
+];
+
+// ══════════ ΑΙΜΙΛΙΑΝΟΣ ΜΟΝΑΗ ══════════
+const MON_VERSES = [
+  'Με λόγια, με φυσιογνωμία, και με τρόπους',
+  'μια εξαίρετη θα κάμω πανοπλία·',
+  'και θ’ αντικρύζω έτσι τους κακούς ανθρώπους',
+  'χωρίς να έχω φόβον ή αδυναμία.',
+  'Θα θέλουν να με βλάψουν. Αλλά δεν θα ξέρει',
+  'κανείς απ’ όσους θα με πλησιάζουν',
+  'πού κείνται η πληγές μου, τα τρωτά μου μέρη,',
+  'κάτω από τα ψεύδη που θα με σκεπάζουν.—',
+  'Ρήματα της καυχήσεως του Αιμιλιανού Μονάη.',
+  'Άραγε νά ’καμε ποτέ την πανοπλία αυτή;',
+  'Εν πάση περιπτώσει, δεν την φόρεσε πολύ.',
+  'Είκοσι επτά χρονώ, στην Σικελία πέθανε.'
+];
+const MON_STANZA = [4, 8, 12];
+const MON_SEGS = [
+ { v: [1, 4],
+   interp: 'Μιλά σε α΄ πρόσωπο ο ήρωας, πρόσωπο επινοημένο από τον ποιητή [[fones]] [[istoriko]]. Το «εγώ» του ποιήματος δεν είναι ο Καβάφης· είναι μια περσόνα, όπως ο ήρωας ενός διηγήματος δεν είναι ο συγγραφέας του.|Όλα είναι σε μέλλοντα («θα κάμω», «θ’ αντικρύζω»): είναι σχέδιο ζωής, όχι ζωή.|Η «πανοπλία» δεν είναι από σίδερο αλλά από λόγια, έκφραση προσώπου και τρόπους: ένα κοινωνικό προσωπείο [[prosopeio]]. Ο νέος βλέπει τους άλλους ως «κακούς ανθρώπους» πριν καν τους συναντήσει· η άμυνα προηγείται της εμπειρίας.',
+   expr: 'Δραματοποίηση: ο ήρωας δεν περιγράφεται, μιλά ο ίδιος σε α΄ πρόσωπο, σαν ηθοποιός σε σκηνή (δραματικός μονόλογος). Ο αναγνώστης τον «ακούει» χωρίς μεσολαβητή· ο λόγος αποκτά αμεσότητα, ζωντάνια και θεατρικότητα [[fones]].|«πανοπλία»: μεταφορά για το προσωπείο, την ψεύτικη εικόνα που θα τον προστατεύει [[metafora]].|«Με λόγια, με φυσιογνωμία, και με τρόπους»: επαναφορά, συσσώρευση των «υλικών» της πανοπλίας [[epanafora]].|«μια εξαίρετη θα κάμω πανοπλία»: υπερβατό που τονίζει την «εξαίρετη» πανοπλία [[yperbato]]. Ο μέλλοντας δείχνει σχέδιο και αυτοπεποίθηση.|Πλεκτή ομοιοκαταληξία: τρόπους – ανθρώπους, πανοπλία – αδυναμία [[morfi]].',
+   lang: '«κάμω»: λαϊκός τύπος (= κάνω). «αντικρύζω»: παλαιότερη γραφή του «αντικρίζω» [[glossa]].|«φόβον»: λόγια αιτιατική με τελικό -ν. «εξαίρετη», «φυσιογνωμία»: λόγιες λέξεις.' },
+ { v: [5, 8],
+   interp: 'Η καύχηση προδίδει τον ήρωα: ενώ δηλώνει ότι θα γίνει άτρωτος, ομολογεί ότι έχει «πληγές» και «τρωτά μέρη», και την προστασία του την ονομάζει ο ίδιος «ψεύδη». Ο λόγος του αποκαλύπτει ακριβώς τον φόβο που θέλει να κρύψει.|Το κόστος: όποιος ζει κάτω από ψέματα αλλοτριώνεται και ζει μέσα στην ανασφάλεια. Ο Καβάφης δεν συμφωνούσε με αυτή την τακτική (πβ. «Ηγεμών εκ Δυτικής Λιβύης») [[prosopeio]].',
+   expr: '«πληγές», «τρωτά μέρη»: μεταφορές για τις αδυναμίες· «τα ψεύδη που θα με σκεπάζουν»: τα ψέματα γίνονται κάλυμμα, συνέχεια της εικόνας της πανοπλίας [[metafora]].|«Θα θέλουν να με βλάψουν. Αλλά…»: αντίθεση ανάμεσα στην κακία των άλλων και στη «θωράκιση» του ήρωα [[antithesi]].|Η παύλα (—) στο τέλος της στροφής προαναγγέλλει την αλλαγή φωνής [[fones]].',
+   lang: '«κείνται»: λόγιος τύπος (αρχ. κεῖμαι = βρίσκομαι). «ψεύδη», «τρωτά»: λόγιες λέξεις [[glossa]].|«η πληγές»: ο Καβάφης γράφει «η» το άρθρο του θηλυκού στον πληθυντικό. «απ’ όσους»: έκθλιψη.' },
+ { v: [9, 10],
+   interp: 'Παίρνει τον λόγο μια άλλη φωνή, σε γ΄ πρόσωπο: το ποιητικό υποκείμενο [[fones]]. Δεν είναι ο Καβάφης ως πραγματικό πρόσωπο, αλλά μια φωνή που πλάθει ο ποιητής, όπως ο συγγραφέας πλάθει τον αφηγητή.|Με μία λέξη, «καυχήσεως», όλα τα προηγούμενα γίνονται κομπασμός: η φωνή ειρωνεύεται την απλοϊκή ιδέα ότι μπορεί κανείς να προφυλαχτεί από τον πόνο [[eironeia]].|Η ερώτηση μένει ανοιχτή: η φωνή δεν ξέρει αν ο ήρωας έφτιαξε ποτέ την πανοπλία, και δείχνει ότι δεν την απασχολεί ιδιαίτερα [[prosopeio]].',
+   expr: 'Αλλαγή προσώπου: από το α΄ πρόσωπο του ήρωα στο γ΄ πρόσωπο του ποιητικού υποκειμένου [[fones]]. Το α΄ πρόσωπο έδινε αμεσότητα και υποκειμενικότητα· το γ΄ δίνει απόσταση και αντικειμενικότητα.|Το ποίημα στήνεται σαν μικρή θεατρική σκηνή: ο ήρωας «παίζει» τον ρόλο του, η παύλα πέφτει σαν αυλαία, και η νέα φωνή βγαίνει μπροστά σαν αφηγητής ή χορός αρχαίας τραγωδίας για να σχολιάσει όσα ακούσαμε. Βλέπουμε πρώτα τον ήρωα από μέσα, με τη δική του βεβαιότητα, και ύστερα από έξω, με ψυχρό βλέμμα· από αυτή την απόσταση γεννιέται η ειρωνεία [[eironeia]].|«Άραγε νά ’καμε ποτέ την πανοπλία αυτή;»: ερώτηση που εκφράζει αμφιβολία και ειρωνεία [[erotisi]].|Η ρίμα των στρ. 1–2 ήταν κι αυτή «πανοπλία», στολισμένη και κλειστή· εδώ χάνεται: όταν μιλά η αλήθεια, ο λόγος γίνεται πεζός [[morfi]].',
+   lang: '«Ρήματα της καυχήσεως»: λόγια έκφραση (ρήματα = λόγια· γενική σε -εως) [[glossa]].|«νά ’καμε»: ο Καβάφης τονίζει το «νά» μπροστά από έκθλιψη· «’καμε» = έκανε.' },
+ { v: [11, 12],
+   interp: '«Εν πάση περιπτώσει»: φράση σχεδόν γραφειοκρατική, αδιάφορη. Όλη η αγωνία του ήρωα γίνεται υποσημείωση· ακόμη κι αν έφτιαξε την πανοπλία, δεν πρόλαβε να τη φορέσει [[eironeia]].|Ετοίμαζε άμυνα απέναντι στους ανθρώπους, αλλά τον νίκησαν ο χρόνος και η Ιστορία, που δεν τα υπολόγισε [[istoriko]]. Το ποίημα ρωτά: αξίζει να ξοδεύεις τη ζωή σου χτίζοντας άμυνες, όταν ίσως δεν προλάβεις να τις φορέσεις; [[prosopeio]]',
+   expr: 'Η ανατροπή του τελευταίου στίχου δημιουργεί έντονη δραματική ειρωνεία και υπονομεύει την αρχική αισιοδοξία του ήρωα [[eironeia]].|«εξαίρετη πανοπλία» (στ. 2) – «πέθανε» (στ. 12): αντίθεση ανάμεσα στη βεβαιότητα και στη ματαίωση [[antithesi]].|Λιτός, πεζολογικός λόγος, σαν ληξιαρχική πράξη: ηλικία, τόπος, θάνατος [[poiitiki]].',
+   lang: '«Εν πάση περιπτώσει»: λόγια, καθαρευουσιάνικη φράση (= σε κάθε περίπτωση) [[glossa]].|«χρονώ»: λαϊκή γενική (= χρονών). «στην Σικελία»: διατηρείται το τελικό -ν.' }
+];
+const MON_EX = [
+ { set: 'Ερμηνεία', qs: [
+  { t: 'mc', q: 'Ποιος μιλά στις δύο πρώτες στροφές;', o: ['Ο ποιητής, σε γ΄ πρόσωπο', 'Ο ποιητής, που μιλά για τον εαυτό του σε α΄ πρόσωπο', 'Ο ήρωας, ο Αιμιλιανός Μονάη, σε α΄ πρόσωπο', 'Ένας αφηγητής που μεταφέρει τα λόγια του ήρωα'], a: 2, e: 'Στις στρ. 1–2 μιλά ο ήρωας· στη στρ. 3 μιλά, σε γ΄ πρόσωπο, το ποιητικό υποκείμενο.', th: 'fones', s: 0 },
+  { t: 'tf', q: 'Το «εγώ» των στρ. 1–2 είναι ο ίδιος ο Καβάφης.', a: 1, e: 'Λάθος. Μιλά ο ήρωας, μια περσόνα. Ο ποιητής δεν ταυτίζεται με τη φωνή που ακούγεται στο ποίημα, όπως ο συγγραφέας δεν ταυτίζεται με τον αφηγητή.', th: 'fones', s: 0 },
+  { t: 'mc', q: 'Τι είναι η <q>πανοπλία</q> που σκοπεύει να φτιάξει ο ήρωας;', o: ['Η μόρφωση και η καλλιέργεια που θωρακίζουν τον άνθρωπο', 'Η κοινωνική θέση και ο πλούτος που τον προστατεύουν από τους κακούς', 'Η σωματική δύναμη και η ετοιμότητα για σύγκρουση', 'Μια ψεύτικη εικόνα από λόγια, έκφραση και τρόπους, που κρύβει τις αδυναμίες του'], a: 3, e: 'Η πανοπλία είναι μεταφορά για το προσωπείο του άφοβου ανθρώπου: «Με λόγια, με φυσιογνωμία, και με τρόπους».', th: 'metafora', s: 0 },
+  { t: 'tf', q: 'Ο ήρωας πιστεύει ότι κανείς δεν θα θελήσει να τον βλάψει.', a: 1, e: 'Λάθος. «Θα θέλουν να με βλάψουν»· πιστεύει όμως ότι δεν θα βρίσκουν τα τρωτά του σημεία.', th: 'prosopeio', s: 1 },
+  { t: 'mc', q: 'Ποιο κόστος έχει μια τέτοια επιδίωξη;', o: ['Ο άνθρωπος χάνει τον εαυτό του, αλλοτριώνεται και ζει μέσα στο ψέμα και την ανασφάλεια', 'Γίνεται απρόσιτος και οι φίλοι του απομακρύνονται', 'Οι κακοί άνθρωποι τελικά τον ξεσκεπάζουν και τον ταπεινώνουν', 'Εξαντλείται από τη διαρκή επαγρύπνηση και χάνει την υγεία του'], a: 0, e: 'Όποιος αλλοιώνει την ταυτότητά του με ψέματα δεν μπορεί ποτέ να δείξει τον πραγματικό του εαυτό.', th: 'prosopeio', s: 1 },
+  { t: 'tf', q: 'Ο Καβάφης συμφωνεί με την τακτική του ήρωα να κρύβει τον αληθινό του εαυτό.', a: 1, e: 'Λάθος. Ο ποιητής απορρίπτει την υπόκριση (πβ. «Ηγεμών εκ Δυτικής Λιβύης»).', th: 'prosopeio', s: 1 },
+  { t: 'mc', q: 'Πώς χαρακτηρίζει η φωνή της τρίτης στροφής όσα είπε ο ήρωας;', o: ['«Ρήματα της καυχήσεως»: λόγια θάρρους, που τα θαυμάζει', '«Ρήματα της καυχήσεως»: λόγια περηφάνειας, που τα σχολιάζει με ειρωνεία', 'Λόγια απελπισίας ενός φοβισμένου νέου, που τον συμπονά', 'Σοφές συμβουλές που προτείνει στους αναγνώστες'], a: 1, e: 'Η «καύχηση» είναι υπερβολική περηφάνεια· ο χαρακτηρισμός δείχνει την ειρωνική στάση του ποιητικού υποκειμένου, όχι θαυμασμό.', th: 'eironeia', s: 2 },
+  { t: 'mc', q: 'Τι φανερώνει ο πρόωρος θάνατος του ήρωα;', o: ['Ότι οι κακοί άνθρωποι βρήκαν τελικά τα τρωτά του σημεία', 'Ότι η πανοπλία δεν πρόλαβε να ολοκληρωθεί εξαιτίας των εχθρών του', 'Ότι κανείς δεν ξεφεύγει από την ανθρώπινη μοίρα· οι προφυλάξεις είναι μάταιες', 'Ότι η ζωή μακριά από την Αλεξάνδρεια ήταν γι’ αυτόν καταστροφική'], a: 2, e: 'Όσες προφυλάξεις κι αν πάρει κανείς, δεν γλιτώνει από τον πόνο και τον θάνατο. Το ποίημα δεν λέει πώς πέθανε.', th: 'prosopeio', s: 3 }
+ ] },
+ { set: 'Εκφραστικά μέσα', qs: [
+  { t: 'mc', q: 'Ποια είναι η λειτουργία του γ΄ προσώπου στην τρίτη στροφή;', o: ['Δίνει αμεσότητα: ακούμε τις σκέψεις του ήρωα χωρίς μεσολαβητή', 'Δίνει απόσταση: η φωνή κρίνει τον ήρωα από έξω και φανερώνει την έκβαση', 'Δείχνει ότι ο ήρωας μιλά πια για τον εαυτό του με αυτογνωσία', 'Δηλώνει ότι μιλά ο Καβάφης ως ιστορικό πρόσωπο'], a: 1, e: 'Το α΄ πρόσωπο των στρ. 1–2 δίνει αμεσότητα και υποκειμενικότητα· το γ΄ πρόσωπο δίνει απόσταση και αντικειμενικότητα. Η φωνή είναι ποιητικό υποκείμενο, όχι ο Καβάφης ως πρόσωπο.', th: 'fones', s: 2 },
+  { t: 'mc', q: '<q>πού κείνται η πληγές μου, τα τρωτά μου μέρη</q>: τι είναι οι «πληγές» και τα «τρωτά μέρη»;', o: ['Κυριολεξίες: πραγματικά τραύματα από μάχες', 'Υπερβολές για τους φόβους του ήρωα', 'Μετωνυμίες για τους εχθρούς του', 'Μεταφορές για τις αδυναμίες του ήρωα'], a: 3, e: 'Συνεχίζεται η εικόνα της πανοπλίας: τα «τρωτά μέρη» είναι οι αδυναμίες.', th: 'metafora', s: 1 },
+  { t: 'mc', q: 'Τι δημιουργεί ο τελευταίος στίχος;', o: ['Λυρική συγκίνηση για τον χαμό ενός νέου', 'Δραματική ειρωνεία: ανατρέπει την αισιοδοξία του ήρωα', 'Ηθικό δίδαγμα με ευθεία διατύπωση', 'Τραγική κάθαρση μετά από σύγκρουση'], a: 1, e: 'Ο ήρωας ήταν βέβαιος για την «πανοπλία» του· ο θάνατος στα 27 τη ματαιώνει. Ο λιτός, σχεδόν ειδησεογραφικός τόνος δεν είναι λυρικός.', th: 'eironeia', s: 3 },
+  { t: 'mc', q: 'Οι δύο πρώτες στροφές έχουν ομοιοκαταληξία:', o: ['Ζευγαρωτή (ααββ)', 'Σταυρωτή (αββα)', 'Πλεκτή (αβαβ)', 'Ελεύθερη, χωρίς σταθερό σχήμα'], a: 2, e: 'τρόπους – ανθρώπους, πανοπλία – αδυναμία: ο 1ος με τον 3ο και ο 2ος με τον 4ο στίχο.', th: 'morfi', s: 0 }
+ ] },
+ { set: 'Γλώσσα', qs: [
+  { t: 'multi', q: 'Επίλεξε τους <b>λόγιους τύπους</b>.', o: ['κείνται', 'κάμω', 'ψεύδη', 'χρονώ', 'Εν πάση περιπτώσει', 'φόβον', 'αντικρύζω'], a: [0, 2, 4, 5], e: 'Λόγιοι: κείνται, ψεύδη, Εν πάση περιπτώσει, φόβον. Λαϊκοί: κάμω, χρονώ, αντικρύζω (δημοτικό ρήμα με την ορθογραφία του Καβάφη).', th: 'glossa', s: 1 },
+  { t: 'mc', q: '<q>Είκοσι επτά χρονώ</q>: ο τύπος «χρονώ» είναι:', o: ['Λόγια γενική πληθυντικού της καθαρεύουσας', 'Ιδιόρρυθμη ορθογραφία του Καβάφη για το «χρονών»', 'Αρχαϊκός τύπος δοτικής', 'Λαϊκή γενική πληθυντικού (= χρονών)'], a: 3, e: 'Λαϊκός τύπος της γενικής (όχι ορθογραφική ιδιορρυθμία), δίπλα σε λόγιες εκφράσεις όπως «Εν πάση περιπτώσει».', th: 'glossa', s: 3 }
+ ] }
+];
+
+// ══════════ ΘΕΩΡΙΑ ══════════
+const CARDS = [
+ { id: 'poiitiki', group: 'Ο Καβάφης και η ποίησή του', tag: 'καβαφική ποίηση', title: 'Η ποίηση του Καβάφη',
+   lead: 'Ο Κωνσταντίνος Π. Καβάφης (1863–1933) γεννήθηκε και έζησε σχεδόν όλη του τη ζωή στην <b>Αλεξάνδρεια</b> της Αιγύπτου. Η «Ιθάκη» δημοσιεύτηκε το 1911.',
+   blocks: [
+    { h: 'Κατηγορίες ποιημάτων', table: { head: ['Κατηγορία', 'Παράδειγμα'], rows: [['ιστορικά (και ψευδοϊστορικά)', 'θέματα κυρίως από την ελληνιστική και τη βυζαντινή εποχή · «Αιμιλιανός Μονάη»'], ['φιλοσοφικά ή διδακτικά', '«Ιθάκη», «Τείχη», «Η πόλις»'], ['ερωτικά ή ηδονικά', 'μνήμη και ηδονή']] } },
+    { h: 'Χαρακτηριστικά', items: [
+      { t: '<b>Ειρωνεία</b> και ανατροπή στο τέλος («Αιμιλιανός Μονάη»).' },
+      { t: '<b>Διδακτικός, παραινετικός τόνος</b> σε δεύτερο πρόσωπο («Ιθάκη»).' },
+      { t: '<b>Λιτότητα και πεζολογικό ύφος</b>: λόγος καθαρός, σχεδόν συνομιλιακός, χωρίς ομοιοκαταληξία.' },
+      { t: '<b>Ιστορικό ή μυθικό υλικό</b> με νέα, συμβολική σημασία.' },
+      { t: '<b>Μείξη γλωσσικών επιπέδων</b>: δημοτική, λόγιοι τύποι, ιδιωματισμοί.' }] }
+   ] },
+ { id: 'didaktiko', group: 'Ο Καβάφης και η ποίησή του', tag: 'διδακτικό ποίημα', title: 'Διδακτικό ποίημα και δεύτερο πρόσωπο',
+   lead: 'Ο ποιητής δίνει <b>συμβουλές</b> στον αναγνώστη. Το <b>δεύτερο πρόσωπο</b> κάνει την παραίνεση πιο έντονη: το ποίημα κερδίζει σε αμεσότητα και κάθε αναγνώστης αισθάνεται ότι απευθύνεται στον ίδιο.',
+   blocks: [
+    { h: 'Ρηματικές επιλογές', table: { head: ['Επιλογή', 'Στο ποίημα'], rows: [['προτρεπτική υποτακτική', 'να εύχεσαι, να σταματήσεις, να πας, να μάθεις <span class="v">Ιθ. 2, 17, 22–23</span>'], ['απαγόρευση (μη + ρήμα)', 'μη φοβάσαι, μη βιάζεις <span class="v">Ιθ. 5, 26</span>'], ['μέλλοντας με βεβαιότητα', 'δεν θα βρεις, θα μπαίνεις <span class="v">Ιθ. 6, 16</span>'], ['υποθετικές προτάσεις (προϋποθέσεις)', 'αν μέν’ η σκέψις σου υψηλή <span class="v">Ιθ. 7, 11–12</span>']] } },
+    { h: 'Αποτέλεσμα', note: 'Το ποίημα μοιάζει με συζήτηση ενός σοφού, έμπειρου ανθρώπου με έναν νέο που ξεκινά τη ζωή του.' }
+   ] },
+ { id: 'symvola', group: 'Ο Καβάφης και η ποίησή του', tag: 'σύμβολα', title: 'Σύμβολα και αλληγορία',
+   lead: 'Ολόκληρο το ποίημα είναι μια <b>αλληγορία</b>: το ταξίδι προς την Ιθάκη αποδίδει την πορεία της ζωής.',
+   blocks: [
+    { h: 'Τα σύμβολα', table: { head: ['Σύμβολο', 'Σημασία'], rows: [['ταξίδι, δρόμος', 'η ζωή'], ['Ιθάκη', 'ο στόχος, ο προορισμός· το κίνητρο της ζωής'], ['Λαιστρυγόνες, Κύκλωπες, Ποσειδώνας', 'οι δυσκολίες· κυρίως οι φόβοι μας, τα εσωτερικά εμπόδια'], ['λιμάνια πρωτοειδωμένα', 'νέες εμπειρίες, νέοι άνθρωποι'], ['εμπορεία, πραγματείες, μυρωδικά', 'τα πνευματικά και τα αισθητικά αγαθά'], ['πόλεις Αιγυπτιακές', 'η γνώση, ο πολιτισμός'], ['αράζω στο νησί (γέρος)', 'το τέλος της ζωής'], ['οι Ιθάκες', 'οι διαδοχικοί στόχοι του ανθρώπου']] } }
+   ] },
+ { id: 'omiros', group: 'Ο Καβάφης και η ποίησή του', tag: 'ομηρική αναφορά', title: 'Ο ομηρικός μύθος και η αντιστροφή του',
+   lead: 'Ο Καβάφης αξιοποιεί την <b>Οδύσσεια</b>, αλλά αλλάζει το νόημά της.',
+   blocks: [
+    { h: 'Ομηρικά πρόσωπα', table: { head: ['Πρόσωπο', 'Στην Οδύσσεια'], rows: [['Λαιστρυγόνες', 'ανθρωποφάγοι γίγαντες που κατέστρεψαν τα πλοία του Οδυσσέα'], ['Κύκλωπες', 'μονόφθαλμοι γίγαντες· ο Πολύφημος έφαγε συντρόφους του Οδυσσέα'], ['Ποσειδώνας', 'καταδιώκει τον Οδυσσέα από οργή για την τύφλωση του γιου του, του Πολύφημου']] } },
+    { h: 'Η αντιστροφή', table: { head: ['Οδυσσέας', 'Ο ταξιδιώτης του ποιήματος'], rows: [['ταξίδι νόστου (επιστροφή)', 'ταξίδι πηγαιμού (μετάβαση)'], ['εύχεται να είναι σύντομο', 'εύχεται να είναι μακρύ'], ['εξωτερικά τέρατα και θεοί', 'εσωτερικά εμπόδια, οι φόβοι της ψυχής']] } }
+   ] },
+ { id: 'glossa', group: 'Ο Καβάφης και η ποίησή του', tag: 'γλώσσα Καβάφη', title: 'Η γλώσσα του Καβάφη',
+   lead: 'Βάση η <b>δημοτική</b>, με <b>λόγιους τύπους της καθαρεύουσας</b> και <b>λαϊκούς, κωνσταντινουπολίτικους ιδιωματισμούς</b>. Ο Καβάφης είχε ζήσει στην Κωνσταντινούπολη (1882–1885). Η μείξη δίνει στο ποίημα ένα ιδιότυπο, προσωπικό ύφος.',
+   blocks: [
+    { h: 'Λόγιοι τύποι (καθαρεύουσα)', table: { head: ['Τύπος', 'Σχόλιο'], rows: [['σκέψις, συγκίνησις, ευχαρίστησι <span class="v">Ιθ. 7, 8, 15</span>', 'κατάληξη -ις / -σι'], ['τους Λαιστρυγόνας, τους Κύκλωπας, λιμένας <span class="v">Ιθ. 4, 16</span>', 'αιτιατική πληθ. σε -ας'], ['πρωτοειδωμένους, προσδοκώντας <span class="v">Ιθ. 16, 30</span>', 'λόγιες μετοχές'], ['το φθάσιμον <span class="v">Ιθ. 25</span>', 'ουδέτερο σε -ον'], ['εμπορεία, πραγματείες, πτωχική <span class="v">Ιθ. 17, 18, 34</span>', 'λόγιο λεξιλόγιο'], ['φόβον <span class="v">Μον. 4</span>', 'αιτιατική με τελικό -ν'], ['κείνται, ψεύδη, τρωτά <span class="v">Μον. 7–8</span>', 'λόγιο λεξιλόγιο (κεῖμαι = βρίσκομαι)'], ['Ρήματα της καυχήσεως, Εν πάση περιπτώσει <span class="v">Μον. 9, 11</span>', 'λόγιες εκφράσεις']] } },
+    { h: 'Λαϊκοί και κωνσταντινουπολίτικοι τύποι', table: { head: ['Τύπος', 'Σχόλιο'], rows: [['να σε δώσει, σ’ έδωσε <span class="v">Ιθ. 30, 31, 33</span>', 'αιτιατική αντί για γενική (= σου)'], ['τες καλές <span class="v">Ιθ. 18</span>', 'άρθρο τες αντί για τις'], ['κουβανείς <span class="v">Ιθ. 11</span>', '= κουβαλάς'], ['δεν σε γέλασε, μες, πρωιά <span class="v">Ιθ. 34, 11, 14</span>', 'λαϊκοί τύποι'], ['κάμω, χρονώ <span class="v">Μον. 2, 12</span>', 'λαϊκοί τύποι (= κάνω, χρονών)']] } },
+    { h: 'Η ορθογραφία του Καβάφη', note: '<b>ταξείδι</b>, <b>Καλλίτερα</b>, <b>αντικρύζω</b>, <b>η Ιθάκες</b>, <b>η πληγές</b> (άρθρο «η» στον πληθυντικό του θηλυκού), <b>νά ’καμε</b> (τονισμένο «νά» πριν από έκθλιψη). Ο ποιητής ακολουθούσε δικούς του ορθογραφικούς κανόνες.' }
+   ] },
+ { id: 'eironeia', group: 'Ο Καβάφης και η ποίησή του', tag: 'ειρωνεία', title: 'Ειρωνεία και δραματική ειρωνεία',
+   lead: '<b>Ειρωνεία</b>: ο ποιητής αποστασιοποιείται και υπονομεύει όσα λέει ή πιστεύει ένα πρόσωπο. <b>Δραματική ειρωνεία</b>: ο ήρωας είναι βέβαιος για κάτι που η εξέλιξη, γνωστή στον αναγνώστη, διαψεύδει. Η ειρωνεία είναι βασικό γνώρισμα της καβαφικής ποίησης.',
+   blocks: [{ h: 'Στον «Αιμιλιανό Μονάη»', table: { head: ['Φράση', 'Λειτουργία'], rows: [['Ρήματα της καυχήσεως <span class="v">Μον. 9</span>', 'τα λόγια του ήρωα χαρακτηρίζονται καύχημα'], ['Άραγε νά ’καμε ποτέ την πανοπλία αυτή; <span class="v">Μον. 10</span>', 'αμφιβολία'], ['Εν πάση περιπτώσει, δεν την φόρεσε πολύ <span class="v">Μον. 11</span>', 'συγκατάβαση'], ['Είκοσι επτά χρονώ, στην Σικελία πέθανε <span class="v">Μον. 12</span>', 'ανατροπή: η «πανοπλία» δεν τον προστάτεψε από τη μοίρα']] } }] },
+ { id: 'fones', group: 'Ο Καβάφης και η ποίησή του', tag: 'πρόσωπα και φωνές', title: 'Ποιος μιλά; Πρόσωπα και φωνές',
+   lead: 'Στο ποίημα ακούγεται μια <b>φωνή</b>, το <b>ποιητικό υποκείμενο</b>, που δεν ταυτίζεται πάντα με τον ποιητή. Όπως στην πεζογραφία ξεχωρίζουμε τον <b>συγγραφέα</b> από τον <b>αφηγητή</b>, έτσι και στην ποίηση ξεχωρίζουμε τον <b>ποιητή</b> από το <b>ποιητικό υποκείμενο</b>. Ο Καβάφης αλλάζει συχνά φωνή: άλλοτε μιλά ένα πρόσωπο, άλλοτε μια φωνή που σχολιάζει, άλλοτε εναλλάσσονται.',
+   blocks: [{ h: 'Ποιητής και ποιητικό υποκείμενο', table: { head: ['Πεζογραφία', 'Ποίηση'], rows: [['συγγραφέας: το πραγματικό πρόσωπο που γράφει', 'ποιητής: ο Κ. Π. Καβάφης, ιστορικό πρόσωπο'], ['αφηγητής: η φωνή που αφηγείται την ιστορία', 'ποιητικό υποκείμενο: η φωνή που ακούγεται στο ποίημα'], ['ήρωες: τα πρόσωπα της ιστορίας', 'πρόσωπα του ποιήματος: συχνά μιλούν τα ίδια, σε α΄ πρόσωπο (περσόνα)']] } },
+    { h: 'Στα ποιήματα', table: { head: ['Ποίημα', 'Φωνή'], rows: [['«Ιθάκη»', 'β΄ πρόσωπο: ο ποιητής συμβουλεύει τον αναγνώστη-ταξιδιώτη'], ['«Αιμιλιανός Μονάη», στρ. 1–2', 'α΄ πρόσωπο: μιλά ο ήρωας, όχι ο ποιητής· το «εγώ» είναι περσόνα (δραματικός μονόλογος)'], ['«Αιμιλιανός Μονάη», στρ. 3', 'γ΄ πρόσωπο: μιλά το ποιητικό υποκείμενο, σαν αφηγητής ή χορός αρχαίας τραγωδίας']] } },
+    { h: 'Η λειτουργία των δύο προσώπων στον «Αιμιλιανό Μονάη»', table: { head: ['Πρόσωπο', 'Λειτουργία'], rows: [['α΄ πρόσωπο <span class="v">Μον. 1–8</span>', 'αμεσότητα και υποκειμενικότητα: ακούμε τον ήρωα «από μέσα», με τη βεβαιότητα και τις αυταπάτες του· μιλώντας, αποκαλύπτει περισσότερα απ’ όσα θέλει'], ['γ΄ πρόσωπο <span class="v">Μον. 9–12</span>', 'απόσταση και αντικειμενικότητα: η φωνή βλέπει τον ήρωα «από έξω», τον κρίνει («καυχήσεως»), αμφιβάλλει («Άραγε») και φανερώνει την έκβαση που εκείνος αγνοούσε']] } },
+    { h: 'Θεατρικότητα στον «Αιμιλιανό Μονάη»', items: [
+      { t: '<b>Δραματοποίηση</b>: ο ήρωας μιλά ο ίδιος, σε ευθύ λόγο· ο αναγνώστης τον ακούει χωρίς μεσολαβητή, όπως ο θεατής ακούει τον ηθοποιό. Ο λόγος αποκτά αμεσότητα και ζωντάνια.' },
+      { t: '<b>Η σκηνή και η αυλαία</b>: η παύλα (—) στο τέλος του στ. 8 κλείνει τον μονόλογο σαν αυλαία· μετά μιλά άλλη φωνή.' },
+      { t: '<b>Ο σχολιαστής</b>: το ποιητικό υποκείμενο, σαν χορός ή αφηγητής, κρίνει όσα είπε ο ήρωας («Ρήματα της καυχήσεως») και φανερώνει την έκβαση.' },
+      { t: '<b>Αποτέλεσμα</b>: βλέπουμε τον ήρωα πρώτα από μέσα και ύστερα από έξω· η απόσταση ανάμεσα στις δύο φωνές γεννά την ειρωνεία.' }] },
+    { h: 'Προσοχή', note: 'Δεν γράφουμε «ο Καβάφης λέει» για τα λόγια του ήρωα. Και η φωνή της στρ. 3 είναι ποιητικό υποκείμενο: τη δημιουργεί ο ποιητής, αλλά δεν ταυτίζεται κατ’ ανάγκη μαζί της. Τη στάση του ίδιου του Καβάφη μπορούμε μόνο να την εικάσουμε από το σύνολο του έργου του.' }] },
+ { id: 'istoriko', group: 'Ο Καβάφης και η ποίησή του', tag: 'ιστορικό πλαίσιο', title: 'Επινοημένο πρόσωπο σε ιστορικό πλαίσιο',
+   lead: 'Ο Καβάφης τοποθετεί συχνά <b>επινοημένα πρόσωπα</b> σε πραγματικό ιστορικό περιβάλλον. Ο Αιμιλιανός Μονάη είναι δημιούργημα του ποιητή.',
+   blocks: [{ h: 'Ο τίτλος', table: { head: ['Στοιχείο', 'Τι δηλώνει'], rows: [['Αιμιλιανός Μονάη', 'λατινικό μικρό όνομα με μη ελληνικό επώνυμο: ταυτότητα μεικτή, όπως η Αλεξάνδρεια της εποχής'], ['Αλεξανδρεύς', 'η καταγωγή του: η Αλεξάνδρεια, η πόλη του Καβάφη'], ['628–655 μ.Χ.', 'έζησε μόλις 27 χρόνια· στα νιάτα του η Αλεξάνδρεια πέφτει στους Άραβες (641/646)'], ['Σικελία (στ. 12)', 'ο τόπος του θανάτου, μακριά από την πατρίδα, μάλλον ως ξεριζωμένος']] } },
+    { h: 'Προσοχή', note: 'Ο τίτλος, με όνομα, καταγωγή και χρονολογίες, θυμίζει επιτύμβια επιγραφή· ο αναγνώστης ξέρει από την αρχή ότι ο ήρωας πέθανε νέος.' }] },
+ { id: 'prosopeio', group: 'Ο Καβάφης και η ποίησή του', tag: 'αλήθεια και προσωπείο', title: 'Η αλήθεια του εαυτού και το προσωπείο',
+   lead: 'Μπορεί ο άνθρωπος να γίνει <b>άτρωτος</b> κρύβοντας τον αληθινό του εαυτό πίσω από ψέματα και υποκρισίες;',
+   blocks: [{ h: 'Στον «Αιμιλιανό Μονάη»', items: [
+      { t: '<b>Η πίστη του ήρωα</b>: αν αλλάξει την εικόνα του, οι άλλοι δεν θα βρίσκουν τις αδυναμίες του και δεν θα μπορούν να τον πληγώσουν.' },
+      { t: '<b>Η αντίφαση</b>: η καύχηση για το άτρωτο ομολογεί «πληγές» και «ψεύδη»· η πανοπλία προδίδει τον φόβο που κρύβει.' },
+      { t: '<b>Το κόστος</b>: όποιος αλλοιώνει την ταυτότητά του χάνει τον εαυτό του, αλλοτριώνεται και ζει μέσα στο ψέμα και την ανασφάλεια.' },
+      { t: '<b>Η στάση του Καβάφη</b>: απορρίπτει την υπόκριση· οι άνθρωποι οφείλουν να ζουν με την αλήθεια της φύσης τους (πβ. «Ηγεμών εκ Δυτικής Λιβύης»).' },
+      { t: '<b>Η μοίρα</b>: όσες προφυλάξεις κι αν πάρει κανείς, δεν ξεφεύγει από τον πόνο και τον θάνατο.' }] },
+    { h: 'Μια ακόμη ανάγνωση', note: 'Ο ίδιος ο Καβάφης έζησε με «ψεύδη που σκεπάζουν», κρύβοντας την ερωτική του ταυτότητα σε μια συντηρητική κοινωνία. Ίσως ο Αιμιλιανός είναι μια εκδοχή του εαυτού του που πέθανε νέα, πριν μάθει αν η μάσκα αξίζει τον κόπο.' }] },
+ { id: 'morfi', group: 'Ο Καβάφης και η ποίησή του', tag: 'στροφές και ομοιοκαταληξία', title: 'Μορφή: στροφές και ομοιοκαταληξία',
+   lead: 'Ο Καβάφης χρησιμοποιεί άλλοτε ελεύθερη μορφή και άλλοτε τετράστιχες στροφές με ομοιοκαταληξία.',
+   blocks: [{ h: 'Στα ποιήματα', table: { head: ['Ποίημα', 'Μορφή'], rows: [['«Ιθάκη»', 'πέντε άνισες στροφές, χωρίς ομοιοκαταληξία'], ['«Αιμιλιανός Μονάη», στρ. 1–2', 'τετράστιχα με πλεκτή ομοιοκαταληξία (αβαβ): τρόπους – ανθρώπους, πανοπλία – αδυναμία · ξέρει – μέρη, πλησιάζουν – σκεπάζουν'], ['«Αιμιλιανός Μονάη», στρ. 3', 'χωρίς ομοιοκαταληξία, πεζολογικοί στίχοι: η «πανοπλία» της ρίμας πέφτει μαζί με τη φωνή του ήρωα']] } }] },
+ { id: 'metafora', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'μεταφορά', title: 'Μεταφορά και αλληγορία',
+   lead: '<b>Μεταφορά</b>: μια λέξη χρησιμοποιείται με σημασία διαφορετική από την κυριολεκτική, με βάση μια ομοιότητα. <b>Αλληγορία</b>: μια ολόκληρη ιστορία ή εικόνα λέει κάτι άλλο από αυτό που φαίνεται.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Φράση', 'Σημασία'], rows: [['πηγαιμός για την Ιθάκη <span class="v">Ιθ. 1</span>', 'η πορεία της ζωής (αλληγορία)'], ['κουβανείς μες στην ψυχή σου <span class="v">Ιθ. 11</span>', 'κρατάς μέσα σου τους φόβους'], ['ν’ αράξεις στο νησί <span class="v">Ιθ. 28</span>', 'να φτάσεις στο τέλος της ζωής'], ['πλούσιος με όσα κέρδισες <span class="v">Ιθ. 29</span>', 'πλούσιος σε γνώσεις και εμπειρίες'], ['πανοπλία <span class="v">Μον. 2</span>', 'το προσωπείο, η ψεύτικη εικόνα που προστατεύει'], ['πληγές, τρωτά μέρη <span class="v">Μον. 7</span>', 'οι αδυναμίες'], ['τα ψεύδη που θα με σκεπάζουν <span class="v">Μον. 8</span>', 'τα ψέματα σαν κάλυμμα']] } }] },
+ { id: 'epanalipsi', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'επανάληψη', title: 'Επανάληψη',
+   lead: 'Η ίδια λέξη, φράση ή στίχος επαναλαμβάνεται για <b>έμφαση</b>. Στην «Ιθάκη» οι επαναλήψεις τονίζουν τις βασικές προτροπές.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Επανάληψη', 'Λειτουργία'], rows: [['Να εύχεσαι να ’ναι μακρύς ο δρόμος <span class="v">Ιθ. 2, 13</span>', 'η κεντρική προτροπή, σαν επωδός'], ['Τους Λαιστρυγόνας και τους Κύκλωπας <span class="v">Ιθ. 4, 9</span>', 'επιστροφή στο μοτίβο με νέο νόημα'], ['ηδονικά μυρωδικά <span class="v">Ιθ. 20–21</span>', 'ένταση της απόλαυσης'], ['να μάθεις και να μάθεις <span class="v">Ιθ. 23</span>', 'διάρκεια και αξία της μάθησης']] } }] },
+ { id: 'epanafora', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'επαναφορά', title: 'Επαναφορά',
+   lead: 'Η ίδια λέξη επαναλαμβάνεται στην <b>αρχή</b> διαδοχικών φράσεων, προτάσεων ή στίχων.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Φράση', 'Αποτέλεσμα'], rows: [['γεμάτος περιπέτειες, γεμάτος γνώσεις <span class="v">Ιθ. 3</span>', 'πληρότητα του ταξιδιού'], ['αν μέν’ η σκέψις…, αν εκλεκτή… <span class="v">Ιθ. 7</span>', 'έμφαση στις προϋποθέσεις'], ['αν δεν τους κουβανείς…, αν η ψυχή… <span class="v">Ιθ. 11–12</span>', 'έμφαση στις προϋποθέσεις'], ['με τι ευχαρίστησι, με τι χαρά <span class="v">Ιθ. 15</span>', 'ενθουσιασμός'], ['Με λόγια, με φυσιογνωμία, και με τρόπους <span class="v">Μον. 1</span>', 'συσσώρευση των «υλικών» της πανοπλίας']] } }] },
+ { id: 'antithesi', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'αντίθεση', title: 'Αντίθεση',
+   lead: 'Παρατίθενται έννοιες με <b>αντίθετο</b> περιεχόμενο, ώστε να φωτίζεται η μία από την άλλη.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Αντίθεση', 'Νόημα'], rows: [['Πάντα στον νου σου… / Αλλά μη βιάζεις <span class="v">Ιθ. 24–26</span>', 'στόχος, αλλά χωρίς βιασύνη'], ['πλούσιος… / μη προσδοκώντας πλούτη <span class="v">Ιθ. 29–30</span>', 'ο πλούτος είναι το ταξίδι'], ['πτωχική / δεν σε γέλασε <span class="v">Ιθ. 34</span>', 'φαινομενική φτώχεια, πραγματική αξία'], ['νόστος / πηγαιμός', 'Οδυσσέας και ταξιδιώτης του ποιήματος'], ['θα θέλουν να με βλάψουν / Αλλά δεν θα ξέρει <span class="v">Μον. 5</span>', 'η κακία των άλλων και η «θωράκιση» του ήρωα'], ['εξαίρετη πανοπλία / πέθανε <span class="v">Μον. 2, 12</span>', 'η βεβαιότητα και η ματαίωσή της']] } }] },
+ { id: 'prosopopoiia', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'προσωποποίηση', title: 'Προσωποποίηση',
+   lead: 'Άψυχα ή αφηρημένες έννοιες παρουσιάζονται να <b>ενεργούν σαν πρόσωπα</b>.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Φράση', 'Τι προσωποποιείται'], rows: [['η ψυχή σου δεν τους στήνει εμπρός σου <span class="v">Ιθ. 12</span>', 'η ψυχή'], ['Η Ιθάκη σ’ έδωσε τ’ ωραίο ταξείδι <span class="v">Ιθ. 31</span>', 'η Ιθάκη'], ['η Ιθάκη δεν σε γέλασε <span class="v">Ιθ. 34</span>', 'η Ιθάκη']] } }] },
+ { id: 'asyndeto', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'ασύνδετο / πολυσύνδετο', title: 'Ασύνδετο και πολυσύνδετο σχήμα',
+   lead: '<b>Ασύνδετο</b>: όροι ή προτάσεις χωρίς συνδέσμους, με κόμμα· δίνει ζωντάνια και γρήγορο ρυθμό. <b>Πολυσύνδετο</b>: επανάληψη του συνδέσμου (και…και…)· τονίζει κάθε στοιχείο χωριστά.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Φράση', 'Σχήμα'], rows: [['γεμάτος περιπέτειες, γεμάτος γνώσεις <span class="v">Ιθ. 3</span>', 'ασύνδετο'], ['σεντέφια και κοράλλια, κεχριμπάρια κ’ έβενους <span class="v">Ιθ. 19</span>', 'εναλλαγή πολυσύνδετου και ασύνδετου'], ['και τες καλές…, και ηδονικά μυρωδικά <span class="v">Ιθ. 18, 20</span>', 'πολυσύνδετο: συσσώρευση αποκτημάτων']] } }] },
+ { id: 'yperbato', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'υπερβατό', title: 'Υπερβατό',
+   lead: 'Αλλάζει η συνηθισμένη σειρά των λέξεων, για να <b>τονιστεί</b> ένας όρος.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Φράση', 'Τι τονίζεται'], rows: [['Τους Λαιστρυγόνας και τους Κύκλωπας… μη φοβάσαι <span class="v">Ιθ. 4–5</span>', 'τα εμπόδια (αντικείμενο στην αρχή)'], ['Πολλά τα καλοκαιρινά πρωιά να είναι <span class="v">Ιθ. 14</span>', 'το «πολλά»'], ['Καλλίτερα χρόνια πολλά να διαρκέσει <span class="v">Ιθ. 27</span>', 'η διάρκεια'], ['μια εξαίρετη θα κάμω πανοπλία <span class="v">Μον. 2</span>', 'η «εξαίρετη» πανοπλία']] } }] },
+ { id: 'eikones', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'εικόνες', title: 'Εικόνες',
+   lead: 'Περιγραφές που απευθύνονται στις <b>αισθήσεις</b> και κάνουν το ταξίδι ζωντανό.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Εικόνα', 'Είδος'], rows: [['καλοκαιρινά πρωιά, λιμένας πρωτοειδωμένους <span class="v">Ιθ. 14–16</span>', 'οπτική, ειδυλλιακή'], ['σεντέφια και κοράλλια, κεχριμπάρια κ’ έβενους <span class="v">Ιθ. 19</span>', 'οπτική (χρώματα, υλικά)'], ['ηδονικά μυρωδικά <span class="v">Ιθ. 20–21</span>', 'οσφρητική']] } }] },
+ { id: 'erotisi', group: 'Σχήματα λόγου και εκφραστικά μέσα', tag: 'ερώτηση', title: 'Ερώτηση (ρητορική – απορηματική)',
+   lead: 'Ερώτηση που <b>δεν περιμένει απάντηση</b>· εκφράζει απορία, αμφιβολία ή ειρωνεία και κάνει τον λόγο πιο ζωντανό.',
+   blocks: [{ h: 'Στο ποίημα', table: { head: ['Φράση', 'Λειτουργία'], rows: [['Άραγε νά ’καμε ποτέ την πανοπλία αυτή; <span class="v">Μον. 10</span>', 'αμφιβολία και ειρωνεία· αφήνει ανοιχτό το ενδεχόμενο']] } }] }
+];
+
+// ══════════ ΑΣΚΗΣΕΙΣ ΙΘΑΚΗΣ ══════════
+const ITH_EX = [
+ { set: 'Ερμηνεία', qs: [
+  { t: 'mc', q: 'Τι είδους ταξίδι περιγράφει το ποίημα;', o: ['Ταξίδι νόστου: ο ταξιδιώτης, όπως ο Οδυσσέας, επιστρέφει στην πατρίδα του', 'Ταξίδι περιπλάνησης: ο ταξιδιώτης κινείται χωρίς συγκεκριμένο προορισμό', 'Ταξίδι πηγαιμού: ο ταξιδιώτης ξεκινά για πρώτη φορά προς την Ιθάκη', 'Ταξίδι φυγής: ο ταξιδιώτης αφήνει την Ιθάκη για να γνωρίσει τον κόσμο'], a: 2, e: 'Ο ταξιδιώτης ξεκινά για την Ιθάκη, δεν επιστρέφει σε αυτήν: «Σα βγεις στον πηγαιμό».', th: 'omiros', s: 0 },
+  { t: 'mc', q: 'Γιατί ο ποιητής προτρέπει να ευχόμαστε να είναι <q>μακρύς ο δρόμος</q>;', o: ['Για να καθυστερήσει η άφιξη, επειδή η Ιθάκη θα μας απογοητεύσει', 'Για να μας προσφέρει το ταξίδι όσο περισσότερες περιπέτειες και γνώσεις', 'Για να προλάβουμε να προετοιμαστούμε για τους κινδύνους του δρόμου', 'Για να φτάσουμε στην Ιθάκη φορτωμένοι με τα αγαθά των εμπορείων'], a: 1, e: 'Το μακρύ ταξίδι προσφέρει εναλλαγές της τύχης (περιπέτειες) και εμπειρίες (γνώσεις).', th: 'symvola', s: 0 },
+  { t: 'tf', q: 'Ο Οδυσσέας ευχόταν το ταξίδι της επιστροφής του να είναι σύντομο.', a: 0, e: 'Σωστό. Ο ταξιδιώτης του ποιήματος εύχεται το αντίθετο: μακρύ ταξίδι.', th: 'omiros', s: 0 },
+  { t: 'mc', q: 'Τι συμβολίζουν οι Λαιστρυγόνες, οι Κύκλωπες και ο Ποσειδώνας;', o: ['Τους εξωτερικούς εχθρούς που απειλούν αναπόφευκτα κάθε ταξιδιώτη', 'Τη θεϊκή τιμωρία για όσους τολμούν να ξεπεράσουν τα όριά τους', 'Τους ανθρώπους που φθονούν την πρόοδό μας και μας εμποδίζουν', 'Τις δυσκολίες της ζωής, που γεννιούνται κυρίως από τους φόβους μας'], a: 3, e: 'Είναι τα εμπόδια του ομηρικού ταξιδιού, που εδώ γίνονται σύμβολα των δυσκολιών και των φόβων.', th: 'symvola', s: 1 },
+  { t: 'mc', q: 'Με ποια προϋπόθεση ο ταξιδιώτης δεν θα συναντήσει τέτοια εμπόδια (στ. 7–8);', o: ['Αν ταξιδεύει με σύνεση και αποφεύγει τα επικίνδυνα περάσματα', 'Αν έχει πάντα στον νου του την Ιθάκη και δεν παρεκκλίνει από τον δρόμο', 'Αν η σκέψη του μένει υψηλή και εκλεκτή συγκίνηση αγγίζει πνεύμα και σώμα', 'Αν έχει δίπλα του έμπειρους συντρόφους που θα τον προστατεύουν'], a: 2, e: 'Ο ταξιδιώτης πρέπει να έχει υψηλούς στόχους και να καλύπτει τις πνευματικές του ανάγκες με αξιόλογες αναζητήσεις. Η Ιθάκη «στον νου» (στ. 24) είναι άλλη προτροπή.', th: 'didaktiko', s: 1 },
+  { t: 'tf', q: 'Στους στ. 9–12 τα εμπόδια παρουσιάζονται ως εξωτερικοί κίνδυνοι που δεν μπορούμε να αποφύγουμε.', a: 1, e: 'Λάθος. Τα εμπόδια είναι εσωτερικά: θα τα συναντήσουμε μόνο αν τα «κουβανούμε μες στην ψυχή» μας.', th: 'symvola', s: 2 },
+  { t: 'mc', q: 'Γιατί ο ποιητής επαναλαμβάνει στον στ. 13 την προτροπή του στ. 2;', o: ['Για να τονίσει ότι το ταξίδι, που ταυτίζεται με τη ζωή, δεν πρέπει να βιαστούμε να το τελειώσουμε', 'Για να κλείσει την ενότητα των κινδύνων και να καθησυχάσει τον αναγνώστη', 'Για να δείξει ότι ο δρόμος θα μακρύνει εξαιτίας των εμποδίων', 'Για να υπενθυμίσει ότι η Ιθάκη βρίσκεται πραγματικά πολύ μακριά'], a: 0, e: 'Η επανάληψη τονίζει την κεντρική προτροπή: το ταξίδι-ζωή πρέπει να διαρκέσει.', th: 'epanalipsi', s: 3 },
+  { t: 'mc', q: 'Μεταφορικά, τα <q>λιμάνια πρωτοειδωμένα</q> είναι:', o: ['Οι σταθμοί όπου ξεκουραζόμαστε από τις δυσκολίες της ζωής', 'Οι ενδιάμεσοι στόχοι που πρέπει να κατακτήσουμε πριν από την Ιθάκη', 'Κάθε νέα εμπειρία και κάθε νέος άνθρωπος που γνωρίζουμε', 'Οι αναμνήσεις από τα πρώτα, ξέγνοιαστα χρόνια της ζωής'], a: 2, e: 'Η προτροπή διαβάζεται και κυριολεκτικά (νέοι τόποι) και μεταφορικά (νέες εμπειρίες).', th: 'symvola', s: 4 },
+  { t: 'mc', q: 'Τι εκφράζει η προτροπή για τα <q>εμπορεία Φοινικικά</q>;', o: ['Την απόκτηση υλικού πλούτου, που θα εξασφαλίσει το μέλλον του ταξιδιώτη', 'Την προτροπή να ζήσει ο ταξιδιώτης από το εμπόριο και τα ταξίδια', 'Την ανάγκη να γνωρίσει την ιστορία των αρχαίων ναυτικών λαών', 'Την επαφή με ξένους πολιτισμούς, που διευρύνει γνώσεις και τρόπο σκέψης'], a: 3, e: 'Η Φοινίκη ήταν κέντρο όπου συναντιούνταν λαοί και προϊόντα· τα «εμπορεύματα» είναι κυρίως πνευματικά αγαθά.', th: 'symvola', s: 5 },
+  { t: 'tf', q: 'Με τα <q>ηδονικά μυρωδικά</q> ο ποιητής δείχνει ότι ο άνθρωπος πρέπει να φροντίζει μόνο το πνεύμα του.', a: 1, e: 'Λάθος. Ο άνθρωπος, για να είναι πλήρης, πρέπει να φροντίζει και το πνεύμα και το σώμα του.', th: 'eikones', s: 6 },
+  { t: 'mc', q: 'Γιατί ο ποιητής στέλνει τον ταξιδιώτη σε <q>πόλεις Αιγυπτιακές</q>;', o: ['Από θαυμασμό για τον αιγυπτιακό πολιτισμό και ευγνωμοσύνη προς την Αίγυπτο, όπου έζησε', 'Γιατί από την Αίγυπτο πέρασε και ο Οδυσσέας στην περιπλάνησή του', 'Γιατί εκεί βρίσκονταν τα πλουσιότερα εμπορεία της Ανατολής', 'Για να δείξει ότι η αληθινή γνώση υπάρχει μόνο στους αρχαίους πολιτισμούς'], a: 0, e: 'Ο αιγυπτιακός πολιτισμός είναι πλούσιος σε γνώσεις· ο Καβάφης γεννήθηκε και έζησε στην Αλεξάνδρεια.', th: 'poiitiki', s: 7 },
+  { t: 'mc', q: 'Γιατί ο ταξιδιώτης πρέπει να έχει <q>πάντα στον νου</q> του την Ιθάκη;', o: ['Για να μη χάσει τον δρόμο και να φτάσει όσο γίνεται γρηγορότερα', 'Για να μη γοητευτεί από τις ηδονές και ξεχάσει το καθήκον του', 'Για να μην εγκαταλείψει την προσπάθεια ούτε να συμβιβαστεί με κάτι λιγότερο', 'Για να θυμάται την πατρίδα που άφησε πίσω του'], a: 2, e: 'Αν ξεχάσει τον στόχο, κινδυνεύει να παρεκτραπεί και να μην ολοκληρώσει σωστά το ταξίδι. Ο ποιητής δεν απορρίπτει τις ηδονές· αντίθετα, τις προτείνει (στ. 20–21).', th: 'symvola', s: 8 },
+  { t: 'mc', q: 'Τι προσφέρει τελικά η Ιθάκη στον ταξιδιώτη;', o: ['Πλούτη, ως ανταμοιβή για τις δυσκολίες του ταξιδιού', 'Γαλήνη και ανάπαυση στο τέλος της ζωής', 'Τη σοφία, που την αποκτά κανείς μόνο όταν φτάσει', 'Το ωραίο ταξίδι: ήταν το κίνητρο για να ξεκινήσει'], a: 3, e: '«Η Ιθάκη σ’ έδωσε τ’ ωραίο ταξείδι. Χωρίς αυτήν δεν θα ’βγαινες στον δρόμο. Άλλα δεν έχει να σε δώσει πια.»', th: 'symvola', s: 11 },
+  { t: 'mc', q: 'Τι δηλώνει ο πληθυντικός <q>Ιθάκες</q> στον τελευταίο στίχο;', o: ['Ότι η Ιθάκη ήταν τελικά μια ψευδαίσθηση', 'Ότι οι στόχοι είναι διαδοχικοί: κάθε κατάκτηση γεννά έναν νέο, υψηλότερο', 'Ότι ο ταξιδιώτης, απογοητευμένος, θα αναζητήσει μια καλύτερη Ιθάκη', 'Ότι ο ταξιδιώτης πέρασε από πολλά νησιά πριν φτάσει'], a: 1, e: 'Κάθε φορά που φτάνουμε σε μια Ιθάκη, θέτουμε έναν νέο στόχο. Η Ιθάκη δεν είναι ψευδαίσθηση ούτε απογοήτευση: «δεν σε γέλασε».', th: 'symvola', s: 12 }
+ ] },
+ { set: 'Εκφραστικά μέσα', qs: [
+  { t: 'mc', q: 'Τι πετυχαίνει ο ποιητής γράφοντας σε δεύτερο πρόσωπο;', o: ['Δημιουργεί απόσταση και αντικειμενικότητα στην αφήγηση', 'Δείχνει ότι απευθύνεται σε ένα συγκεκριμένο πρόσωπο, τον Οδυσσέα', 'Δίνει αμεσότητα και ένταση στην παραίνεση· κάθε αναγνώστης νιώθει ότι του μιλά', 'Υπονομεύει με ειρωνεία τις συμβουλές που δίνει'], a: 2, e: 'Το δεύτερο πρόσωπο κάνει το ποίημα συμβουλή προς τον καθένα μας.', th: 'didaktiko', s: 0 },
+  { t: 'mc', q: '<q>γεμάτος περιπέτειες, γεμάτος γνώσεις</q>: ποιο σχήμα λόγου κυριαρχεί;', o: ['Αναδίπλωση', 'Πολυσύνδετο', 'Επαναφορά', 'Αντίθεση'], a: 2, e: 'Η ίδια λέξη («γεμάτος») στην αρχή διαδοχικών φράσεων: επαναφορά. Αναδίπλωση θα είχαμε αν η λέξη επαναλαμβανόταν αμέσως («γεμάτος, γεμάτος»).', th: 'epanafora', s: 0 },
+  { t: 'mc', q: '<q>αν η ψυχή σου δεν τους στήνει εμπρός σου</q>: ποιο σχήμα λόγου υπάρχει;', o: ['Παρομοίωση', 'Υπερβολή', 'Προσωποποίηση', 'Μετωνυμία'], a: 2, e: 'Η ψυχή παρουσιάζεται να «στήνει» εμπόδια σαν πρόσωπο.', th: 'prosopopoiia', s: 2 },
+  { t: 'mc', q: 'Η φράση <q>ν’ αράξεις στο νησί</q> σημαίνει μεταφορικά:', o: ['Να σταματήσεις για λίγο να ξεκουραστείς πριν συνεχίσεις', 'Να εγκαταλείψεις την προσπάθεια, κουρασμένος από το ταξίδι', 'Να επιστρέψεις στην πατρίδα από την οποία ξεκίνησες', 'Να φτάσεις στο τέλος της ζωής, στον προορισμό σου'], a: 3, e: 'Η Ιθάκη, το «νησί», είναι το τέλος του ταξιδιού-ζωής, όταν πια θα είσαι «γέρος».', th: 'metafora', s: 9 },
+  { t: 'mc', q: '<q>πλούσιος με όσα κέρδισες… μη προσδοκώντας πλούτη</q>: ποιο σχήμα;', o: ['Οξύμωρο', 'Αντίθεση', 'Επανάληψη', 'Υπερβολή'], a: 1, e: 'Ο πλούτος του δρόμου αντιτίθεται στα πλούτη που δεν δίνει η Ιθάκη. Δεν είναι οξύμωρο, γιατί οι δύο έννοιες δεν συνδέονται σε μία φράση που αυτοαναιρείται.', th: 'antithesi', s: 10 },
+  { t: 'mc', q: 'Τι είδους εικόνα είναι τα <q>ηδονικά μυρωδικά</q>;', o: ['Οπτική', 'Γευστική', 'Απτική', 'Οσφρητική'], a: 3, e: 'Απευθύνεται στην όσφρηση.', th: 'eikones', s: 6 },
+  { t: 'tf', q: 'Το ποίημα στο σύνολό του είναι αλληγορία: το ταξίδι προς την Ιθάκη αποδίδει την πορεία της ζωής.', a: 0, e: 'Σωστό. Ταξίδι = ζωή, Ιθάκη = στόχος.', th: 'metafora', s: 0 },
+  { t: 'mc', q: '<q>Πολλά τα καλοκαιρινά πρωιά να είναι</q>: η σειρά των λέξεων συνιστά:', o: ['Επαναφορά', 'Υπερβατό', 'Ασύνδετο', 'Κυκλικό σχήμα'], a: 1, e: 'Η κανονική σειρά θα ήταν «να είναι πολλά τα καλοκαιρινά πρωιά»· τονίζεται το «πολλά».', th: 'yperbato', s: 4 }
+ ] },
+ { set: 'Γλώσσα', qs: [
+  { t: 'mc', q: 'Πώς χαρακτηρίζεται η γλώσσα της «Ιθάκης»;', o: ['Καθαρεύουσα με λίγα στοιχεία δημοτικής', 'Δημοτική χωρίς προσμείξεις, σύμφωνα με τους κανόνες του Ψυχάρη', 'Δημοτική με κρητικούς και επτανησιακούς ιδιωματισμούς', 'Δημοτική με λόγιους τύπους της καθαρεύουσας και κωνσταντινουπολίτικους ιδιωματισμούς'], a: 3, e: 'Βάση η δημοτική, με λόγια στοιχεία και κωνσταντινουπολίτικους/λαϊκούς τύπους.', th: 'glossa', s: 1 },
+  { t: 'multi', q: 'Επίλεξε τους <b>λόγιους τύπους</b> (καθαρεύουσας).', o: ['σκέψις', 'πηγαιμό', 'συγκίνησις', 'κουβανείς', 'το φθάσιμον', 'σπουδασμένους', 'προσδοκώντας', 'λιμένας', 'πρωτοειδωμένους'], a: [0, 2, 4, 6, 7, 8], e: 'Λόγιοι: σκέψις, συγκίνησις, το φθάσιμον, προσδοκώντας, λιμένας, πρωτοειδωμένους. Λαϊκοί: πηγαιμό, κουβανείς, σπουδασμένους.', th: 'glossa', s: 1 },
+  { t: 'mc', q: '<q>μη προσδοκώντας πλούτη να σε δώσει η Ιθάκη</q>: τι παρατηρείς στο «να σε δώσει»;', o: ['Λόγιος τύπος της καθαρεύουσας', 'Αρχαΐζουσα σύνταξη, κατά το πρότυπο της ομηρικής γλώσσας', 'Αιτιατική αντί για γενική (= να σου δώσει), κωνσταντινουπολίτικος ιδιωματισμός', 'Ποιητική άδεια για λόγους ρυθμού'], a: 2, e: 'Η αιτιατική αντί για γενική του έμμεσου αντικειμένου είναι χαρακτηριστική της Πόλης.', th: 'glossa', s: 10 },
+  { t: 'multi', q: 'Επίλεξε τους <b>λαϊκούς ή ιδιωματικούς</b> τύπους.', o: ['κουβανείς', 'τες καλές', 'πτωχική', 'σ’ έδωσε', 'σκέψις', 'δεν σε γέλασε', 'πραγματείες'], a: [0, 1, 3, 5], e: 'Λαϊκοί/ιδιωματικοί: κουβανείς, τες καλές, σ’ έδωσε, δεν σε γέλασε. Λόγιοι: πτωχική, σκέψις, πραγματείες.', th: 'glossa', s: 5 },
+  { t: 'tf', q: 'Στο <q>τες καλές πραγμάτειες</q> το άρθρο «τες» είναι λόγιος τύπος της καθαρεύουσας.', a: 1, e: 'Λάθος. Το «τες» είναι λαϊκός, κωνσταντινουπολίτικος τύπος (αντί για «τις»).', th: 'glossa', s: 5 },
+  { t: 'mc', q: '<q>Το φθάσιμον εκεί είν’ ο προορισμός σου</q>: τι είναι το «φθάσιμον»;', o: ['Λαϊκό ουσιαστικό της δημοτικής', 'Απαρέμφατο της καθαρεύουσας', 'Λόγιο ουσιαστικοποιημένο ουδέτερο (= η άφιξη)', 'Μετοχή ενεστώτα'], a: 2, e: 'Λόγιος τύπος σε -ον, με τη σημασία «το φθάσιμο, η άφιξη». Δεν είναι απαρέμφατο, αν και παίρνει άρθρο.', th: 'glossa', s: 8 },
+  { t: 'mc', q: 'Οι γραφές <q>ταξείδι</q>, <q>Καλλίτερα</q>, <q>η Ιθάκες</q> οφείλονται:', o: ['Στην ιδιόρρυθμη ορθογραφία του Καβάφη', 'Στην επίσημη ορθογραφία της καθαρεύουσας της εποχής', 'Σε τυπογραφικά λάθη της πρώτης έκδοσης', 'Στην επίδραση της κωνσταντινουπολίτικης προφοράς'], a: 0, e: 'Ο Καβάφης ακολουθούσε δικούς του ορθογραφικούς κανόνες.', th: 'glossa', s: 9 },
+  { t: 'mc', q: '<q>Άλλα δεν έχει να σε δώσει πια</q>: η λέξη «Άλλα» είναι:', o: ['Ο αντιθετικός σύνδεσμος «αλλά»', 'Επίρρημα (= αλλιώς)', 'Αντωνυμία (= άλλα πράγματα)', 'Μόριο άρνησης'], a: 2, e: 'Τονίζεται στην παραλήγουσα: «άλλα πράγματα». Διαφέρει από το «Αλλά» του στ. 26.', th: 'glossa', s: 11 }
+ ] }
+];
+
+const POEMS = [
+ { id: 'ithaki', title: 'Ιθάκη', short: 'Ιθάκη', head: 'Κ. Π. Καβάφης, «Ιθάκη»', verses: ITH_VERSES, stanza: ITH_STANZA, segs: ITH_SEGS, ex: ITH_EX,
+   intro: 'Ποίημα διδακτικό, γραμμένο σε δεύτερο πρόσωπο, για να γίνεται εντονότερη η αίσθηση της παραίνεσης του ποιητή προς τον αναγνώστη. Το ταξίδι προς την Ιθάκη είναι η ζωή του ανθρώπου και η Ιθάκη ο στόχος που τη νοηματοδοτεί.' },
+ { id: 'monai', title: 'Αιμιλιανός Μονάη, Αλεξανδρεύς, 628–655 μ.Χ.', short: 'Μονάη', nav: 'Αιμιλιανός Μονάη', head: 'Κ. Π. Καβάφης, «Αιμιλιανός Μονάη, Αλεξανδρεύς, 628–655 μ.Χ.»', verses: MON_VERSES, stanza: MON_STANZA, segs: MON_SEGS, ex: MON_EX,
+   intro: 'Ένα ψευδο-επιτύμβιο: ο τίτλος, με όνομα, καταγωγή και χρονολογίες, ξέρει ήδη το τέλος. Ο νέος σχεδιάζει σε μέλλοντα μια «πανοπλία» από ψέματα· μια δεύτερη φωνή ονομάζει το σχέδιο «καύχηση» και το ακυρώνει με έναν πεζό στίχο, σαν ληξιαρχική πράξη.' }
+];
+
+// ══════════ ΜΗΧΑΝΙΣΜΟΣ ══════════
+let cur = 0, mode = 'interp', seg = 0, exP = 0, curSet = 0, curCard = null, popSeg = null, popTh = null;
+const MODE_LBL = { interp: 'Ερμηνεία', expr: 'Εκφραστικά μέσα', lang: 'Γλώσσα' };
+const P = () => POEMS[cur];
+const card = id => CARDS.find(c => c.id === id);
+const vr = s => s.v[0] === s.v[1] ? 'στ. ' + s.v[0] : 'στ. ' + s.v[0] + '–' + s.v[1];
+function tagHTML(id) { const c = card(id); return c ? '<button class="gt" onclick="event.stopPropagation();tagClick(\'' + id + '\')">#' + c.tag + '</button>' : ''; }
+function tagClick(id) { if (popSeg !== null) segPop(popSeg, null, popTh === id ? null : id); else tagPop(id); }
+function rich(s) { return String(s).replace(/«([^»]+)»/g, '<q>$1</q>').replace(/\[\[(\w+)\]\]/g, (m, id) => tagHTML(id)); }
+function versesHTML(p, s) {
+  let h = '';
+  for (let i = s.v[0]; i <= s.v[1]; i++) h += '<div class="verse"><span class="n">' + (i % 5 === 0 || i === s.v[0] ? i : '') + '</span><span>' + p.verses[i - 1] + '</span></div>';
+  return h;
+}
+function renderPoem() {
+  const p = P();
+  document.getElementById('p-title').textContent = p.head;
+  document.getElementById('p-intro').textContent = p.intro;
+  document.getElementById('seg-range').textContent = p.verses.length + ' στίχοι';
+  document.getElementById('poem-view').innerHTML = p.segs.map((s, i) =>
+    '<div class="pseg' + (p.stanza.includes(s.v[1]) ? ' stz-end' : '') + '" data-i="' + i + '" role="button" tabindex="0" title="Σχόλια · ' + vr(s) + '" onclick="segPop(' + i + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();segPop(' + i + ')}">' +
+    '<span class="seg-mark">#</span>' + versesHTML(p, s) + '</div>').join('');
+}
+// κάρτα σχολίων για μια ενότητα στίχων
+function segPop(i, m, th) {
+  const p = P(), s = p.segs[i]; if (!s) return;
+  if (m) mode = m;
+  seg = i; popSeg = i; popTh = th || null;
+  document.querySelectorAll('.pseg').forEach(el => el.classList.toggle('cur', +el.dataset.i === i));
+  const ids = [...new Set([...s[mode].matchAll(/\[\[(\w+)\]\]/g)].map(x => x[1]))].filter(card);
+  let h = '<div class="pop-ref">«' + p.short + '» · ' + vr(s) + '</div>' +
+    '<div class="pop-verses">' + p.verses.slice(s.v[0] - 1, s.v[1]).join('<br>') + '</div>' +
+    '<div class="pop-modes">' + Object.keys(MODE_LBL).map(k => '<button class="pop-mode' + (k === mode ? ' on' : '') + '" onclick="segPop(' + i + ',\'' + k + '\')">' + MODE_LBL[k] + '</button>').join('') + '</div>' +
+    '<div class="pop-com">' + s[mode].split('|').map(x => '<p>' + rich(x) + '</p>').join('') + '</div>';
+  if (ids.length) {
+    h += '<div class="pop-tags"><span class="lbl">Θεωρία</span>' + ids.map(id => '<button class="chip' + (id === popTh ? ' on' : '') + '" onclick="tagClick(\'' + id + '\')">#' + card(id).tag + '</button>').join('') + '</div>';
+    if (popTh) { const c = card(popTh); h += '<div class="pop-th"><div class="pop-tag">#' + c.tag + '</div><div class="pop-ref" style="color:var(--text-dim)">' + c.title + '</div><div class="pop-note">' + c.lead + '</div><button class="pop-go" onclick="openTheory(\'' + c.id + '\')">📘 Άνοιγμα της κάρτας θεωρίας →</button></div>'; }
+  }
+  h += '<div class="pop-nav"><button class="nav-btn" ' + (i <= 0 ? 'disabled' : 'onclick="segPop(' + (i - 1) + ')"') + '>← ' + (i > 0 ? vr(p.segs[i - 1]) : '') + '</button>' +
+    '<button class="nav-btn" ' + (i >= p.segs.length - 1 ? 'disabled' : 'onclick="segPop(' + (i + 1) + ')"') + '>' + (i < p.segs.length - 1 ? vr(p.segs[i + 1]) : '') + ' →</button></div>';
+  pop(h);
+  const box = document.getElementById('pop-box');
+  if (!th) box.scrollTop = 0; else { const t = box.querySelector('.pop-th'); if (t) t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+function openPoem(pi, si) {
+  closePop(); if (pi !== cur) { cur = pi; seg = 0; }
+  renderPoem(); go('text');
+  if (si != null) { const el = document.querySelector('.pseg[data-i="' + si + '"]'); if (el) el.scrollIntoView({ block: 'center' }); segPop(si); }
+}
+
+// — θεωρία —
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function refsOf(id) {
+  const out = [];
+  POEMS.forEach((p, pi) => p.segs.forEach((s, i) => ['interp', 'expr', 'lang'].forEach(m => {
+    if (s[m].indexOf('[[' + id + ']]') >= 0 && !out.some(o => o.p === pi && o.i === i)) out.push({ p: pi, i, m });
+  })));
+  return out;
+}
+function renderIndex() {
+  const q = norm(document.getElementById('th-search').value.trim());
+  const groups = {}, order = [];
+  CARDS.forEach(c => {
+    if (q && norm(c.title + ' ' + c.tag + ' ' + c.lead + ' ' + JSON.stringify(c.blocks)).indexOf(q) < 0) return;
+    if (!groups[c.group]) { groups[c.group] = []; order.push(c.group); }
+    groups[c.group].push(c);
+  });
+  document.getElementById('th-groups').innerHTML = order.length ? order.map(g => '<div class="th-group"><h2>' + g + '</h2><div class="th-grid">' +
+    groups[g].map(c => '<button class="th-tile" onclick="openTheory(\'' + c.id + '\')"><span>' + c.title + '</span><small>#' + c.tag + '</small></button>').join('') + '</div></div>').join('')
+    : '<p style="color:var(--text-dim)">Δεν βρέθηκε κάρτα.</p>';
+}
+function renderCard(c) {
+  const i = CARDS.indexOf(c), prev = CARDS[i - 1], next = CARDS[i + 1];
+  let h = '<button class="th-back" onclick="openTheory()">← Όλες οι κάρτες</button><article class="th-card"><div class="th-kicker"><span>' + c.group + '</span><span class="tg">#' + c.tag + '</span></div><h1>' + c.title + '</h1><div class="th-lead">' + c.lead + '</div>';
+  c.blocks.forEach(b => {
+    h += '<section class="th-block"><h3>' + b.h + '</h3>';
+    if (b.note) h += '<div class="th-note">' + b.note + '</div>';
+    if (b.items) h += b.items.map(it => '<div class="th-item">' + it.t + (it.ex || []).map(e => '<div class="th-ex">' + e + '</div>').join('') + '</div>').join('');
+    if (b.table) h += '<table class="th-table"><thead><tr>' + b.table.head.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' + b.table.rows.map(r => '<tr>' + r.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+    h += '</section>';
+  });
+  const refs = refsOf(c.id);
+  if (refs.length) h += POEMS.map((p, pi) => {
+    const rs = refs.filter(r => r.p === pi); if (!rs.length) return '';
+    return '<div class="th-in"><b>«' + p.short + '»</b>' + rs.map(r => '<button class="chip" onclick="versePop(' + pi + ',' + r.i + ',\'' + c.id + '\',\'' + r.m + '\')">#' + vr(p.segs[r.i]) + '</button>').join('') + '</div>';
+  }).join('');
+  h += '</article><div class="th-nav">' + (prev ? '<button class="nav-btn" onclick="openTheory(\'' + prev.id + '\')">← ' + prev.title + '</button>' : '<span></span>') +
+    (next ? '<button class="nav-btn" onclick="openTheory(\'' + next.id + '\')">' + next.title + ' →</button>' : '<span></span>') + '</div>';
+  return h;
+}
+function openTheory(id) {
+  const c = id && card(id);
+  curCard = c ? c.id : null;
+  document.getElementById('th-index').style.display = c ? 'none' : '';
+  const box = document.getElementById('th-card');
+  box.style.display = c ? '' : 'none';
+  if (c) box.innerHTML = renderCard(c); else renderIndex();
+  closePop(); go('theory', true);
+}
+
+// — αναδυόμενα καρτάκια —
+function pop(html) { document.getElementById('pop-box').classList.remove('pm'); document.getElementById('pop-box').innerHTML = '<button class="pop-x" onclick="closePop()" aria-label="Κλείσιμο">✕</button>' + html; document.getElementById('pop').classList.add('open'); }
+function closePop() { document.getElementById('pop').classList.remove('open'); popSeg = null; popTh = null; document.querySelectorAll('.pseg.cur').forEach(el => el.classList.remove('cur')); }
+function tagPop(id) {
+  const c = card(id); if (!c) return;
+  popSeg = null;
+  pop('<div class="pop-tag">#' + c.tag + '</div><div class="pop-ref">' + c.title + '</div><div class="pop-note">' + c.lead + '</div><button class="pop-go" onclick="openTheory(\'' + id + '\')">📘 Άνοιγμα της κάρτας →</button>');
+}
+function versePop(pi, i, id, m) {
+  const p = POEMS[pi], s = p.segs[i], c = card(id);
+  const para = s[m].split('|').filter(x => x.indexOf('[[' + id + ']]') >= 0).map(x => rich(x).replace(/<button class="gt"[^>]*>[^<]*<\/button>/g, '').replace(/\s+([.,·])/g, '$1').trim()).join(' ');
+  pop('<div class="pop-tag">#' + c.tag + '</div><div class="pop-ref">«' + p.short + '», ' + vr(s) + ' · ' + MODE_LBL[m] + '</div><div class="pop-verses">' + p.verses.slice(s.v[0] - 1, s.v[1]).join('<br>') + '</div><div class="pop-note">' + para + '</div><button class="pop-go" onclick="mode=\'' + m + '\';openPoem(' + pi + ',' + i + ')">Άνοιγμα στο ποίημα →</button>');
+  popSeg = null;
+}
+
+// — ασκήσεις (χωρίς βαθμολογία) —
+const answered = {};
+function renderEx() {
+  document.getElementById('ex-poems').innerHTML = POEMS.map((p, i) => '<button class="ex-tab' + (i === exP ? ' on' : '') + '" onclick="exP=' + i + ';curSet=0;renderEx()">«' + p.short + '» · ' + p.ex.reduce((n, s) => n + s.qs.length, 0) + '</button>').join('');
+  const E = POEMS[exP].ex;
+  document.getElementById('ex-tabs').innerHTML = E.map((s, i) => '<button class="ex-tab sub' + (i === curSet ? ' on' : '') + '" onclick="curSet=' + i + ';renderEx()">' + s.set + ' · ' + s.qs.length + '</button>').join('');
+  let base = 0; for (let k = 0; k < curSet; k++) base += E[k].qs.length;
+  document.getElementById('ex-list').innerHTML = E[curSet].qs.map((q, j) => {
+    const key = exP + '_' + curSet + '_' + j, n = base + j + 1;
+    const opts = q.t === 'tf' ? ['Σωστό', 'Λάθος'] : q.o;
+    return '<div class="q" id="q' + key + '"><div class="q-num"><span>Ερώτηση ' + n + '</span><span>' + (q.t === 'multi' ? 'πολλές σωστές' : q.t === 'tf' ? 'Σωστό / Λάθος' : 'μία σωστή') + '</span></div>' +
+      '<div class="q-text">' + q.q + '</div><div class="opts' + (q.t === 'tf' ? ' tf' : '') + '">' +
+      opts.map((o, k) => '<button class="opt" data-k="' + k + '" onclick="pick(\'' + key + '\',' + k + ')">' + o + '</button>').join('') + '</div>' +
+      '<button class="q-check" disabled onclick="check(\'' + key + '\')">Έλεγχος</button><div class="fb-wrap"></div></div>';
+  }).join('');
+  Object.keys(answered).forEach(k => { const a = k.split('_'); if (+a[0] === exP && +a[1] === curSet) restore(k); });
+}
+function qOf(key) { const [p, s, j] = key.split('_').map(Number); return POEMS[p].ex[s].qs[j]; }
+function pick(key, k) {
+  if (answered[key]) return;
+  const q = qOf(key), box = document.getElementById('q' + key);
+  box.querySelectorAll('.opt').forEach(b => { if (q.t === 'multi') { if (+b.dataset.k === k) b.classList.toggle('sel'); } else b.classList.toggle('sel', +b.dataset.k === k); });
+  box.querySelector('.q-check').disabled = !box.querySelector('.opt.sel');
+}
+function check(key) {
+  const box = document.getElementById('q' + key);
+  answered[key] = [...box.querySelectorAll('.opt.sel')].map(b => +b.dataset.k);
+  restore(key);
+}
+function restore(key) {
+  const q = qOf(key), pi = +key.split('_')[0], box = document.getElementById('q' + key), sel = answered[key];
+  const good = Array.isArray(q.a) ? q.a : [q.a];
+  box.querySelectorAll('.opt').forEach(b => {
+    const k = +b.dataset.k; b.classList.remove('sel');
+    if (good.includes(k)) b.classList.add('ok'); else if (sel.includes(k)) b.classList.add('bad');
+  });
+  const right = sel.length === good.length && sel.every(k => good.includes(k));
+  box.querySelector('.q-check').style.display = 'none';
+  box.querySelector('.fb-wrap').innerHTML = '<div class="fb"><b>' + (right ? '✓ Σωστά.' : '✗ Όχι ακριβώς.') + '</b> ' + rich(q.e) + '</div>' +
+    '<div class="q-links">' + (q.th ? '<button class="chip" onclick="openTheory(\'' + q.th + '\')">#' + card(q.th).tag + '</button>' : '') +
+    (q.s != null ? '<button class="chip" onclick="openPoem(' + pi + ',' + q.s + ')">#' + vr(POEMS[pi].segs[q.s]) + '</button>' : '') + '</div>';
+}
+function resetEx() { Object.keys(answered).forEach(k => delete answered[k]); renderEx(); window.scrollTo(0, 0); }
+
+// — εκτύπωση —
+// Ρυθμίσεις όπως στις υπόλοιπες εφαρμογές (κείμενο άσκησης, κεφαλίδα, μορφοποίηση, υδατογραφία)
+const PR_DEF = {
+  poems: [0], txt: true, th: true, ex: true,
+  title: 'ΑΣΚΗΣΗ', instructions: 'Να απαντήσετε στις παρακάτω ερωτήσεις.', score: '',
+  school: '', subject: 'Νεοελληνική Λογοτεχνία', className: '', date: '', showName: true,
+  logoUrl: '', logoW: '80', logoH: '60',
+  font: "'Times New Roman', serif", fontSize: '12pt', marginV: '20mm', marginH: '20mm',
+  qSpacing: '16px', optSpacing: '6px', lineHeight: '1.5',
+  watermark: false, watermarkText: 'ΔΕΙΓΜΑ', watermarkColor: '#cccccc', watermarkOpacity: '0.3'
+};
+const PR = Object.assign({}, PR_DEF);
+try { Object.assign(PR, JSON.parse(localStorage.getItem('kav_print') || '{}')); } catch (e) {}
+const prSave = () => { try { localStorage.setItem('kav_print', JSON.stringify(PR)); } catch (e) {} };
+const LETTERS = ['α', 'β', 'γ', 'δ', 'ε', 'στ', 'ζ', 'η', 'θ', 'ι'];
+const POEM_MARK = ['Ιθ.', 'Μον.'], POEM_NAME = ['«Ιθάκη»', '«Αιμιλιανός Μονάη»'];
+const PM_OPTS = {
+  font: [["'Times New Roman', serif", 'Times New Roman'], ["'Arial', sans-serif", 'Arial'], ["'Courier New', monospace", 'Courier New'], ["'Georgia', serif", 'Georgia'], ["'EB Garamond', Georgia, serif", 'EB Garamond'], ["'Source Sans 3', sans-serif", 'Source Sans']],
+  fontSize: ['8pt', '9pt', '10pt', '11pt', '12pt', '13pt', '14pt'],
+  marginV: ['10mm', '15mm', '20mm', '25mm', '30mm'],
+  marginH: ['10mm', '15mm', '20mm', '25mm'],
+  qSpacing: ['4px', '8px', '12px', '16px', '20px'],
+  optSpacing: ['0px', '2px', '4px', '6px', '8px'],
+  lineHeight: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.8'],
+  logoW: [['40', '40px'], ['60', '60px'], ['80', '80px'], ['100', '100px'], ['120', '120px']],
+  logoH: [['40', '40px'], ['60', '60px'], ['80', '80px'], ['100', '100px'], ['auto', 'auto']]
+};
+const escA = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function printDialog(pi, only) {
+  if (pi != null) PR.poems = [pi];
+  if (only) { PR.txt = !!only.txt; PR.th = !!only.th; PR.ex = !!only.ex; }
+  renderPrintDialog();
+}
+function prSet(k, v) { PR[k] = v; prSave(); }
+function prToggle(k) { PR[k] = !PR[k]; prSave(); renderPrintDialog(); }
+function prPoem(i) { const s = PR.poems.indexOf(i); if (s >= 0) PR.poems.splice(s, 1); else PR.poems.push(i); PR.poems.sort(); prSave(); renderPrintDialog(); }
+function prReset() { const keep = { poems: PR.poems, txt: PR.txt, th: PR.th, ex: PR.ex }; Object.assign(PR, PR_DEF, keep); prSave(); renderPrintDialog(); }
+function renderPrintDialog() {
+  const box = document.getElementById('pop-box'), sc = box.classList.contains('pm') && document.getElementById('pop').classList.contains('open') ? box.scrollTop : 0;
+  const inp = (k, lbl, ph) => '<div class="pm-f"><label class="pm-lbl">' + lbl + '</label><input class="pm-in" value="' + escA(PR[k]) + '"' + (ph ? ' placeholder="' + escA(ph) + '"' : '') + ' oninput="prSet(\'' + k + '\',this.value)"></div>';
+  const sel = (k, lbl) => '<div class="pm-f"><label class="pm-lbl">' + lbl + '</label><select class="pm-in" onchange="prSet(\'' + k + '\',this.value)">' +
+    PM_OPTS[k].map(o => { const v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; return '<option value="' + escA(v) + '"' + (v === PR[k] ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>';
+  const sw = (k, lbl, sm, rerender) => '<label class="pm-row"><span>' + lbl + (sm ? '<small>' + sm + '</small>' : '') + '</span><span class="pm-sw"><input type="checkbox"' + (PR[k] ? ' checked' : '') + ' onchange="' + (rerender ? 'prToggle(\'' + k + '\')' : 'prSet(\'' + k + '\',this.checked)') + '"><span></span></span></label>';
+  const ok = PR.poems.length && (PR.txt || PR.th || PR.ex);
+  popSeg = null;
+  pop('<div class="pm-hdr"><h2>🖨 Ρυθμίσεις εκτύπωσης</h2><button class="pop-x" onclick="closePop()" aria-label="Κλείσιμο">✕</button></div>' +
+    '<div class="pm-sec"><h3>📄 Περιεχόμενο</h3><div class="pr-poems">' + POEMS.map((p, i) => '<button class="ex-tab' + (PR.poems.includes(i) ? ' on' : '') + '" onclick="prPoem(' + i + ')">«' + p.short + '»</button>').join('') + '</div>' +
+      sw('txt', 'Κείμενο', 'το ποίημα με αρίθμηση στίχων', 1) + sw('th', 'Θεωρία', 'οι κάρτες θεωρίας που αφορούν το ποίημα', 1) + sw('ex', 'Ασκήσεις', 'φύλλο εργασίας με κουτάκια', 1) + '</div>' +
+    '<div class="pm-sec"><h3>📝 Κείμενο άσκησης</h3>' + inp('title', 'Τίτλος') +
+      '<div class="pm-f"><label class="pm-lbl">Εκφώνηση / Οδηγία</label><textarea class="pm-in" oninput="prSet(\'instructions\',this.value)">' + escA(PR.instructions) + '</textarea></div>' +
+      inp('score', 'Βαθμολογία (προαιρετικά)', 'π.χ. Μονάδες: 25') + '</div>' +
+    '<div class="pm-sec"><h3>🏫 Κεφαλίδα</h3><div class="pm-grid">' + inp('school', 'Σχολείο', 'π.χ. 1ο ΓΕΛ Ηγουμενίτσας') + inp('subject', 'Μάθημα') + inp('className', 'Τμήμα', 'π.χ. Α1') + inp('date', 'Ημερομηνία', '___ / ___ / ____') + '</div>' +
+      sw('showName', 'Πεδίο «Ονοματεπώνυμο»') + inp('logoUrl', 'Λογότυπο (URL εικόνας)', 'https://...') + '<div class="pm-grid">' + sel('logoW', 'Πλάτος λογοτύπου') + sel('logoH', 'Ύψος λογοτύπου') + '</div></div>' +
+    '<div class="pm-sec"><h3>🎨 Μορφοποίηση</h3><div class="pm-grid">' + sel('font', 'Γραμματοσειρά') + sel('fontSize', 'Μέγεθος γραμμάτων') + sel('marginV', 'Περιθώριο κάθετο') + sel('marginH', 'Περιθώριο οριζόντιο') +
+      sel('qSpacing', 'Απόσταση ερωτήσεων') + sel('optSpacing', 'Απόσταση επιλογών') + sel('lineHeight', 'Ύψος γραμμής') + '</div></div>' +
+    '<div class="pm-sec"><h3>💧 Υδατογραφία</h3>' + sw('watermark', 'Ενεργοποίηση υδατογραφίας', '', 1) +
+      (PR.watermark ? inp('watermarkText', 'Κείμενο υδατογραφίας') + '<div class="pm-grid"><div class="pm-f"><label class="pm-lbl">Χρώμα</label><input type="color" class="pm-in" style="height:38px;padding:.2rem" value="' + escA(PR.watermarkColor) + '" oninput="prSet(\'watermarkColor\',this.value)"></div>' +
+        '<div class="pm-f"><label class="pm-lbl">Διαφάνεια</label><input type="range" class="pm-in" min="0.1" max="1" step="0.1" value="' + escA(PR.watermarkOpacity) + '" oninput="prSet(\'watermarkOpacity\',this.value)"></div></div>' : '') + '</div>' +
+    '<div class="pm-foot"><button onclick="prReset()">↺ Προεπιλογές</button><button class="go"' + (ok ? '' : ' disabled') + ' onclick="doPrint()">🖨 Εκτύπωση</button></div>');
+  box.classList.add('pm'); const x = box.querySelector(':scope > .pop-x'); if (x) x.remove(); box.scrollTop = sc;
+}
+const clean = s => String(s).replace(/\[\[(\w+)(\|[^\]]*)?\]\]/g, '').replace(/«([^»]+)»/g, '<q>$1</q>').replace(/\s+([.,·;])/g, '$1').trim();
+function cardsFor(pi) { return CARDS.filter(c => refsOf(c.id).some(r => r.p === pi)); }
+function rowFits(html, pi) {
+  // κρατά τις γραμμές της θεωρίας που αφορούν το συγκεκριμένο ποίημα
+  const other = POEMS.map((_, i) => i).filter(i => i !== pi);
+  const mine = html.indexOf(POEM_MARK[pi] + ' ') >= 0 || html.indexOf(POEM_NAME[pi]) >= 0;
+  const theirs = other.some(i => html.indexOf(POEM_MARK[i] + ' ') >= 0 || html.indexOf(POEM_NAME[i]) >= 0);
+  return mine || !theirs;
+}
+function printCard(c, pi) {
+  let h = '<div class="pa-card"><h3>' + c.title + '<small>#' + c.tag + '</small></h3><div class="ld">' + c.lead + '</div>';
+  c.blocks.forEach(b => {
+    let body = '';
+    if (b.note) body += '<div class="nt">' + b.note + '</div>';
+    if (b.items) body += b.items.map(it => '<div class="it">• ' + it.t + '</div>').join('');
+    if (b.table) {
+      const rows = b.table.rows.filter(r => rowFits(r.join(' '), pi));
+      if (rows.length) body += '<table><thead><tr>' + b.table.head.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+    }
+    if (body) h += '<h4>' + b.h + '</h4>' + body;
+  });
+  return h + '</div>';
+}
+function printHeader() {
+  const s = PR, e = escA;
+  const logo = s.logoUrl ? '<td rowspan="2" style="text-align:right;vertical-align:middle;padding-left:10px;width:' + e(s.logoW) + 'px"><img src="' + e(s.logoUrl) + '" style="width:' + e(s.logoW) + 'px;height:' + (s.logoH === 'auto' ? 'auto' : e(s.logoH) + 'px') + ';object-fit:contain" onerror="this.style.display=\'none\'"></td>' : '';
+  if (!(s.school || s.subject || s.className || s.date || s.showName || s.logoUrl)) return '';
+  const r1 = [s.school ? '<b>Σχολείο:</b> ' + e(s.school) : '', s.subject ? '<b>Μάθημα:</b> ' + e(s.subject) : ''];
+  const r2 = [s.showName ? '<span style="white-space:nowrap"><b>Ονοματεπώνυμο:</b> ______________________</span>' : (s.className ? '<b>Τμήμα:</b> ' + e(s.className) : ''),
+    s.date ? '<b>Ημερομηνία:</b> ' + e(s.date) : (s.className && s.showName ? '<b>Τμήμα:</b> ' + e(s.className) : '')];
+  if (s.date && s.className && s.showName) r1[1] = r1[1] ? r1[1] + ' &nbsp;·&nbsp; <b>Τμήμα:</b> ' + e(s.className) : '<b>Τμήμα:</b> ' + e(s.className);
+  return '<table class="pa-hdr"><tr><td style="width:50%">' + r1[0] + '</td><td>' + r1[1] + '</td>' + logo + '</tr><tr><td>' + r2[0] + '</td><td>' + r2[1] + '</td></tr></table><hr class="pa-hr">';
+}
+function buildPrint() {
+  const s = PR, e = escA;
+  let h = '', first = true;
+  const kick = '<div class="pa-kick">Κ. Π. Καβάφης · Νεοελληνική Λογοτεχνία · Σ. Μητσέλος, ΛΕΒΙΑΘΑΝ 2026</div>';
+  // Κεφαλίδα και τίτλος μία φορά, στην κορυφή του εντύπου
+  const top = () => { if (!first) return kick; first = false; return printHeader() + (s.title ? '<div class="pa-title">' + e(s.title) + '</div>' : '') + kick; };
+  PR.poems.forEach(pi => {
+    const p = POEMS[pi];
+    if (s.txt) {
+      let v = '';
+      p.verses.forEach((t, i) => { v += '<div class="pa-v"><span class="n">' + ((i + 1) % 5 === 0 || i === 0 ? i + 1 : '') + '</span><span>' + t + '</span></div>'; if (p.stanza.includes(i + 1) && i + 1 < p.verses.length) v += '<div class="pa-gap"></div>'; });
+      h += '<section class="pa-sec">' + top() + '<div class="pa-h1">' + p.head + '</div><div class="pa-intro">' + p.intro + '</div><div class="pa-poem">' + v + '</div></section>';
+    }
+    if (s.th) h += '<section class="pa-sec">' + top() + '<div class="pa-h1">Θεωρία · «' + p.short + '»</div>' + cardsFor(pi).map(c => printCard(c, pi)).join('') + '</section>';
+    if (s.ex) {
+      let n = 0, ex = '';
+      p.ex.forEach(set => {
+        ex += '<div class="pa-h2">' + set.set + '</div>';
+        set.qs.forEach(q => {
+          n++;
+          const kind = q.t === 'multi' ? 'πολλές σωστές απαντήσεις' : q.t === 'tf' ? 'Σωστό ή Λάθος' : 'μία σωστή απάντηση';
+          const where = q.s != null ? ' · ' + vr(p.segs[q.s]) : '';
+          ex += '<div class="pa-q"><div><span class="no">' + n + '.</span>' + q.q + ' <span class="qk">(' + kind + where + ')</span></div>' +
+            (q.t === 'tf' ? '<div class="pa-tf"><span>☐ Σωστό</span><span>☐ Λάθος</span></div>'
+              : '<div class="pa-opts">' + q.o.map((o, k) => '<div class="pa-o"><span class="k">☐ ' + LETTERS[k] + ')</span><span>' + o + '</span></div>').join('') + '</div>') + '</div>';
+        });
+      });
+      h += '<section class="pa-sec">' + top() + '<div class="pa-h1">Ασκήσεις · «' + p.short + '»</div>' +
+        (s.instructions ? '<p class="pa-instr">' + e(s.instructions) + '</p>' : '') + (s.score ? '<p class="pa-score">' + e(s.score) + '</p>' : '') + ex + '</section>';
+    }
+  });
+  const pa = document.getElementById('print-area');
+  pa.style.setProperty('--pf', s.font); pa.style.setProperty('--ps', s.fontSize); pa.style.setProperty('--plh', s.lineHeight);
+  pa.style.setProperty('--pq', s.qSpacing); pa.style.setProperty('--po', s.optSpacing);
+  pa.innerHTML = (s.watermark ? '<div class="pa-wm" style="color:' + e(s.watermarkColor) + ';opacity:' + e(s.watermarkOpacity) + '">' + e(s.watermarkText) + '</div>' : '') + h;
+  let st = document.getElementById('pa-page');
+  if (!st) { st = document.createElement('style'); st.id = 'pa-page'; document.head.appendChild(st); }
+  st.textContent = '@page{size:A4;margin:' + s.marginV + ' ' + s.marginH + '}';
+}
+// Στο κινητό: το print() πρέπει να καλείται απευθείας από το πάτημα (όχι με setTimeout),
+// και το afterprint πυροδοτείται πριν «φωτογραφηθεί» η σελίδα, οπότε το έντυπο δεν σβήνεται.
+let prFromDialog = false;
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+function doPrint() {
+  buildPrint(); prFromDialog = true; closePop();
+  let ok = typeof window.print === 'function';
+  if (ok) { try { window.print(); } catch (e) { ok = false; } }
+  if (!ok || (inFrame && matchMedia('(pointer:coarse)').matches)) setTimeout(printHelp, ok ? 1500 : 0);
+}
+function printHelp() {
+  pop('<div class="pop-tag">🖨 Δεν άνοιξε η εκτύπωση;</div><div class="pop-note">Η εφαρμογή φαίνεται να τρέχει μέσα σε προεπισκόπηση (π.χ. στην εφαρμογή Claude), που δεν επιτρέπει εκτύπωση.<br><br><b>Λύση:</b> κατέβασε το αρχείο και άνοιξέ το σε <b>Chrome</b> ή <b>Safari</b>. Εκεί η «Εκτύπωση» ανοίγει το παράθυρο του κινητού, απ’ όπου μπορείς να τυπώσεις ή να αποθηκεύσεις <b>PDF</b> (iPhone: Κοινοποίηση → Εκτύπωση· Android: ⋮ → Κοινοποίηση → Εκτύπωση).</div><button class="pop-go" onclick="closePop()">Εντάξει</button>');
+}
+// Ctrl+P / μενού του browser χωρίς το παράθυρο: τυπώνει το τρέχον ποίημα με τις αποθηκευμένες ρυθμίσεις
+window.addEventListener('beforeprint', () => { if (!prFromDialog) { PR.poems = [document.getElementById('page-ex').classList.contains('active') ? exP : cur]; buildPrint(); } });
+window.addEventListener('afterprint', () => { setTimeout(() => { prFromDialog = false; }, 1000); });
+
+// — πλοήγηση —
+function buildNav() {
+  document.getElementById('sb-poems').innerHTML = POEMS.map((p, i) => '<button class="sb-item sb-poem" id="sb-p' + i + '" onclick="openPoem(' + i + ')" title="' + p.title + '"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="sb-tx">' + (p.nav || p.title) + '</span></button>').join('');
+  document.getElementById('home-poems').innerHTML = POEMS.map((p, i) => '<div class="home-card" onclick="openPoem(' + i + ')"><b>«' + p.title + '»</b><span>' + p.intro + '</span></div>').join('');
+}
+function go(pg, keep) {
+  document.querySelectorAll('.page').forEach(x => x.classList.toggle('active', x.id === 'page-' + pg));
+  ['home', 'theory', 'ex'].forEach(k => { const a = document.getElementById('sb-' + k); if (a) a.classList.toggle('active', k === pg); });
+  POEMS.forEach((_, i) => { const a = document.getElementById('sb-p' + i); if (a) a.classList.toggle('active', pg === 'text' && i === cur); });
+  ['home', 'text', 'theory', 'ex'].forEach(k => { const b = document.getElementById('bb-' + k); if (b) b.classList.toggle('active', k === pg); });
+  if (pg === 'theory' && !keep) openTheory();
+  if (pg === 'ex') renderEx();
+  closeDrawer(); window.scrollTo(0, 0);
+}
+function openDrawer() { document.body.classList.add('drawer-open'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); }
+function toggleSidebar() { document.body.classList.toggle('sb-collapsed'); try { localStorage.setItem('kav_sb', document.body.classList.contains('sb-collapsed') ? '1' : ''); } catch (e) {} }
+function toggleTheme() {
+  const n = document.documentElement.getAttribute('data-theme') === 'night';
+  if (n) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'night');
+  document.getElementById('theme-tx').textContent = n ? 'Σκούρο θέμα' : 'Φωτεινό θέμα';
+  try { localStorage.setItem('kav_theme', n ? '' : 'night'); } catch (e) {}
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePop();
+  if (popSeg === null) return;
+  if (e.key === 'ArrowLeft') segPop(popSeg - 1); if (e.key === 'ArrowRight') segPop(popSeg + 1);
+});
+// σύρσιμο στην κάρτα σχολίων = προηγούμενη/επόμενη ενότητα
+(function () {
+  let x0 = null, y0 = 0, t0 = 0; const el = document.getElementById('pop-box');
+  el.addEventListener('touchstart', e => { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (x0 === null || popSeg === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy) && Date.now() - t0 < 800) segPop(popSeg + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+})();
+try { if (localStorage.getItem('kav_theme') === 'night') toggleTheme(); if (localStorage.getItem('kav_sb') && innerWidth > 860) document.body.classList.add('sb-collapsed'); } catch (e) {}
+buildNav(); renderPoem(); go('home');
+
+function openAlex() {
+  pop('<div class="alx"><div class="pop-ref">Η πόλη του ποιητή</div><div class="pop-tag" style="color:var(--text)">Η Αλεξάνδρεια του Καβάφη</div>' +
+  '<figure class="alx-fig"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Midan_MohamedAli_Alexandria.jpg?width=900" alt="Η πλατεία Μωχάμετ Άλη στην Αλεξάνδρεια" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'https://commons.wikimedia.org/wiki/Special:FilePath/Ramleh.jpg?width=900\'}else{this.closest(\'figure\').style.display=\'none\'}"><figcaption>Η πλατεία Μωχάμετ Άλη (παλιά «Πλατεία των Προξένων»), περ. 1910–1920</figcaption></figure>' +
+  '<ul>' +
+  '<li><b>Ίδρυση.</b> Την ίδρυσε ο Μέγας Αλέξανδρος το 331 π.Χ.· έγινε πρωτεύουσα των Πτολεμαίων, με τον Φάρο, το Μουσείο και τη μεγάλη Βιβλιοθήκη, κέντρο του ελληνιστικού κόσμου.</li>' +
+  '<li><b>Η ιστορική πόλη στα ποιήματα.</b> Η ελληνιστική και ρωμαϊκή Αλεξάνδρεια είναι το σκηνικό πολλών ιστορικών ποιημάτων του Καβάφη· ο ποιητής την αναπλάθει με βασιλείς, σοφιστές, νέους και αξιωματούχους.</li>' +
+  '<li><b>Η πόλη της εποχής του.</b> Στα χρόνια του Καβάφη ήταν πολυάνθρωπο κοσμοπολίτικο λιμάνι: Έλληνες, Ιταλοί, Γάλλοι, Βρετανοί, Αρμένιοι, Εβραίοι και Άραβες ζούσαν δίπλα δίπλα. Το 1882 βομβαρδίστηκε από τον βρετανικό στόλο και η Αίγυπτος πέρασε στον βρετανικό έλεγχο.</li>' +
+  '<li><b>Η ελληνική παροικία.</b> Ακμάζουσα κοινότητα με εμπόρους βάμβακος, τράπεζες, σχολεία, νοσοκομεία και εφημερίδες· σε αυτή ανήκε η οικογένεια του ποιητή.</li>' +
+  '<li><b>Η πόλη ως μοίρα.</b> Για τον Καβάφη η Αλεξάνδρεια δεν είναι απλώς τόπος αλλά τρόπος ύπαρξης, που δεν μπορείς να τον αφήσεις πίσω.</li>' +
+  '</ul><div class="q">Η πόλις θα σε ακολουθεί. Στους δρόμους θα γυρνάς<br>τους ίδιους.<div style="font:.75rem var(--sans);font-style:normal;color:var(--text-dim);margin-top:.2rem">«Η πόλις» (1910)</div></div></div>');
+}
+</script>
+</body>
+</html>
