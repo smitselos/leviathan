@@ -448,6 +448,7 @@ body.tr-on #tx-tr{display:block}
 .bulletin .gr1{font:italic 1rem/1.6 var(--serif);color:var(--text-2);margin:.2rem 0}
 .bulletin .en1{font:1.05rem/1.65 var(--serif);color:var(--text);margin:.2rem 0}
 .bulletin .sig2{display:block;margin-top:.3rem;font:600 .85rem var(--sans);color:var(--text-dim)}
+.bulletin .ms-err{text-decoration:underline wavy #c0392b;text-decoration-thickness:1.5px;text-underline-offset:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .bulletin.en-only .en1{font-size:13pt;line-height:1.7;margin-top:1rem}
 .bulletin .trn .gr{font:italic .92rem/1.45 var(--serif);color:var(--text-dim)}
 .bulletin .trn .en{font:1rem/1.5 var(--serif);color:var(--text);margin:.1rem 0 .55rem}
@@ -936,12 +937,13 @@ function msStepHTML(si, j) {
   }
   return h + '</div>';
 }
-function msBuilt(s, p, mark) {
-  let i = 0;
-  return s.segs.map(x => { if (typeof x === 'string') return esc(x); const c = x, k = p[i], n = ++i; return k == null ? (mark ? '<span class="gap">' + n + '</span>' : '') : esc(c.o[k]); }).join('').replace(/^./, m => m.toUpperCase());
+function msBuilt(s, p, mark, err) {
+  let i = 0, cap = true;
+  const up = t => { if (cap && t) { cap = false; return t.replace(/^./, m => m.toUpperCase()); } return t; };
+  return s.segs.map(x => { if (typeof x === 'string') return esc(up(x)); const c = x, k = p[i], n = ++i; if (k == null) { if (mark) { cap = false; return '<span class="gap">' + n + '</span>'; } return ''; } const t = esc(up(c.o[k])); return err && k !== c.a ? '<span class="ms-err">' + t + '</span>' : t; }).join('');
 }
 function msTranslations() {
-  const out = []; MS.stages.forEach((st, si) => st.steps.forEach((s, j) => { if (s.k !== 'build') return; const a = MSS.a[si + '-' + j]; if (a && a.done) out.push([s.gr, msBuilt(s, a.p || [], false)]); })); return out;
+  const out = []; MS.stages.forEach((st, si) => st.steps.forEach((s, j) => { if (s.k !== 'build') return; const a = MSS.a[si + '-' + j]; if (a && a.done) out.push([s.gr, msBuilt(s, a.p || [], false), msBuilt(s, a.p || [], false, true), msBuilt(s, s.segs.filter(x => typeof x !== 'string').map(c => c.a), false)]); })); return out;
 }
 function msItems(s) {
   if (s.k === 'sort') return s.items.map(it => ({ ph: it[0], o: s.labels, a: it[1], n: it[2] }));
@@ -1006,9 +1008,10 @@ function msBulletin() {
     '<div class="bfig">' + svg + '</div>' +
     (function () { const T = msTranslations(), who = MSS.name ? esc(MSS.name) : 'ασκούμενος μεταφραστής';
       if (!T.length) return '<div class="trn"><i style="color:var(--text-dim)">(Δεν έχουν ολοκληρωθεί μεταφράσεις.)</i></div>';
-      return '<div class="trn"><div class="ms-kick">Το ελληνικό κείμενο</div><p class="gr1">' + T.map(x => x[0]).map(t => t.replace(/\s*…\s*$/, '')).join(' […] ') + '</p>' +
-        '<div class="ms-kick" style="margin-top:.8rem">Η μετάφρασή μου · English</div><p class="en1">' + T.map(x => x[1]).map(t => t.replace(/\s*…\s*$/, '')).join(' […] ') + '</p>' +
-        '<span class="sig2">Μετάφραση: ' + who + '</span></div>'; })() +
+      const cut = t => t.replace(/\s*…\s*(<\/span>)?\s*$/, '$1');
+      return '<div class="trn"><div class="ms-kick">Η μετάφρασή μου · English</div><p class="en1">' + T.map(x => cut(x[2])).join(' […] ') + '</p>' +
+        '<span class="sig2">Μετάφραση: ' + who + (T.some(x => x[2] !== x[1]) ? ' · <span class="ms-err">υπογραμμισμένα</span>: τα λάθη' : '') + '</span>' +
+        '<div class="ms-kick" style="margin-top:.8rem">Η σωστή μετάφραση · English</div><p class="en1">' + T.map(x => cut(x[3])).join(' […] ') + '</p></div>'; })() +
     '<div class="accr"><div class="seal">Διαπίστευση<b>' + lvl + '</b>' + pc + '%</div><table>' + rows + '<tr><td><b>Σύνολο</b></td><td>' + g + '/' + t + '</td></tr></table></div></article>' +
     '<div class="ms-foot"><button class="ms-btn" onclick="msPrint()">🖨 Εκτύπωση δελτίου</button><button class="ms-btn" onclick="msPrintEn()">🖨 Μόνο η αγγλική μετάφραση</button><button class="ms-btn ghost" onclick="MSS.view=\'map\';msSave();msRender()">Χάρτης</button></div>';
 }
