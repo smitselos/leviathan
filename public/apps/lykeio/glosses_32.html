@@ -762,8 +762,8 @@ function openPrintDoc(title, inner) {
   const html = '<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + css + '</style>' +
     '<style>html,body{background:#fff!important;color:#000!important;display:block!important;height:auto!important;overflow:visible!important}#print-area{display:block!important;max-width:800px;margin:0 auto;padding:1.2rem 1.2rem 3rem}' +
     '.np{position:fixed;top:14px;right:14px;z-index:9;padding:10px 18px;font:600 15px system-ui,sans-serif;background:#b5582f;color:#fff;border:0;border-radius:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}@media print{.np{display:none!important}#print-area{padding:0;max-width:none}}</style></head>' +
-    '<body><button class="np" onclick="try{window.print()}catch(e){}">🖨 Εκτύπωση</button><div id="print-area">' + inner + '</div>' +
-    '<script>window.addEventListener("load",function(){setTimeout(function(){try{window.print()}catch(e){}},500)})<\/script></body></html>';
+    '<body><button class="np no-print" onclick="try{window.print()}catch(e){}">🖨 Εκτύπωση</button><div id="print-area">' + inner + '</div>' +
+    '<script>if(!window.frameElement)window.addEventListener("load",function(){setTimeout(function(){try{window.print()}catch(e){}},500)})<\/script></body></html>';
   let w = null;
   try { const url = URL.createObjectURL(new Blob([html], { type: 'text/html' })); w = window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 120000); } catch (e) {}
   if (w) return;
