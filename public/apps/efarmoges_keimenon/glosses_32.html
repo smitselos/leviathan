@@ -487,6 +487,7 @@ body.tr-on #tx-tr{display:block}
 .pr-box{display:flex;flex-direction:column;gap:.35rem;margin:.4rem 0 .9rem}.pr-box b{font:600 .8rem var(--sans);color:var(--text-dim);margin-top:.5rem;text-transform:uppercase;letter-spacing:.05em}
 .pr-ck{display:flex;gap:.5rem;align-items:flex-start;font:.95rem/1.35 var(--sans);cursor:pointer}.pr-ck input{margin-top:.2rem;accent-color:var(--gold)}
 #print-area .pw{font:11.5pt/1.5 Georgia,'Times New Roman',serif;color:#000}
+#print-area .pw-newpage{break-before:page}#print-area .pw-card{margin:0 0 1rem;padding-bottom:.6rem;border-bottom:1px solid #ccc}#print-area .pw-card h3{font:600 12pt Georgia,serif;margin:.6rem 0 .25rem;break-after:avoid}#print-area .pw-card h3 small{font:9pt sans-serif;color:#666;font-weight:400}#print-area .pw-lead{font-style:italic;margin:.1rem 0 .4rem}#print-area .pw-blk{margin:.35rem 0;break-inside:avoid}#print-area .pw-blk b{display:block;font:600 10pt sans-serif;color:#333}#print-area .pw-blk i{font-style:italic}
 #print-area .pw-top{display:flex;justify-content:space-between;gap:1rem;font:10pt sans-serif;margin-bottom:1rem;flex-wrap:wrap}
 #print-area .pw h1{font:600 17pt Georgia,serif;margin:0}#print-area .pw-sub{font:10pt sans-serif;color:#444;margin:.2rem 0 1rem}
 #print-area .pw h2{font:600 13pt Georgia,serif;margin:1.2rem 0 .5rem;border-bottom:1px solid #999;padding-bottom:.15rem;break-after:avoid}
@@ -557,7 +558,7 @@ body.tr-on #tx-tr{display:block}
 <section class="page" id="page-ms"><div class="ms-wrap" id="ms-root"></div></section>
 
 <section class="page" id="page-text">
-  <div class="p-head"><h1>Το κείμενο</h1><small>Συνέντευξη · iefimerida.gr</small></div>
+  <div class="p-head"><h1>Το κείμενο</h1><small>Συνέντευξη · iefimerida.gr</small><button class="print-btn" onclick="exPrintDlg()"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg>Εκτύπωση</button></div>
   <p class="txt-intro">Ακολουθούν αποσπάσματα της συνέντευξης που παραχώρησε στη Σοφία Παφτούνου ο Γιάννης Οικονόμου, ο Έλληνας που μιλάει 32 γλώσσες. Το κείμενο ανακτήθηκε από τον ιστότοπο iefimerida στις 13/11/2021. Ο κ. Οικονόμου σπούδασε Γλωσσολογία και σήμερα εργάζεται στην Γενική Διεύθυνση Μετάφρασης της Ευρωπαϊκής Επιτροπής στις Βρυξέλλες.</p>
   <div class="lang-bar" id="lang-bar"><button data-l="el" onclick="setLang('el')">Ελληνικά</button><button data-l="en" onclick="setLang('en')">English</button><button data-l="de" onclick="setLang('de')">Deutsch</button><button data-l="it" onclick="setLang('it')">Italiano</button><button data-l="ru" onclick="setLang('ru')">Русский</button><button data-l="sw" onclick="setLang('sw')">Kiswahili</button><button data-l="pl" onclick="setLang('pl')">Polski</button></div>
   <div class="tr-note" id="tr-note"></div>
@@ -717,7 +718,7 @@ function openTheory(id) {
 }
 function openTheoryGroup(g) {
   closePop(); go('theory');
-  $('th-root').innerHTML = '<div class="th-head"><div class="p-head"><h1>Θεωρία: ' + g + '</h1></div><p>Κάρτες θεωρίας με παραδείγματα από το κείμενο.</p></div><div class="th-group"><div class="th-grid">' +
+  $('th-root').innerHTML = '<div class="th-head"><div class="p-head"><h1>Θεωρία: ' + g + '</h1><button class="print-btn" onclick="PRX.th={};PRX.th[\'' + g + '\']=true;exPrintDlg()"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg>Εκτύπωση</button></div><p>Κάρτες θεωρίας με παραδείγματα από το κείμενο.</p></div><div class="th-group"><div class="th-grid">' +
     THEORY.filter(t => t.group === g).map(t => '<button class="th-tile" onclick="openTheory(\'' + t.id + '\')"><span>' + t.title + '</span><small>#' + t.tag + '</small></button>').join('') + '</div></div><button class="th-back" onclick="openTheory()">Όλη η θεωρία →</button>';
 }
 function segText(k) { const el = document.querySelector('.mk[data-k="' + k + '"]'); if (!el) return k; const t = el.textContent; return t.length > 42 ? t.slice(0, 40) + '…' : t; }
@@ -788,7 +789,7 @@ function savePdf(html, title) {
       const opt = w.JSON.parse(JSON.stringify({ margin: [15, 12, 15, 12], filename: name, image: { type: 'jpeg', quality: 0.95 },
         html2canvas: { scale: scale, useCORS: true, backgroundColor: '#ffffff', windowWidth: W, logging: false },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], avoid: ['.pq', '.pa-q', '.pa-v', '.pa-card', '.kq', 'h1', 'h2', 'h3', 'tr', 'li', '.mast', '.seal'] } }));
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.pq', '.pw-blk', '.pa-q', '.pa-v', '.pa-card', '.kq', 'h1', 'h2', 'h3', 'tr', 'li', '.mast', '.seal'] } }));
       w.html2pdf().set(opt).from(d.body).outputPdf('blob').then(b => {
         try { fr.remove(); } catch (e) {}
         const file = new File([b], name, { type: 'application/pdf' }), u = URL.createObjectURL(file);
@@ -823,22 +824,33 @@ function openPrintDoc(title, inner) {
   window.addEventListener('afterprint', done);
   try { window.print(); } catch (e) { pa.innerHTML = ''; }
 }
-let PRX = { sets: null, key: true, text: false };
+let PRX = { sets: null, key: true, text: true, th: null };
+const TH_GROUPS = [...new Set(THEORY.map(t => t.group))];
 function exPrintDlg() {
   if (!PRX.sets) PRX.sets = EX.map(() => true);
+  if (!PRX.th) { PRX.th = {}; TH_GROUPS.forEach(g => PRX.th[g] = true); }
   const ck = (on, js, lbl) => '<label class="pr-ck"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="' + js + '"> ' + lbl + '</label>';
-  pop('<div class="pop-tag">🖨 Εκτύπωση ασκήσεων</div><div class="pr-box"><b>Ενότητες</b>' +
-    EX.map((s, i) => ck(PRX.sets[i], 'PRX.sets[' + i + ']=this.checked', s.set + ' (' + s.qs.length + ')')).join('') +
-    '<b>Επιλογές</b>' + ck(PRX.text, 'PRX.text=this.checked', 'Με το κείμενο στην αρχή') + ck(PRX.key, 'PRX.key=this.checked', 'Με τις απαντήσεις στο τέλος (για τον εκπαιδευτικό)') +
+  pop('<div class="pop-tag">🖨 Εκτύπωση / PDF</div><div class="pr-box"><b>Κείμενο</b>' + ck(PRX.text, 'PRX.text=this.checked', 'Το κείμενο της συνέντευξης') +
+    '<b>Θεωρία</b>' + TH_GROUPS.map(g => ck(PRX.th[g], 'PRX.th[\'' + g + '\']=this.checked', g + ' (' + THEORY.filter(t => t.group === g).length + ' κάρτες)')).join('') +
+    '<b>Ασκήσεις</b>' + EX.map((s, i) => ck(PRX.sets[i], 'PRX.sets[' + i + ']=this.checked', s.set + ' (' + s.qs.length + ')')).join('') +
+    '<b>Επιλογές</b>' + ck(PRX.key, 'PRX.key=this.checked', 'Με τις απαντήσεις των ασκήσεων στο τέλος (για τον εκπαιδευτικό)') +
     '</div><div class="pr-btns"><button class="pop-go" onclick="exPrint()">🖨 Εκτύπωση</button><button class="pop-go pdf" onclick="PDFNEXT=1;exPrint()">📄 PDF για ανάγνωση</button></div>');
 }
 function exPrint() {
   const L = 'αβγδεζηθ', sets = EX.map((s, i) => [s, i]).filter(([, i]) => PRX.sets[i]);
-  if (!sets.length) return;
+  const groups = TH_GROUPS.filter(g => PRX.th && PRX.th[g]);
+  if (!sets.length && !PRX.text && !groups.length) return;
   closePop();
-  let h = '<div class="pw"><div class="pw-top"><span>Όνομα: ..................................................</span><span>Τάξη: .........</span><span>Ημ/νία: ...............</span></div>' +
-    '<h1>Ο Έλληνας που μιλάει 32 γλώσσες</h1><div class="pw-sub">Ασκήσεις · συνέντευξη του Γ. Οικονόμου στη Σ. Παφτούνου (iefimerida.gr, 13/11/2021)</div>';
+  const parts = [PRX.text && 'Κείμενο', groups.length && 'Θεωρία', sets.length && 'Ασκήσεις'].filter(Boolean).join(' · ');
+  let h = '<div class="pw">' + (sets.length ? '<div class="pw-top"><span>Όνομα: ..................................................</span><span>Τάξη: .........</span><span>Ημ/νία: ...............</span></div>' : '') +
+    '<h1>Ο Έλληνας που μιλάει 32 γλώσσες</h1><div class="pw-sub">' + parts + ' · συνέντευξη του Γ. Οικονόμου στη Σ. Παφτούνου (iefimerida.gr, 13/11/2021)</div>';
   if (PRX.text) h += '<div class="pw-text">' + [...document.querySelectorAll('#tx p.par')].map(p => '<p' + (p.classList.contains('ask') ? ' class="ask"' : '') + '>' + (p.querySelector('.pn') ? '<b>' + p.querySelector('.pn').textContent + '.</b> ' : '') + esc([...p.childNodes].filter(x => !(x.classList && x.classList.contains('pn'))).map(x => x.textContent).join('')) + '</p>').join('') + '</div>';
+  groups.forEach((g, gi) => {
+    h += '<div class="pw-th' + (gi || PRX.text ? ' pw-newpage' : '') + '"><h2>Θεωρία: ' + g + '</h2>' + THEORY.filter(t => t.group === g).map(t =>
+      '<div class="pw-card"><h3>' + t.title + ' <small>#' + t.tag + '</small></h3><p class="pw-lead">' + t.lead + '</p>' +
+      t.blocks.map(b => '<div class="pw-blk"><b>' + b[0] + '</b><div>' + b[1] + '</div></div>').join('') + '</div>').join('') + '</div>';
+  });
+  if (sets.length && (PRX.text || groups.length)) h += '<div class="pw-newpage"></div>';
   let n = 0; const key = [];
   sets.forEach(([s]) => {
     h += '<h2>' + s.set + '</h2>'; const kk = [];
@@ -854,9 +866,9 @@ function exPrint() {
     });
     key.push('<h3>' + s.set + '</h3><ul>' + kk.join('') + '</ul>');
   });
-  if (PRX.key) h += '<div class="pw-key"><h2>Απαντήσεις</h2>' + key.join('') + '</div>';
+  if (PRX.key && sets.length) h += '<div class="pw-key"><h2>Απαντήσεις</h2>' + key.join('') + '</div>';
   h += '<div class="pw-foot">Α. & Σ. Μητσέλος · ΛΕΒΙΑΘΑΝ</div></div>';
-  openPrintDoc('Ασκήσεις · 32 γλώσσες', h);
+  openPrintDoc('32 γλώσσες · ' + parts, h);
 }
 function exGo(i) { exI[exSet] = i; renderEx(); window.scrollTo(0, 0); }
 function links(q) {
