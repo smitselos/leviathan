@@ -276,6 +276,7 @@ textarea.pm-in{min-height:56px;resize:vertical}
 .pm-foot{position:sticky;bottom:0;background:var(--bg2);display:flex;gap:.5rem;padding:.8rem 1.2rem;border-top:1px solid var(--border)}
 .pm-foot button{flex:1;padding:.65rem;border-radius:9px;font:600 .92rem var(--sans);cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text)}
 .pm-foot .go{background:var(--gold);border-color:var(--gold);color:#fff}
+.pm-foot .go.pdf{background:var(--bg2);color:var(--gold);border-color:var(--gold)}.pm-foot .go:disabled{opacity:.45;cursor:default}
 .pm-foot .go:disabled{opacity:.4;cursor:default}
 @media (max-width:860px){.pop-box.pm{max-height:92vh}}
 
@@ -983,7 +984,7 @@ function renderPrintDialog() {
     '<div class="pm-sec"><h3>💧 Υδατογραφία</h3>' + sw('watermark', 'Ενεργοποίηση υδατογραφίας', '', 1) +
       (PR.watermark ? inp('watermarkText', 'Κείμενο υδατογραφίας') + '<div class="pm-grid"><div class="pm-f"><label class="pm-lbl">Χρώμα</label><input type="color" class="pm-in" style="height:38px;padding:.2rem" value="' + escA(PR.watermarkColor) + '" oninput="prSet(\'watermarkColor\',this.value)"></div>' +
         '<div class="pm-f"><label class="pm-lbl">Διαφάνεια</label><input type="range" class="pm-in" min="0.1" max="1" step="0.1" value="' + escA(PR.watermarkOpacity) + '" oninput="prSet(\'watermarkOpacity\',this.value)"></div></div>' : '') + '</div>' +
-    '<div class="pm-foot"><button onclick="prReset()">↺ Προεπιλογές</button><button class="go"' + (ok ? '' : ' disabled') + ' onclick="doPrint()">🖨 Εκτύπωση</button></div>');
+    '<div class="pm-foot"><button onclick="prReset()">↺ Προεπιλογές</button><button class="go pdf"' + (ok ? '' : ' disabled') + ' onclick="doPdf()">📄 PDF</button><button class="go"' + (ok ? '' : ' disabled') + ' onclick="doPrint()">🖨 Εκτύπωση</button></div>');
   box.classList.add('pm'); const x = box.querySelector(':scope > .pop-x'); if (x) x.remove(); box.scrollTop = sc;
 }
 const clean = s => String(s).replace(/\[\[(\w+)(\|[^\]]*)?\]\]/g, '').replace(/«([^»]+)»/g, '<q>$1</q>').replace(/\s+([.,·;])/g, '$1').trim();
@@ -1063,7 +1064,7 @@ function buildPrint() {
 let prFromDialog = false;
 const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 // iPhone/iPad (lev-print): το έντυπο γίνεται PDF → Κοινοποίηση → Εκτύπωση
-function levPdf() {
+function kavHtml() {
   const pa = document.getElementById('print-area');
   const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
   let pr = '', m; const re = /@media\s+print\s*\{/gi;
@@ -1071,8 +1072,56 @@ function levPdf() {
   pr = pr.replace(/[^{}]*:not\(\s*#print-area\s*\)[^{}]*\{[^}]*\}/g, '');
   const body = pa.outerHTML.replace(/class="pa-q"/g, 'class="pa-q pq"').replace(/class="pa-sec"/g, 'class="pa-sec pa-page"');
   const html = '<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><title>Καβάφης · φύλλο εργασίας</title><style>' + css + '</style><style>' + pr + '</style><style>#print-area{display:block!important}</style></head><body>' + body + '</body></html>';
-  window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })));
+  return html;
 }
+function levPdf() { window.open(URL.createObjectURL(new Blob([kavHtml()], { type: 'text/html' }))); }
+function doPdf() { buildPrint(); closePop(); savePdf(kavHtml(), 'Καβάφης · ' + (PR.poems.map(i => POEMS[i].short).join(', ') || 'φύλλο')); }
+// — PDF για ανάγνωση: το φύλλο γίνεται αρχείο PDF (λήψη· σε iPhone/iPad → Κοινοποίηση: Αρχεία, Βιβλία κ.λπ.) —
+let PDFNEXT = 0;
+function pdfMsg(t, ms, btn) {
+  let el = document.getElementById('pdf-msg');
+  if (!t) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'pdf-msg'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483647;font:600 14px -apple-system,system-ui,sans-serif;color:#fff;padding:12px 20px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center;' + (btn ? 'background:#16a34a;cursor:pointer' : 'background:#1a1a1a');
+  el.textContent = t; el.onclick = btn || null;
+  if (ms) setTimeout(() => { if (el.textContent === t) el.remove(); }, ms);
+}
+function pdfName(t) { return (String(t).replace(/[\\\/:*?"<>|·]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Φύλλο') + '.pdf'; }
+function savePdf(html, title) {
+  const W = 703, name = pdfName(title);
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const fr = document.createElement('iframe');
+  fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + W + 'px;height:1200px;border:0;visibility:hidden';
+  const extra = '<meta name="viewport" content="width=' + W + ', initial-scale=1"><style>html,body,*{-webkit-text-size-adjust:100%!important}.no-print,.np{display:none!important}html,body{margin:0!important;padding:0!important;width:' + W + 'px!important;max-width:none!important;background:#fff!important}#print-area{padding:0!important;max-width:none!important;margin:0!important}</style>';
+  fr.srcdoc = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, extra + '</head>') : extra + html;
+  pdfMsg('⏳ Δημιουργία PDF…');
+  const fail = t => { try { fr.remove(); } catch (e) {} pdfMsg(t, 5000); };
+  fr.onload = () => {
+    const w = fr.contentWindow, d = fr.contentDocument, s = d.createElement('script');
+    s.src = new URL('../lib/html2pdf.bundle.min.js', location.href).href;
+    s.onerror = () => fail('Δεν φορτώθηκε το εργαλείο PDF — ελέγξτε τη σύνδεση.');
+    s.onload = () => {
+      const H = Math.max(d.body.scrollHeight, 1), scale = Math.floor(Math.max(0.8, Math.min(2, Math.sqrt(15e6 / (W * H)))) * 100) / 100;
+      const opt = w.JSON.parse(JSON.stringify({ margin: [15, 12, 15, 12], filename: name, image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: scale, useCORS: true, backgroundColor: '#ffffff', windowWidth: W, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.pq', '.pa-q', '.pa-v', '.pa-card', '.kq', 'h1', 'h2', 'h3', 'tr', 'li', '.mast', '.seal'] } }));
+      w.html2pdf().set(opt).from(d.body).outputPdf('blob').then(b => {
+        try { fr.remove(); } catch (e) {}
+        const file = new File([b], name, { type: 'application/pdf' }), u = URL.createObjectURL(file);
+        const dl = () => { const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+        let canShare = false; try { canShare = ios && !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+        if (canShare) pdfMsg('📄 Το PDF είναι έτοιμο — πάτησε για αποθήκευση', 0, () => { pdfMsg(''); navigator.share({ files: [file], title: name }).catch(() => {}); });
+        else if (ios) pdfMsg('📄 Το PDF είναι έτοιμο — πάτησε για άνοιγμα', 0, () => { pdfMsg(''); location.href = u; });
+        else { dl(); pdfMsg('✓ Το PDF αποθηκεύτηκε: ' + name, 4000); }
+      }).catch(() => fail('Δεν ήταν δυνατή η δημιουργία PDF.'));
+    };
+    d.head.appendChild(s);
+  };
+  document.body.appendChild(fr);
+}
+
 function doPrint() {
   buildPrint(); prFromDialog = true; closePop();
   if (window.__levPrint) { levPdf(); return; }

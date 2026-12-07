@@ -2,6 +2,7 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8">
+<script src="../lib/lev-print.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Καρυστιάνη · Χίλιες ανάσες</title>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -247,6 +248,20 @@ sup.pole{font:700 .62em var(--sans);color:#fff;background:#c62828;border-radius:
 .pop-nav{display:flex;justify-content:space-between;gap:.5rem;margin-top:.9rem}
 @media (max-width:860px){#pop{align-items:flex-end;padding:0}.pop-box{max-width:none;border-radius:16px 16px 0 0;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.kp-open{margin-left:auto;border:1px solid var(--border-2);background:var(--bg2);color:var(--text);border-radius:9px;padding:.4rem .8rem;font:600 .85rem var(--sans);cursor:pointer}
+.kp-open:hover{border-color:var(--gold)}
+.kp-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+#kp{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:1rem}
+#kp .kp-box{background:var(--bg2);color:var(--text);border-radius:14px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:1.1rem 1.2rem;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#kp h2{font:500 1.3rem var(--serif);margin:0 0 .6rem;display:flex;justify-content:space-between;align-items:center}
+#kp h2 button{border:0;background:none;font-size:1.2rem;cursor:pointer;color:var(--text)}
+#kp b{display:block;font:600 .75rem var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin:.8rem 0 .3rem}
+#kp label{display:flex;gap:.5rem;align-items:flex-start;font:.95rem/1.35 var(--sans);margin:.3rem 0;cursor:pointer}
+#kp input{margin-top:.2rem;accent-color:var(--gold)}
+#kp .kp-go{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+#kp .kp-go button{flex:1;min-width:150px;padding:.65rem;border-radius:9px;font:600 .92rem var(--sans);cursor:pointer;border:1px solid var(--gold);background:var(--gold);color:#fff}
+#kp .kp-go button.alt{background:var(--bg2);color:var(--gold)}
 </style>
 </head>
 <body>
@@ -335,7 +350,7 @@ sup.pole{font:700 .62em var(--sans);color:#fff;background:#c62828;border-radius:
 </section>
 
 <section class="page" id="page-text">
-  <div class="p-head"><h1>Ι. Καρυστιάνη, «Χίλιες ανάσες»</h1><small>απόσπασμα</small></div>
+  <div class="p-head"><h1>Ι. Καρυστιάνη, «Χίλιες ανάσες»</h1><small>απόσπασμα</small><button class="kp-open" onclick="kpOpen()" title="Εκτύπωση ή PDF">🖨 Εκτύπωση / PDF</button></div>
   <div class="p-intro">Άναψε ή σβήσε κάθε κατηγορία δεικτών για να χρωματιστούν τα χωρία της. Στον σχολιασμό κάτω από το κείμενο, πάτησε έναν δείκτη: τα χωρία του κοκκινίζουν μέσα στο κείμενο.</div>
   <div class="tx-wrap"><div class="legend" id="ilegend"></div><div class="tx" id="tx"></div></div>
   <div class="src">Ιωάννα Καρυστιάνη, <i>Χίλιες ανάσες</i>, Καστανιώτης, 2018.</div>
@@ -364,7 +379,7 @@ sup.pole{font:700 .62em var(--sans);color:#fff;background:#c62828;border-radius:
 </section>
 
 <section class="page" id="page-ex">
-  <div class="ex-head"><h1>Ασκήσεις</h1><p>Διάλεξε ενότητα και πάτα «Έλεγχος» για να δεις την εξήγηση και τις παραπομπές.</p></div>
+  <div class="ex-head"><div class="kp-row"><h1>Ασκήσεις</h1><button class="kp-open" onclick="kpOpen()" title="Εκτύπωση ή PDF">🖨 Εκτύπωση / PDF</button></div><p>Διάλεξε ενότητα και πάτα «Έλεγχος» για να δεις την εξήγηση και τις παραπομπές.</p></div>
   <div class="ex-tabs" id="ex-tabs"></div>
   <div class="score" id="score"></div>
   <div id="ex-list"></div>
@@ -831,6 +846,105 @@ function restore(key){
     (q.th?'<button class="chip" data-card="'+q.th+'">#'+card(q.th).tag+'</button>':'')+(q.i?'<button class="chip" data-ind="'+q.i+'">Στο κείμενο: '+IND.find(x=>x.id===q.i).t+'</button>':'')+(q.f?'<button class="chip" data-go="father">Ο πατέρας αφηγείται</button>':'')+'</div>';
 }
 
+
+// — PDF για ανάγνωση: το φύλλο γίνεται αρχείο PDF (λήψη· σε iPhone/iPad → Κοινοποίηση: Αρχεία, Βιβλία κ.λπ.) —
+var PDFNEXT = 0;
+function pdfMsg(t, ms, btn) {
+  let el = document.getElementById('pdf-msg');
+  if (!t) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'pdf-msg'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483647;font:600 14px -apple-system,system-ui,sans-serif;color:#fff;padding:12px 20px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center;' + (btn ? 'background:#16a34a;cursor:pointer' : 'background:#1a1a1a');
+  el.textContent = t; el.onclick = btn || null;
+  if (ms) setTimeout(() => { if (el.textContent === t) el.remove(); }, ms);
+}
+function pdfName(t) { return (String(t).replace(/[\\\/:*?"<>|·]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Φύλλο') + '.pdf'; }
+function savePdf(html, title) {
+  const W = 703, name = pdfName(title);
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const fr = document.createElement('iframe');
+  fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + W + 'px;height:1200px;border:0;visibility:hidden';
+  const extra = '<meta name="viewport" content="width=' + W + ', initial-scale=1"><style>html,body,*{-webkit-text-size-adjust:100%!important}.no-print,.np{display:none!important}html,body{margin:0!important;padding:0!important;width:' + W + 'px!important;max-width:none!important;background:#fff!important}#print-area{padding:0!important;max-width:none!important;margin:0!important}</style>';
+  fr.srcdoc = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, extra + '</head>') : extra + html;
+  pdfMsg('⏳ Δημιουργία PDF…');
+  const fail = t => { try { fr.remove(); } catch (e) {} pdfMsg(t, 5000); };
+  fr.onload = () => {
+    const w = fr.contentWindow, d = fr.contentDocument, s = d.createElement('script');
+    s.src = new URL('../lib/html2pdf.bundle.min.js', location.href).href;
+    s.onerror = () => fail('Δεν φορτώθηκε το εργαλείο PDF — ελέγξτε τη σύνδεση.');
+    s.onload = () => {
+      const H = Math.max(d.body.scrollHeight, 1), scale = Math.floor(Math.max(0.8, Math.min(2, Math.sqrt(15e6 / (W * H)))) * 100) / 100;
+      const opt = w.JSON.parse(JSON.stringify({ margin: [15, 12, 15, 12], filename: name, image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: scale, useCORS: true, backgroundColor: '#ffffff', windowWidth: W, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.pq', '.pa-q', '.pa-v', '.pa-card', '.kq', 'h1', 'h2', 'h3', 'tr', 'li', '.mast', '.seal'] } }));
+      w.html2pdf().set(opt).from(d.body).outputPdf('blob').then(b => {
+        try { fr.remove(); } catch (e) {}
+        const file = new File([b], name, { type: 'application/pdf' }), u = URL.createObjectURL(file);
+        const dl = () => { const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+        let canShare = false; try { canShare = ios && !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+        if (canShare) pdfMsg('📄 Το PDF είναι έτοιμο — πάτησε για αποθήκευση', 0, () => { pdfMsg(''); navigator.share({ files: [file], title: name }).catch(() => {}); });
+        else if (ios) pdfMsg('📄 Το PDF είναι έτοιμο — πάτησε για άνοιγμα', 0, () => { pdfMsg(''); location.href = u; });
+        else { dl(); pdfMsg('✓ Το PDF αποθηκεύτηκε: ' + name, 4000); }
+      }).catch(() => fail('Δεν ήταν δυνατή η δημιουργία PDF.'));
+    };
+    d.head.appendChild(s);
+  };
+  document.body.appendChild(fr);
+}
+
+// — εκτύπωση / PDF για ανάγνωση —
+var KP = { txt: true, ex: EX.map(() => true), key: false };
+function kpOpen() {
+  const ck = (on, js, l) => '<label><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="' + js + '"> ' + l + '</label>';
+  let el = document.getElementById('kp'); if (!el) { el = document.createElement('div'); el.id = 'kp'; el.onclick = e => { if (e.target === el) el.remove(); }; document.body.appendChild(el); }
+  el.innerHTML = '<div class="kp-box"><h2>🖨 Εκτύπωση / PDF<button onclick="document.getElementById(\'kp\').remove()" aria-label="Κλείσιμο">✕</button></h2>' +
+    '<b>Περιεχόμενο</b>' + ck(KP.txt, 'KP.txt=this.checked', 'Το κείμενο (απόσπασμα)') +
+    '<b>Ασκήσεις</b>' + EX.map((x, i) => ck(KP.ex[i], 'KP.ex[' + i + ']=this.checked', x.set + ' (' + x.qs.length + ')')).join('') +
+    '<b>Επιλογές</b>' + ck(KP.key, 'KP.key=this.checked', 'Με τις απαντήσεις στο τέλος (για τον εκπαιδευτικό)') +
+    '<div class="kp-go"><button onclick="kpRun(0)">🖨 Εκτύπωση</button><button class="alt" onclick="kpRun(1)">📄 PDF για ανάγνωση</button></div></div>';
+}
+function kpHtml() {
+  const L = 'αβγδεζηθ', qq = t => String(t).replace(/«([^»]+)»/g, '«$1»');
+  let h = '<div class="top no-name"><span>Όνομα: ....................................................</span><span>Τάξη: .........</span><span>Ημ/νία: ...............</span></div>' +
+    '<h1>Ιωάννα Καρυστιάνη, «Χίλιες ανάσες»</h1><div class="sub">Νεοελληνική Λογοτεχνία · απόσπασμα από το μυθιστόρημα (Καστανιώτης, 2018)</div>';
+  if (KP.txt) h += '<div class="txt">' + PARAS.map((p, i) => '<p><span class="pn">' + (i + 1) + '</span>' + p + '</p>').join('') + '</div>';
+  let n = 0; const key = [];
+  EX.forEach((x, i) => {
+    if (!KP.ex[i]) return;
+    h += '<h2>' + x.set + '</h2>'; const kk = [];
+    x.qs.forEach(q => {
+      n++;
+      const kind = q.t === 'multi' ? 'πολλές σωστές απαντήσεις' : q.t === 'tf' ? 'Σωστό ή Λάθος' : 'μία σωστή απάντηση';
+      h += '<div class="pq"><div class="qt"><b>' + n + '.</b> ' + qq(q.q) + ' <i>(' + kind + ')</i></div>' +
+        (q.t === 'tf' ? '<div class="tf">☐ Σωστό &nbsp;&nbsp;&nbsp; ☐ Λάθος</div>' : '<div class="op">' + q.o.map((o, k) => '<div>☐ <b>' + L[k] + ')</b> ' + qq(o) + '</div>').join('') + '</div>') + '</div>';
+      const good = Array.isArray(q.a) ? q.a : [q.a];
+      kk.push('<li><b>' + n + '. ' + (q.t === 'tf' ? (good[0] === 0 ? 'Σωστό' : 'Λάθος') : good.map(k => L[k] + ')').join(', ')) + '</b> ' + qq(q.e || '') + '</li>');
+    });
+    key.push('<h3>' + x.set + '</h3><ul>' + kk.join('') + '</ul>');
+  });
+  if (KP.key && key.length) h += '<div class="key"><h2>Απαντήσεις</h2>' + key.join('') + '</div>';
+  h += '<div class="foot">Σ. Μητσέλος · ΛΕΒΙΑΘΑΝ</div>';
+  const css = '@page{size:A4;margin:15mm 14mm}body{font:11.5pt/1.5 Georgia,"Times New Roman",serif;color:#000;background:#fff;margin:0}#print-area{max-width:800px;margin:0 auto;padding:1.2rem 1.2rem 3rem}' +
+    '.top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font:10pt sans-serif;margin-bottom:1rem}h1{font:600 17pt Georgia,serif;margin:0}.sub{font:10pt sans-serif;color:#444;margin:.2rem 0 1rem}' +
+    'h2{font:600 13pt Georgia,serif;margin:1.2rem 0 .5rem;border-bottom:1px solid #999;padding-bottom:.15rem;break-after:avoid}h3{font:600 11pt Georgia,serif;margin:.8rem 0 .3rem}' +
+    '.txt{border:1px solid #bbb;padding:.6rem .9rem;margin-bottom:1rem;font-size:11pt;line-height:1.6}.txt p{margin:.4rem 0;text-align:justify}.pn{font:700 8pt sans-serif;color:#777;margin-right:.45rem;vertical-align:2px}' +
+    '.pq{break-inside:avoid;margin:0 0 .85rem}.qt{margin-bottom:.3rem}.qt i{font:9pt sans-serif;color:#555;font-style:normal}.op{padding-left:1.1rem}.op div{margin:.15rem 0}.tf{padding-left:1.1rem}' +
+    '.key{break-before:page;font-size:10pt}.key ul{list-style:none;padding:0;margin:0}.key li{margin:.3rem 0}.foot{margin-top:1.5rem;font:9pt sans-serif;color:#666;text-align:center}' +
+    '.np{position:fixed;top:14px;right:14px;padding:10px 18px;font:600 15px system-ui,sans-serif;background:#b5582f;color:#fff;border:0;border-radius:8px;cursor:pointer}@media print{.np{display:none!important}#print-area{padding:0;max-width:none}}';
+  return '<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Καρυστιάνη · Χίλιες ανάσες</title><style>' + css + '</style></head>' +
+    '<body><button class="np no-print" onclick="try{window.print()}catch(e){}">🖨 Εκτύπωση</button><div id="print-area">' + h + '</div>' +
+    '<script>if(!window.frameElement)window.addEventListener("load",function(){setTimeout(function(){try{window.print()}catch(e){}},500)})<\/script></body></html>';
+}
+function kpRun(pdf) {
+  if (!KP.txt && !KP.ex.some(Boolean)) return;
+  const el = document.getElementById('kp'); if (el) el.remove();
+  const html = kpHtml();
+  if (pdf) { savePdf(html, 'Καρυστιάνη · Χίλιες ανάσες'); return; }
+  let w = null;
+  try { const u = URL.createObjectURL(new Blob([html], { type: 'text/html' })); w = window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 120000); } catch (e) {}
+  if (!w) savePdf(html, 'Καρυστιάνη · Χίλιες ανάσες');
+}
 
 // — πλοήγηση —
 function go(pg, keep){
