@@ -1279,6 +1279,7 @@
   .td-right .arrow { color: var(--text-dim); }
   .exercises-bar { gap: 0.6rem; }
   .exercises-bar .ex-btn[onclick^="openPrintModal"] { background: var(--bg2) !important; color: var(--parchment-dim) !important; border: 1px solid var(--border) !important; margin-right: 0 !important; }
+  @media (max-width: 700px) { .exercises-bar { flex-wrap: wrap; } #nik-btn { flex: 1 1 100%; } }
 
   /* — συντακτικά: ήπια υπογράμμιση, έντονη μόνο στο επιλεγμένο — */
   .syn-w { border-bottom: 1px dotted var(--border-2); }
@@ -1673,6 +1674,7 @@
     <div class="exercises-bar">
       <button class="ex-btn" onclick="openPrintModal('translation')" style="background:var(--bg3);color:var(--parchment-dim);border:1px solid var(--border);margin-right:0.6rem">🖨️ Εκτύπωση μετάφρασης</button>
       <button class="ex-btn" id="ex-btn" onclick="showPage('exercises')">Ασκήσεις →</button>
+      <button class="ex-btn" id="nik-btn" onclick="openNik()" style="display:none;background:#9E2B1E" title="Παιχνίδι ρόλων για το κεφ. 75">🎭 Η αποστολή του Νικόστρατου</button>
     </div>
   </div>
 </div>
@@ -2120,6 +2122,7 @@ function showPage(name) {
 function loadParagraph(num) {
   currentPara = num;
   const data = paragraphs[num];
+  { const nb = document.getElementById('nik-btn'); if (nb) nb.style.display = num === 75 ? '' : 'none'; }
   document.getElementById('para-title').textContent = data.title;
   // Το κεφ. 70 διδάσκεται μόνο από μετάφραση: δεν έχει συντακτικά
   const synBtn = document.getElementById('mode-syntactic');
