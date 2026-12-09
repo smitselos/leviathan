@@ -518,6 +518,7 @@ body.tr-on #tx-tr{display:block}
   <button class="sb-item" id="sb-text" onclick="go('text')" title="Κείμενο"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="sb-tx">Κείμενο</span></button>
   <button class="sb-item" id="sb-theory" onclick="openTheory()" title="Θεωρία"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><span class="sb-tx">Θεωρία</span></button>
   <button class="sb-item" id="sb-ex" onclick="go('ex')" title="Ασκήσεις"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span class="sb-tx">Ασκήσεις</span></button>
+  <button class="sb-item" id="sb-glm" onclick="go('glm')" title="Για τη γλωσσομάθεια"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span class="sb-tx">Για τη γλωσσομάθεια</span></button>
   <button class="sb-item" id="sb-ms" onclick="openMission()" title="Εφαρμογή"><span style="width:18px;text-align:center">🎒</span><span class="sb-tx">Εφαρμογή</span></button>
   <div class="sb-label">Επισημάνσεις</div>
   <button class="sb-item" onclick="openText('idea')" title="Ιδέες"><span style="width:18px;text-align:center;color:var(--text-dim)">●</span><span class="sb-tx">Ιδέες του κειμένου</span></button>
@@ -602,7 +603,10 @@ body.tr-on #tx-tr{display:block}
   <div class="score" id="score"></div>
   <div id="ex-list"></div>
   <button class="ex-reset" onclick="resetEx()">↺ Από την αρχή</button>
-  <article class="th-card" style="margin-top:2rem">
+</section>
+
+<section class="page" id="page-glm">
+  <article class="th-card">
     <div class="th-kicker"><span class="tg">Θεματική ενότητα</span></div>
     <h1>Για τη γλωσσομάθεια</h1>
     <p class="th-lead">Γλωσσομάθεια είναι η γνώση ξένων γλωσσών: η ικανότητα να μιλάμε και να γράφουμε σωστά μία ή περισσότερες γλώσσες εκτός από τη μητρική μας.</p>
