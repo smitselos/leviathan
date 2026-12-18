@@ -722,12 +722,12 @@ export default function StartHub({ onOpenCard, onSaveOpen, onMergeQuestions, act
 
       {/* Λογότυπο ΛΕΒΙΑΘΑΝ στο κάτω μέρος της Αρχικής */}
       <div style={{ textAlign:'center', padding: isMobile ? '8px 0 18px' : '16px 0 28px' }}>
-        <img className="lg-l" src="/logo-hub.png" alt="Leviathan" style={{ height: isMobile ? 72 : 96, objectFit:'contain' }} /><img className="lg-d" src="/logo-hub-dark.png" alt="Leviathan" style={{ height: isMobile ? 72 : 96, objectFit:'contain' }} />
+        <img className="lg-l" src="/logo-hub.png" alt="Leviathan" style={{ height: isMobile ? 36 : 48, objectFit:'contain' }} /><img className="lg-d" src="/logo-hub-dark.png" alt="Leviathan" style={{ height: isMobile ? 36 : 48, objectFit:'contain' }} />
         {/* Ο υπότιτλος ως κείμενο (όχι μέσα στην εικόνα) ώστε να διαβάζεται καθαρά σε κάθε μέγεθος */}
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:10, marginTop:6 }}>
-          <span style={{ width: isMobile ? 26 : 36, height:1.5, background:C.sage, opacity:0.6 }} />
-          <span style={{ fontFamily:SANS, fontSize: isMobile ? 11 : 12, fontWeight:700, letterSpacing: isMobile ? 2.5 : 3, color:C.sage }}>EDUCATIONAL CLOUD</span>
-          <span style={{ width: isMobile ? 26 : 36, height:1.5, background:C.sage, opacity:0.6 }} />
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:6, marginTop:3 }}>
+          <span style={{ width: isMobile ? 14 : 20, height:1, background:C.sage, opacity:0.6 }} />
+          <span style={{ fontFamily:SANS, fontSize: isMobile ? 8 : 9, fontWeight:700, letterSpacing: isMobile ? 1.5 : 2, color:C.sage }}>EDUCATIONAL CLOUD</span>
+          <span style={{ width: isMobile ? 14 : 20, height:1, background:C.sage, opacity:0.6 }} />
         </div>
       </div>
 
