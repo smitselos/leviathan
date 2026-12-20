@@ -306,6 +306,9 @@ html body,html body *{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Not
 .bot .av{font-size:34px;line-height:1;flex-shrink:0}
 .bot .bub{position:relative;background:#f4efe3;border:1px solid #e3d9c6;border-radius:14px;padding:9px 13px;font-style:italic;font-size:15.5px;line-height:1.5;color:#2a241c}
 .bot .bub::before{content:"";position:absolute;left:-7px;top:12px;border:7px solid transparent;border-right-color:#e3d9c6;border-left:0}
+.bot .bub.now{background:#E6F4EC;border-color:#bfe0cc;color:#1d3f2c;animation:bubnow .4s ease}
+.bot .bub.now::before{border-right-color:#bfe0cc}
+@keyframes bubnow{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .bot .bub b.n{font-style:normal;font-size:11px;letter-spacing:1.5px;color:var(--red);display:block;margin-bottom:2px}
 .card u,.mcq .q u,.txt u,.bub u,.opt u{text-decoration:none;border-bottom:2px solid var(--amber);font-weight:700}
 .fixg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px}
@@ -358,12 +361,12 @@ const txt=t=>String(t||'').trim();
 const STORY=Object.assign({kicker:'Η υπόθεση',title:'',lead:'',roles:[],sign:'',plan:[],how:[],noteKicker:'Νέα αποστολή',noteTitle:'',noteText:'',start:'Ξεκινάμε →'},D.story||{});
 const FINAL=Object.assign({mast:'',sub:'',byL:'',byR:'',lead:'',a:{},b:{},pull:'',checks:[],nav:'Ολοκληρώθηκε',last:'Τέλος →',noteKicker:'Ολοκληρώθηκε',noteTitle:'Μπράβο!',noteText:'',noteKw:''},D.final||{});
 const HERO=Object.assign({name:'',icon:'🤖',intro:''},D.hero||{});
-const botHtml=t=>txt(t)?`<div class="bot"><div class="av">${esc(txt(HERO.icon)||'🤖')}</div><div class="bub">${txt(HERO.name)?`<b class="n">${esc(HERO.name)}</b>`:''}${md(t)}</div></div>`:'';
+const botHtml=(t,now)=>txt(t)?`<div class="bot"><div class="av">${esc(txt(HERO.icon)||'🤖')}</div><div class="bub${now?' now':''}">${txt(HERO.name)?`<b class="n">${esc(HERO.name)}</b>`:''}${md(t)}</div></div>`:'';
 const GROUPS=[]; const gIdx=name=>{ name=txt(name)||'Στάδια'; let k=GROUPS.indexOf(name); if(k<0){GROUPS.push(name);k=GROUPS.length-1;} return k; };
 const LET='abcdefghijklmnopqrstuvwxyz';
 function stageOf(dk){
   const st={g:gIdx(dk.group),m:esc(txt(dk.label)||'Στάδιο'),sh:esc(txt(dk.sh)||txt(dk.label)||'Στάδιο'),type:dk.type||'sort',
-    title:md(dk.title),def:md(dk.def),kw:md(dk.kw),task:md(dk.task),ok:md(txt(dk.ok)||'Σωστά!'),bot:txt(dk.bot)};
+    title:md(dk.title),def:md(dk.def),kw:md(dk.kw),task:md(dk.task),ok:md(txt(dk.ok)||'Σωστά!'),bot:txt(dk.bot),now:txt(dk.now),learn:txt(dk.learn)?md(dk.learn):''};
   const ps=Array.isArray(dk.ps)?dk.ps:[];
   if(st.type==='sort'){
     st.cols=(dk.cols||[]).map(c=>esc(txt(c))).filter(Boolean); if(st.cols.length<2) st.cols=['Στήλη 1','Στήλη 2'];
@@ -424,8 +427,11 @@ function note0(){
   const s=ST[step]; $('note').innerHTML=`<span class="grp">Βήμα ${s.g+1} · ${GROUPS[s.g]}</span><div class="st">Θεωρία</div><h2>${s.m}</h2><p>${s.def}</p>${s.kw?`<div class="kw">${s.kw}</div>`:''}`; }
 function attempt(ok){ if(firstTry[step]===null) firstTry[step]=ok; }
 function fb(cls,html){const f=$('fb');if(!f)return;f.className='fb '+cls;f.innerHTML=html;setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'nearest'}),60);}
-function finish(){ solved[step]=true; if(maxStep<step+1)maxStep=step+1; $('row').innerHTML=''; fb('ok',ST[step].ok); stamps(); fitZoom(); }
-function sheet(inner,btns){return `<div class="sheet"><div class="kicker">Στάδιο ${step+1} · ${ST[step].m}</div><div class="ttl">${ST[step].title}</div>${botHtml(ST[step].bot)}<div class="order">${ST[step].task}${STORY.sign?`<span class="by">— ${esc(STORY.sign)}</span>`:''}</div>${inner}<div class="fb" id="fb"></div><div class="row" id="row">${solved[step]?'':btns}</div></div>`;}
+function finish(){ solved[step]=true; if(maxStep<step+1)maxStep=step+1; $('row').innerHTML=''; fb('ok',ST[step].ok); heroNow(); stamps(); fitZoom(); }
+/* Μετά τη λύση ο ήρωας λέει τι κατάλαβε (στάδιο.now) */
+function heroNow(){ const s=ST[step]; if(!s||!s.now) return; const b=document.querySelector('.sheet .bot'), h=botHtml(s.now,1);
+  if(b) b.outerHTML=h; else { const t=document.querySelector('.sheet .ttl'); if(t) t.insertAdjacentHTML('afterend',h); } }
+function sheet(inner,btns){return `<div class="sheet"><div class="kicker">Στάδιο ${step+1} · ${ST[step].m}</div><div class="ttl">${ST[step].title}</div>${solved[step]&&ST[step].now?botHtml(ST[step].now,1):botHtml(ST[step].bot)}<div class="order">${ST[step].task}${STORY.sign?`<span class="by">— ${esc(STORY.sign)}</span>`:''}</div>${inner}<div class="fb" id="fb"></div><div class="row" id="row">${solved[step]?'':btns}</div></div>`;}
 
 /* ══ Κομμάτια σε κενά ══ */
 function sSlots(s){
