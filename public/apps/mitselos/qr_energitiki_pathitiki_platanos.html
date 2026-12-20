@@ -2,7 +2,7 @@
 <html lang="el">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#f6f1e7">
 <title>Ποιος έκοψε τον πλάτανο; · Ενεργητική και παθητική σύνταξη</title>
@@ -70,6 +70,9 @@ body.classroom .stamp{height:12px}
 
 
 body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+/* iPhone: η εξωτερική σελίδα μένει καρφωμένη στην οθόνη (χωρίς μετατόπιση προς τα πάνω) */
+html{height:100%;overflow:hidden;overscroll-behavior:none;background:#fffdf8}
+body{position:fixed;top:0;right:0;bottom:0;left:0;height:auto;overscroll-behavior:none}
 body,body *{font-family:var(--sans)!important}
 /* Πρόοδος: ορατά τμήματα, μεγάλη περιοχή αφής, ένας δείκτης ανά συσκευή */
 .stamp{position:relative;background:transparent;box-shadow:inset 0 0 0 1.5px #8f826b}
@@ -186,7 +189,7 @@ html body,html body *{font-family:var(--font)!important}
  .bins{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .bins.two{grid-template-columns:repeat(2,minmax(0,1fr))}
  .bin{min-height:96px;padding:6px;gap:4px}
- .bin h6{letter-spacing:.02em!important;line-height:1.25;hyphens:auto}
+ .bin h6{letter-spacing:.02em!important;line-height:1.25;hyphens:manual!important;-webkit-hyphens:manual!important;overflow-wrap:normal;word-break:normal}
  .bin .card{display:block;font-size:13px;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;border-width:1px}
  .bin .card .src{display:none}
  .sheet.lev-bank{display:flex;flex-direction:column}
