@@ -9,7 +9,8 @@
 //             checks:[{h,t}], nav, last, noteKicker, noteTitle, noteText, noteKw },
 //     decks:[ στάδιο: { label, sh, group, type:'sort'|'slots'|'mcq', title, task, def, kw, ok, cols:[], extras, ps:[…] } ] }
 //   Στοιχεία: διαλογή { src, t, c, e } · μετατροπή { fl, ft, tl, tt } · πολλαπλή { q, o:[], a, e:[] }
-//   Μορφοποίηση κειμένων: **έντονα**, *πλάγια*, ==επισήμανση==, {{κρυφή προσθήκη}} (στο άρθρο Α).
+//   Προαιρετικά: hero:{name,icon,intro} (φούσκα ήρωα), στάδιο.bot, final.fix:[{tag,q,bef,aft}] («Πριν / Τώρα»).
+//   Μορφοποίηση κειμένων: **έντονα**, *πλάγια*, __υπογράμμιση__, ==επισήμανση==, {{κρυφή προσθήκη}} (στο άρθρο Α).
 //   Μετατροπή: τα κενά γράφονται [ρόλος:σωστή απάντηση] ή [ρόλος:σωστή απάντηση|υπόδειξη].
 import { useState } from 'react';
 
@@ -30,12 +31,12 @@ export function newStoryItem(type) {
   return { src: '', t: '', c: 0, e: '' };
 }
 export function newStoryDeck(n, type = 'sort') {
-  return { label: 'Στάδιο ' + n, sh: '', group: '', type, title: '', task: '', def: '', kw: '', ok: '', cols: type === 'sort' ? ['', ''] : [], extras: '', ps: [newStoryItem(type)] };
+  return { label: 'Στάδιο ' + n, sh: '', group: '', type, title: '', bot: '', task: '', def: '', kw: '', ok: '', cols: type === 'sort' ? ['', ''] : [], extras: '', ps: [newStoryItem(type)] };
 }
 const STORY0 = () => ({ kicker: 'Η υπόθεση', title: '', lead: '', roles: [{ name: '', desc: '' }, { name: '', desc: '' }, { name: '', desc: '' }], sign: '', start: 'Ξεκινάμε →', plan: [], how: [], noteKicker: 'Νέα αποστολή', noteTitle: '', noteText: '' });
-const FINAL0 = () => ({ endTitle: '', endText: '', mast: '', sub: '', byL: '', byR: '', lead: '', a: { kicker: '', title: '', body: '', sum: '', reveal: '', hide: '' }, b: { kicker: '', title: '', body: '', sum: '' }, pull: '', checks: [], nav: 'Ολοκληρώθηκε', last: 'Τέλος →', noteKicker: 'Ολοκληρώθηκε', noteTitle: 'Μπράβο!', noteText: '', noteKw: '' });
+const FINAL0 = () => ({ endTitle: '', endText: '', mast: '', sub: '', byL: '', byR: '', lead: '', a: { kicker: '', title: '', body: '', sum: '', reveal: '', hide: '' }, b: { kicker: '', title: '', body: '', sum: '' }, pull: '', checks: [], fix: [], nav: 'Ολοκληρώθηκε', last: 'Τέλος →', noteKicker: 'Ολοκληρώθηκε', noteTitle: 'Μπράβο!', noteText: '', noteKw: '' });
 export function newStory(credits) {
-  return { v: 1, template: 'story-deck', title: '', eyebrow: '', subtitle: '', heading: '', tag: '', credits: credits || '', year: new Date().getFullYear(), story: STORY0(), final: FINAL0(), decks: [newStoryDeck(1)] };
+  return { v: 1, template: 'story-deck', title: '', eyebrow: '', subtitle: '', heading: '', tag: '', credits: credits || '', year: new Date().getFullYear(), hero: { name: '', icon: '🤖', intro: '' }, story: STORY0(), final: FINAL0(), decks: [newStoryDeck(1)] };
 }
 export const isStoryData = (d) => d && d.template === 'story-deck';
 function normItem(x, type) {
@@ -49,6 +50,8 @@ export function normalizeStory(d) {
   out.final.a = { ...FINAL0().a, ...(d.final && d.final.a || {}) }; out.final.b = { ...FINAL0().b, ...(d.final && d.final.b || {}) };
   ['roles', 'plan', 'how'].forEach((k) => { if (!Array.isArray(out.story[k])) out.story[k] = STORY0()[k]; });
   if (!Array.isArray(out.final.checks)) out.final.checks = [];
+  if (!Array.isArray(out.final.fix)) out.final.fix = [];
+  out.hero = { name: '', icon: '🤖', intro: '', ...(d.hero || {}) };
   out.decks = (d.decks || []).map((dk, i) => {
     const type = STORY_TYPES.some((t) => t.t === dk.type) ? dk.type : 'sort';
     const o = { ...newStoryDeck(i + 1, type), ...dk, type };
@@ -67,7 +70,7 @@ export const slotsOf = (tt) => { const out = []; s(tt).replace(SLOT_RE, (_, ph, 
 export const extrasOf = (txt) => s(txt).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^(.+?)\s*(?:=|→)\s*(.+)$/); return m ? { w: m[1].trim(), why: m[2].trim() } : { w: l, why: '' }; });
 
 // ── Ετικέτες και έλεγχοι ──
-const plain = (t) => s(t).replace(/\*\*|==|\{\{|\}\}|\*/g, '');
+const plain = (t) => s(t).replace(/\*\*|__|==|\{\{|\}\}|\*/g, '');
 export function storyItemLabel(x, type) {
   if (type === 'slots') return plain(x.ft) || plain(x.tt).replace(SLOT_RE, '[$2]');
   if (type === 'mcq') return plain(x.q);
@@ -117,6 +120,7 @@ const SET_F = [
   ...roleF,
   ['Υπογραφή εντολών', 'story.sign'], ['Κουμπί έναρξης', 'story.start'],
   ['Πώς δουλεύεις 1', 'story.how.0'], ['Πώς δουλεύεις 2', 'story.how.1'], ['Πώς δουλεύεις 3', 'story.how.2'], ['Πώς δουλεύεις 4', 'story.how.3'],
+  ['Ήρωας: όνομα', 'hero.name'], ['Ήρωας: εικονίδιο', 'hero.icon'], ['Εισαγωγή: φούσκα ήρωα', 'hero.intro'],
   ['Βοηθός εισαγωγής: ετικέτα', 'story.noteKicker'], ['Βοηθός εισαγωγής: τίτλος', 'story.noteTitle'], ['Βοηθός εισαγωγής: κείμενο', 'story.noteText'],
 ];
 const checkF = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [[`Συμπέρασμα ${i}: τίτλος`, `final.checks.${i - 1}.h`], [`Συμπέρασμα ${i}: κείμενο`, `final.checks.${i - 1}.t`]]);
@@ -133,7 +137,7 @@ const FIN_F = [
 ];
 const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
 function setP(o, p, v) { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k, i) => { const nk = ks[i + 1]; if (a[k] == null) a[k] = /^\d+$/.test(nk) ? [] : {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
-const H_ST = ['Α/Α', 'Είδος', 'Όνομα σταδίου', 'Σύντομη ετικέτα', 'Ομάδα θεωρίας', 'Τίτλος', 'Εντολή', 'Θεωρία', 'Θυμήσου', 'Μήνυμα επιτυχίας', 'Στήλες (διαλογή, χωρισμένες με |)', 'Επιπλέον κομμάτια (μετατροπή)'];
+const H_ST = ['Α/Α', 'Είδος', 'Όνομα σταδίου', 'Σύντομη ετικέτα', 'Ομάδα θεωρίας', 'Τίτλος', 'Εντολή', 'Θεωρία', 'Θυμήσου', 'Μήνυμα επιτυχίας', 'Στήλες (διαλογή, χωρισμένες με |)', 'Επιπλέον κομμάτια (μετατροπή)', 'Φούσκα ήρωα'];
 const H_SO = ['Στάδιο', 'Πηγή', 'Κείμενο κάρτας', 'Σωστή στήλη', 'Εξήγηση'];
 const H_SL = ['Στάδιο', 'Ετικέτα αρχικής', 'Αρχική πρόταση', 'Ετικέτα μετατροπής', 'Μετατροπή με [ρόλος:απάντηση]'];
 const H_MC = ['Στάδιο', 'Ερώτηση', 'Επιλογή Α', 'Επιλογή Β', 'Επιλογή Γ', 'Επιλογή Δ', 'Σωστή', 'Σχόλιο Α', 'Σχόλιο Β', 'Σχόλιο Γ', 'Σχόλιο Δ'];
@@ -148,10 +152,12 @@ const GUIDE = [
   ['Μετατροπή', 'Μία γραμμή ανά πρόταση. Τα κενά: [ρόλος:σωστή απάντηση] ή [ρόλος:σωστή απάντηση|υπόδειξη όταν γίνει λάθος].'],
   ['', 'Παράδειγμα: [υποκείμενο:Ο πλάτανος] [ρήμα:κόπηκε|Ίδιος χρόνος με το «έκοψε».] [ποιητικό αίτιο:από το συνεργείο].'],
   ['', 'Τα κομμάτια που περισσεύουν γράφονται στο φύλλο «Στάδια», στήλη «Επιπλέον κομμάτια», ένα ανά γραμμή: κομμάτι = εξήγηση.'],
+  ['Πριν-Τώρα', 'Προαιρετικό: ζεύγη «Πριν / Τώρα» στην τελική σελίδα (π.χ. τι έλεγε ο ήρωας πριν και τι λέει τώρα).'],
   ['Πολλαπλή', 'Μία γραμμή ανά ερώτηση. 2–4 επιλογές· «Σωστή» = Α, Β, Γ ή Δ· προαιρετικό σχόλιο για κάθε επιλογή.'],
   ['Εφημερίδα', 'Η τελική σελίδα: δύο κείμενα δίπλα δίπλα, απόφθεγμα, συμπεράσματα. Όσα μείνουν κενά δεν εμφανίζονται.'],
   [''],
-  ['Μορφοποίηση', '**έντονα** · *πλάγια* · ==επισήμανση== · {{κρυφή προσθήκη}} (στο Άρθρο Α, εμφανίζεται με κουμπί) · κενή γραμμή = νέα παράγραφος.'],
+  ['Ήρωας', 'Προαιρετικό: όνομα και εικονίδιο στις «Ρυθμίσεις»· η «Φούσκα ήρωα» (φύλλο «Στάδια») εμφανίζεται ως συννεφάκι πάνω από την εντολή.'],
+  ['Μορφοποίηση', '**έντονα** · *πλάγια* · __υπογράμμιση__ · ==επισήμανση== · {{κρυφή προσθήκη}} (στο Άρθρο Α, εμφανίζεται με κουμπί) · κενή γραμμή = νέα παράγραφος.'],
 ];
 const cell = (v) => (v == null ? '' : v);
 export async function exportStoryXlsx(d0, fileName) {
@@ -162,7 +168,7 @@ export async function exportStoryXlsx(d0, fileName) {
   add('Οδηγίες', GUIDE, [16, 120]);
   add('Ρυθμίσεις', [['Πεδίο', 'Τιμή'], ...SET_F.map(([l, p]) => [l, cell(getP(d, p))])], [36, 100]);
   add('Στάδια', [H_ST, ...d.decks.map((dk, i) => [i + 1, storyTypeOf(dk.type).xl, dk.label, dk.sh, dk.group, dk.title, dk.task, dk.def, dk.kw, dk.ok,
-    dk.type === 'sort' ? (dk.cols || []).filter((c) => tr(c)).join(' | ') : '', dk.type === 'slots' ? dk.extras : ''])], [6, 11, 26, 14, 26, 30, 60, 60, 50, 50, 40, 50]);
+    dk.type === 'sort' ? (dk.cols || []).filter((c) => tr(c)).join(' | ') : '', dk.type === 'slots' ? dk.extras : '', dk.bot || ''])], [6, 11, 26, 14, 26, 30, 60, 60, 50, 50, 40, 50, 60]);
   add('Χάρτης', [['Στάδια (π.χ. 1–3)', 'Τίτλος', 'Κείμενο'], ...(d.story.plan || []).map((p) => [p.n, p.title, p.text])], [16, 30, 70]);
   const so = [H_SO], sl = [H_SL], mc = [H_MC];
   d.decks.forEach((dk, i) => dk.ps.forEach((x) => {
@@ -174,6 +180,7 @@ export async function exportStoryXlsx(d0, fileName) {
   add('Μετατροπή', sl, [8, 22, 50, 22, 90]);
   add('Πολλαπλή', mc, [8, 60, 40, 40, 40, 40, 8, 50, 50, 50, 50]);
   add('Εφημερίδα', [['Πεδίο', 'Τιμή'], ...FIN_F.map(([l, p]) => [l, cell(getP(d, p))])], [36, 110]);
+  add('Πριν-Τώρα', [['Ετικέτα', 'Φράση / περίσταση', 'Πριν', 'Τώρα'], ...(d.final.fix || []).map((f) => [f.tag, f.q, f.bef, f.aft])], [16, 40, 40, 40]);
   const name = (s(fileName || d.title || 'senario').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'senario') + '.xlsx';
   const blob = new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
@@ -193,6 +200,7 @@ export async function importStoryXlsx(file, credits) {
   d.story.roles = (d.story.roles || []).filter(Boolean).map((r) => ({ name: s(r.name), desc: s(r.desc) })).filter((r) => tr(r.name) || tr(r.desc));
   d.story.how = (d.story.how || []).map(s).filter((x) => tr(x));
   d.final.checks = (d.final.checks || []).filter(Boolean).map((c) => ({ h: s(c.h), t: s(c.t) })).filter((c) => tr(c.h) || tr(c.t));
+  const pt = sheet('Πριν-Τώρα'); if (pt) d.final.fix = pt.slice(1).filter((r) => r.some((v) => tr(v))).map((r) => ({ tag: s(r[0]), q: s(r[1]), bef: s(r[2]), aft: s(r[3]) }));
   const plan = sheet('Χάρτης'); if (plan) d.story.plan = plan.slice(1).filter((r) => tr(r[1]) || tr(r[2])).map((r) => ({ n: s(r[0]), title: s(r[1]), text: s(r[2]) }));
   const hdr = (rows, H) => { const h = (rows && rows[0] || []).map(nk); return (name) => { const i = h.indexOf(nk(name)); return i; }; };
   const stg = sheet('Στάδια');
@@ -207,6 +215,7 @@ export async function importStoryXlsx(file, credits) {
     Object.assign(dk, { label: g(r, 'Όνομα σταδίου', 2), sh: g(r, 'Σύντομη ετικέτα', 3), group: g(r, 'Ομάδα θεωρίας', 4), title: g(r, 'Τίτλος', 5), task: g(r, 'Εντολή', 6), def: g(r, 'Θεωρία', 7), kw: g(r, 'Θυμήσου', 8), ok: g(r, 'Μήνυμα επιτυχίας', 9) });
     if (dk.type === 'sort') { dk.cols = g(r, 'Στήλες (διαλογή, χωρισμένες με |)', 10).split('|').map((x) => x.trim()).filter(Boolean); while (dk.cols.length < 2) dk.cols.push(''); }
     if (dk.type === 'slots') dk.extras = g(r, 'Επιπλέον κομμάτια (μετατροπή)', 11);
+    { const bi = (stg[0] || []).findIndex((h) => nk(h).startsWith(nk('Φούσκα ήρωα'))); if (bi >= 0) dk.bot = s(r[bi]); }
     byNo.set(tr(g(r, 'Α/Α', 0)) || String(d.decks.length + 1), dk); d.decks.push(dk);
   });
   const target = (no, kind, line) => { const dk = byNo.get(tr(no)) || (/^\d+$/.test(tr(no)) ? d.decks[+tr(no) - 1] : null); if (!dk) { warnings.push(`${kind}, γραμμή ${line}: δεν υπάρχει στάδιο «${no}».`); return null; }
@@ -232,7 +241,7 @@ export async function importStoryXlsx(file, credits) {
 }
 
 // ═══════════════════════════ Φόρμες ═══════════════════════════
-const FMT_HINT = 'Μορφοποίηση: **έντονα**, *πλάγια*. Νέα γραμμή με Enter.';
+const FMT_HINT = 'Μορφοποίηση: **έντονα**, *πλάγια*, __υπογράμμιση__. Νέα γραμμή με Enter.';
 function TA({ ui, value, onChange, rows = 3, placeholder, serif }) {
   return <textarea style={{ ...ui.S.input, minHeight: rows * 24 + 16, ...(serif ? { fontFamily: 'Literata,serif', fontSize: 15, lineHeight: 1.55 } : {}) }} value={value || ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />;
 }
@@ -298,6 +307,13 @@ export function StoryIntroForm({ data, upd, ui }) {
       <Field label="«Πώς δουλεύεις» — μία οδηγία ανά γραμμή (προαιρετικό)" hint="Αν μείνει κενό, μπαίνουν τρεις γενικές οδηγίες.">
         <TA ui={ui} rows={3} value={(st.how || []).join('\n')} onChange={(v) => upd((n) => { n.story.how = v.split('\n'); })} />
       </Field>
+      <div style={S.miniTitle}>Ήρωας με φούσκα (προαιρετικό)</div>
+      <div style={{ fontSize: 12.5, color: C.muted, marginTop: -8 }}>Ένα πρόσωπο που «μιλάει» σε συννεφάκι στην εισαγωγή και, αν γράψετε, σε κάθε στάδιο (φόρμα σταδίου: «Φούσκα ήρωα»).</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
+        <IN ui={ui} value={data.hero.name} onChange={(v) => upd((n) => { n.hero = { ...n.hero, name: v }; })} placeholder="όνομα (π.χ. ΡΟΜΠΙ)" />
+        <IN ui={ui} value={data.hero.icon} onChange={(v) => upd((n) => { n.hero = { ...n.hero, icon: v }; })} placeholder="εικονίδιο (π.χ. 🤖)" />
+      </div>
+      <TA ui={ui} rows={2} serif value={data.hero.intro} onChange={(v) => upd((n) => { n.hero = { ...n.hero, intro: v }; })} placeholder="τι λέει ο ήρωας στην εισαγωγή" />
       <div style={S.miniTitle}>Ο βοηθός στην εισαγωγή</div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 10 }}>
         <IN ui={ui} value={st.noteKicker} onChange={set('noteKicker')} placeholder="Νέα αποστολή" />
@@ -328,7 +344,7 @@ export function StoryFinalForm({ data, upd, ui }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <FormTitle eyebrow="Τέλος" title="Η τελική σελίδα" />
-      <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.55, marginTop: -6 }}>Όσα πεδία μείνουν κενά δεν εμφανίζονται. Στα κείμενα: ==επισήμανση== (κίτρινο), {'{{κρυφή προσθήκη}}'} (στο Άρθρο Α· εμφανίζεται με κουμπί), **έντονα**, *πλάγια*.</div>
+      <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.55, marginTop: -6 }}>Όσα πεδία μείνουν κενά δεν εμφανίζονται. Στα κείμενα: __υπογράμμιση__, ==επισήμανση== (κίτρινο), {'{{κρυφή προσθήκη}}'} (στο Άρθρο Α· εμφανίζεται με κουμπί), **έντονα**, *πλάγια*.</div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <Field label="Όνομα σελίδας / εφημερίδας"><IN ui={ui} value={f.mast} onChange={set('mast')} placeholder="π.χ. Η Φωνή της Αυλής" /></Field>
         <Field label="Υπότιτλος"><IN ui={ui} value={f.sub} onChange={set('sub')} placeholder="π.χ. Δύο άρθρα, ένα γεγονός" /></Field>
@@ -347,6 +363,18 @@ export function StoryFinalForm({ data, upd, ui }) {
         </div>
       ))}
       <button style={{ ...S.btnGhost, alignSelf: 'flex-start', fontSize: 13 }} onClick={() => upd((n) => { n.final.checks.push({ h: '', t: '' }); })}>＋ Συμπέρασμα</button>
+      <div style={S.miniTitle}>Πριν / Τώρα (προαιρετικό)</div>
+      {f.fix.map((x, i) => (
+        <div key={i} style={{ ...S.card, padding: 10, display: 'grid', gridTemplateColumns: '1fr 2fr auto', gap: 6 }}>
+          <IN ui={ui} value={x.tag} onChange={(v) => upd((n) => { n.final.fix[i] = { ...n.final.fix[i], tag: v }; })} placeholder="ετικέτα (π.χ. Πολυσημία)" />
+          <IN ui={ui} value={x.q} onChange={(v) => upd((n) => { n.final.fix[i] = { ...n.final.fix[i], q: v }; })} placeholder="φράση / περίσταση" />
+          <IconBtn title="Αφαίρεση" onClick={() => upd((n) => { n.final.fix.splice(i, 1); })}>✕</IconBtn>
+          <IN ui={ui} style={{ gridColumn: '1 / 3' }} value={x.bef} onChange={(v) => upd((n) => { n.final.fix[i] = { ...n.final.fix[i], bef: v }; })} placeholder="Πριν: …" />
+          <span />
+          <IN ui={ui} style={{ gridColumn: '1 / 3' }} value={x.aft} onChange={(v) => upd((n) => { n.final.fix[i] = { ...n.final.fix[i], aft: v }; })} placeholder="Τώρα: …" />
+        </div>
+      ))}
+      <button style={{ ...S.btnGhost, alignSelf: 'flex-start', fontSize: 13 }} onClick={() => upd((n) => { n.final.fix.push({ tag: '', q: '', bef: '', aft: '' }); })}>＋ Πριν / Τώρα</button>
       <div style={S.miniTitle}>Κουμπιά και βοηθός</div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <Field label="Κουμπί τελευταίου σταδίου"><IN ui={ui} value={f.last} onChange={set('last')} placeholder="Τέλος →" /></Field>
@@ -389,6 +417,7 @@ export function StageForm({ data, deck, index, upd, onDelete, onOpenQs, count, u
         <datalist id="story-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
       </Field>
       <Field label="Τίτλος της άσκησης"><IN ui={ui} value={deck.title} onChange={set('title')} placeholder="π.χ. Τα πρώτα μηνύματα" /></Field>
+      <Field label="Φούσκα ήρωα (προαιρετική)" hint="Συννεφάκι πάνω από την εντολή· όνομα και εικονίδιο ορίζονται στην «Εισαγωγή»."><TA ui={ui} rows={2} serif value={deck.bot} onChange={set('bot')} /></Field>
       <Field label="Εντολή (κίτρινο σημείωμα)" hint={FMT_HINT}><TA ui={ui} rows={3} serif value={deck.task} onChange={set('task')} placeholder="Τι ζητείται και πώς (π.χ. Πάτησε ένα απόσπασμα και μετά τη στήλη.)" /></Field>
       {deck.type === 'sort' && (
         <Field label="Στήλες (2–4)">

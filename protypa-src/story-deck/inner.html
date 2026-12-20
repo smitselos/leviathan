@@ -300,6 +300,23 @@ html body,html body *{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Not
 .reveal-btn{margin-top:10px;font-size:14px;padding:8px 14px}
 .art2 .sum i.x{font-family:inherit;font-style:italic;font-size:inherit;letter-spacing:0;text-transform:none;color:inherit;display:inline;margin:0}
 </style>
+<style>
+/* ── Ήρωας με φούσκα, υπογράμμιση, «Πριν / Τώρα» (προαιρετικά) ── */
+.bot{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}
+.bot .av{font-size:34px;line-height:1;flex-shrink:0}
+.bot .bub{position:relative;background:#f4efe3;border:1px solid #e3d9c6;border-radius:14px;padding:9px 13px;font-style:italic;font-size:15.5px;line-height:1.5;color:#2a241c}
+.bot .bub::before{content:"";position:absolute;left:-7px;top:12px;border:7px solid transparent;border-right-color:#e3d9c6;border-left:0}
+.bot .bub b.n{font-style:normal;font-size:11px;letter-spacing:1.5px;color:var(--red);display:block;margin-bottom:2px}
+.card u,.mcq .q u,.txt u,.bub u,.opt u{text-decoration:none;border-bottom:2px solid var(--amber);font-weight:700}
+.fixg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px}
+.fx{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.fx i{display:block;font-style:normal;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);font-weight:700}
+.fx b{display:block;font-size:15px;margin:2px 0 6px}
+.bf{display:grid;gap:4px;font-size:13.5px}
+.bef{color:#9a3b2c;text-decoration:line-through;text-decoration-color:rgba(154,59,44,.5)}
+.aft{color:var(--green);font-weight:700}
+@media(max-width:720px){.fixg{grid-template-columns:1fr}.bot .bub{font-size:14.5px}.bot .av{font-size:28px}}
+</style>
 </head>
 <body>
 <div class="top">
@@ -335,16 +352,18 @@ const D=window.__DATA||{decks:[]};
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 /* Μορφοποίηση: **έντονα**, *πλάγια*, ==επισήμανση==, {{κρυφή προσθήκη}}, νέα γραμμή */
 function md(t){ return esc(t).replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+?)\*/g,'<i class="x">$1</i>')
-  .replace(/==([\s\S]+?)==/g,'<span class="hl">$1</span>').replace(/\{\{([\s\S]+?)\}\}/g,'<span class="gh">$1</span>').replace(/\r?\n/g,'<br>'); }
+  .replace(/__([\s\S]+?)__/g,'<u>$1</u>').replace(/==([\s\S]+?)==/g,'<span class="hl">$1</span>').replace(/\{\{([\s\S]+?)\}\}/g,'<span class="gh">$1</span>').replace(/\r?\n/g,'<br>'); }
 const paras=t=>String(t||'').split(/\r?\n\s*\r?\n/).map(x=>x.trim()).filter(Boolean).map(x=>'<p>'+md(x)+'</p>').join('');
 const txt=t=>String(t||'').trim();
 const STORY=Object.assign({kicker:'Η υπόθεση',title:'',lead:'',roles:[],sign:'',plan:[],how:[],noteKicker:'Νέα αποστολή',noteTitle:'',noteText:'',start:'Ξεκινάμε →'},D.story||{});
 const FINAL=Object.assign({mast:'',sub:'',byL:'',byR:'',lead:'',a:{},b:{},pull:'',checks:[],nav:'Ολοκληρώθηκε',last:'Τέλος →',noteKicker:'Ολοκληρώθηκε',noteTitle:'Μπράβο!',noteText:'',noteKw:''},D.final||{});
+const HERO=Object.assign({name:'',icon:'🤖',intro:''},D.hero||{});
+const botHtml=t=>txt(t)?`<div class="bot"><div class="av">${esc(txt(HERO.icon)||'🤖')}</div><div class="bub">${txt(HERO.name)?`<b class="n">${esc(HERO.name)}</b>`:''}${md(t)}</div></div>`:'';
 const GROUPS=[]; const gIdx=name=>{ name=txt(name)||'Στάδια'; let k=GROUPS.indexOf(name); if(k<0){GROUPS.push(name);k=GROUPS.length-1;} return k; };
 const LET='abcdefghijklmnopqrstuvwxyz';
 function stageOf(dk){
   const st={g:gIdx(dk.group),m:esc(txt(dk.label)||'Στάδιο'),sh:esc(txt(dk.sh)||txt(dk.label)||'Στάδιο'),type:dk.type||'sort',
-    title:md(dk.title),def:md(dk.def),kw:md(dk.kw),task:md(dk.task),ok:md(txt(dk.ok)||'Σωστά!')};
+    title:md(dk.title),def:md(dk.def),kw:md(dk.kw),task:md(dk.task),ok:md(txt(dk.ok)||'Σωστά!'),bot:txt(dk.bot)};
   const ps=Array.isArray(dk.ps)?dk.ps:[];
   if(st.type==='sort'){
     st.cols=(dk.cols||[]).map(c=>esc(txt(c))).filter(Boolean); if(st.cols.length<2) st.cols=['Στήλη 1','Στήλη 2'];
@@ -406,7 +425,7 @@ function note0(){
 function attempt(ok){ if(firstTry[step]===null) firstTry[step]=ok; }
 function fb(cls,html){const f=$('fb');if(!f)return;f.className='fb '+cls;f.innerHTML=html;setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'nearest'}),60);}
 function finish(){ solved[step]=true; if(maxStep<step+1)maxStep=step+1; $('row').innerHTML=''; fb('ok',ST[step].ok); stamps(); fitZoom(); }
-function sheet(inner,btns){return `<div class="sheet"><div class="kicker">Στάδιο ${step+1} · ${ST[step].m}</div><div class="ttl">${ST[step].title}</div><div class="order">${ST[step].task}${STORY.sign?`<span class="by">— ${esc(STORY.sign)}</span>`:''}</div>${inner}<div class="fb" id="fb"></div><div class="row" id="row">${solved[step]?'':btns}</div></div>`;}
+function sheet(inner,btns){return `<div class="sheet"><div class="kicker">Στάδιο ${step+1} · ${ST[step].m}</div><div class="ttl">${ST[step].title}</div>${botHtml(ST[step].bot)}<div class="order">${ST[step].task}${STORY.sign?`<span class="by">— ${esc(STORY.sign)}</span>`:''}</div>${inner}<div class="fb" id="fb"></div><div class="row" id="row">${solved[step]?'':btns}</div></div>`;}
 
 /* ══ Κομμάτια σε κενά ══ */
 function sSlots(s){
@@ -479,7 +498,7 @@ function intro(){
   const how=(STORY.how||[]).map(txt).filter(Boolean);
   const HOW=how.length?how.map(md):['Πάτησε το ρομποτάκι «Βοηθός» για τη θεωρία κάθε σταδίου.','Πάτησε ένα στοιχείο και μετά τη θέση του. Ξαναπατώντας το, το βγάζεις.','Με τον «Έλεγχο» βλέπεις τι είναι σωστό και γιατί. Το «Επόμενο» ανάβει όταν ολοκληρώσεις το στάδιο.'];
   main().innerHTML=`<div class="sheet intro"><div class="kicker">${esc(STORY.kicker)}</div><div class="ttl">${esc(STORY.title)}</div>
-  ${txt(STORY.lead)?`<p class="lead">${md(STORY.lead)}</p>`:''}
+  ${botHtml(HERO.intro)}${txt(STORY.lead)?`<p class="lead">${md(STORY.lead)}</p>`:''}
   ${roles.length?`<h5>Τα πρόσωπα</h5><div class="roles">${roles.map((r,i)=>`<div class="role${i===0?' me':''}"><div class="ic">${ROLE_IC[i]||'•'}</div><b>${esc(r.name)}</b><p>${md(r.desc)}</p></div>`).join('')}</div>`:''}
   <h5>Τα στάδια</h5>
   <div class="proc">${pl.map(p=>`<div class="pr"><div class="n">${p.n}</div><div><b>${p.title}</b><span>${p.text}</span></div></div>`).join('')}
@@ -498,9 +517,11 @@ function fin(){
   const first=firstTry.filter(x=>x===true).length;
   const A=artHtml(FINAL.a,'pas','artA'), B=artHtml(FINAL.b,'act','');
   const checks=(FINAL.checks||[]).filter(c=>txt(c.h)||txt(c.t));
+  const fixes=(FINAL.fix||[]).filter(f=>txt(f.q)||txt(f.bef)||txt(f.aft));
   main().innerHTML=`<div class="paper">${txt(FINAL.mast)?`<div class="mast"><h3>${esc(FINAL.mast)}</h3>${txt(FINAL.sub)?`<div>${esc(FINAL.sub)}</div>`:''}</div>`:''}
   ${txt(FINAL.byL)||txt(FINAL.byR)?`<div class="byline"><span>${esc(FINAL.byL)}</span><span>${esc(FINAL.byR)}</span></div>`:''}
   ${txt(FINAL.lead)?`<p class="lead2">${md(FINAL.lead)}</p>`:''}
+  ${fixes.length?`<div class="fixg">${fixes.map(f=>`<div class="fx">${txt(f.tag)?`<i>${esc(f.tag)}</i>`:''}${txt(f.q)?`<b>${md(f.q)}</b>`:''}<div class="bf">${txt(f.bef)?`<span class="bef">Πριν: ${md(f.bef)}</span>`:''}${txt(f.aft)?`<span class="aft">Τώρα: ${md(f.aft)}</span>`:''}</div></div>`).join('')}</div>`:''}
   ${A||B?`<div class="twin">${A}${B}</div>`:''}
   ${txt(FINAL.pull)?`<div class="pull">${md(FINAL.pull)}</div>`:''}
   ${checks.length?`<div class="checks">${checks.map(c=>`<div class="ck"><b>✓ ${esc(c.h)}${txt(c.t)?':':''}</b> ${md(c.t)}</div>`).join('')}</div>`:''}
