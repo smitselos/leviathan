@@ -263,6 +263,17 @@ html body .nbi .hw{font-size:19px;line-height:1.45;color:#1f3a6b}
 .nbi b.t{display:block;font-size:13px;color:#5a5248}
 .nbbar{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 @media print{ body.print-nb>*:not(#nbov){display:none!important} body.print-nb #nbov{position:static;display:block;background:none;padding:0} body.print-nb .nbcard{box-shadow:none;max-height:none;overflow:visible;background-image:none} body.print-nb .nbbar,body.print-nb .thx{display:none!important} }
+/* ── Κινητό: ένα στοιχείο τη φορά ── */
+.mprog{font-size:13px;font-weight:700;color:#6b6255;letter-spacing:.04em;margin:14px 0 6px}
+.mone .card{display:block;font-size:17px;line-height:1.5;padding:14px;cursor:default;white-space:normal;max-width:none}
+.mone .card .src{display:block}
+.mcols{display:grid;gap:8px;margin-top:12px}
+.mcol{background:#fff;border:2px solid var(--blue);color:var(--blue);border-radius:10px;padding:12px;font:700 15px/1.3 var(--sans,inherit);cursor:pointer;min-height:48px}
+.mcol.ok{background:var(--green);border-color:var(--green);color:#fff}
+.mcol.ko{background:var(--red2);border-color:var(--red);color:var(--red)}
+.mcol:disabled{cursor:default}
+.mtally{font-size:13px;color:#6b6255;margin-top:10px}
+
 `;
 const THEME_JS_FIX=String.raw`
 /* ── Παρτίδα 1 ── */
@@ -396,6 +407,48 @@ var _fn=window.fin; window.fin=function(){ _fn(); var c=document.querySelector('
   if(h){ c.innerHTML=h; c.insertAdjacentHTML('beforebegin','<div class="nbh" style="font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:#b3261e;font-weight:700;margin:18px 0 0">📓 Τι έμαθα</div>'); } };
 report();
 })();
+/* ── Κινητό: ένα στοιχείο τη φορά · σωστό → πρασινίζει και σε 1″ περνά στο επόμενο · λάθος → κοκκινίζει και ζητά διόρθωση ── */
+(function(){
+var isM=function(){ return matchMedia('(max-width:720px)').matches; };
+var tok=0; function later(fn){ var at=step, t=++tok; setTimeout(function(){ if(step===at&&t===tok) fn(); },1000); }
+var _go=window.go; window.go=function(i){ tok++; _go(i); };
+var plain=function(h){ return String(h||'').replace(/<[^>]+>/g,''); };
+function mSort(s){
+  var order=shuffle(s.cards.map(function(_,i){return i;})), idx=0, fails=false, tries=0, cnt=s.cols.map(function(){return 0;});
+  main().innerHTML=sheet('<div class="mprog" id="mPG"></div><div class="mone" id="mONE"></div><div class="mcols" id="mCB"></div><div class="mtally" id="mTL"></div>','');
+  function draw(){ var c=s.cards[order[idx]]; tries=0;
+    $('mPG').textContent='Κάρτα '+(idx+1)+' / '+s.cards.length;
+    $('mONE').innerHTML='<span class="card">'+c.t+'</span>';
+    $('mCB').innerHTML=s.cols.map(function(n,j){ return '<button class="mcol" data-j="'+j+'">'+n+'</button>'; }).join('');
+    $('mTL').innerHTML=s.cols.map(function(n,j){ return n+': <b>'+cnt[j]+'</b>'; }).join(' · ');
+    [].forEach.call($('mCB').querySelectorAll('.mcol'),function(b){ b.onclick=function(){ pick(+b.dataset.j,b); }; }); }
+  function pick(j,b){ var c=s.cards[order[idx]]; if(b.disabled) return;
+    if(j!==c.c){ fails=true; tries++; b.classList.add('ko'); fb('ko','Όχι εδώ. '+(tries>1&&c.e?c.e:'Ξανασκέψου: '+plain(ST[step].kw))); return; }
+    cnt[j]++; [].forEach.call($('mCB').querySelectorAll('.mcol'),function(x){ x.disabled=true; }); b.classList.remove('ko'); b.classList.add('ok');
+    $('mTL').innerHTML=s.cols.map(function(n,k){ return n+': <b>'+cnt[k]+'</b>'; }).join(' · ');
+    if(idx===s.cards.length-1){ attempt(!fails); finish(); return; }
+    fb('ok','Σωστά!'+(c.e?' '+c.e:''));
+    later(function(){ idx++; $('fb').className='fb'; draw(); }); }
+  draw();
+}
+function mMcq(s){
+  var idx=0, fails=false;
+  main().innerHTML=sheet('<div class="mprog" id="mPG"></div><div id="mQ"></div>','');
+  function draw(){ var q=s.qs[idx], over=false;
+    $('mPG').textContent='Ερώτηση '+(idx+1)+' / '+s.qs.length;
+    $('mQ').innerHTML='<div class="mcq"><div class="q">'+q.q+'</div><div class="opts">'+q.o.map(function(o,j){ return '<div class="opt" data-j="'+j+'">'+o+'</div>'; }).join('')+'</div><div class="why" id="mW"></div></div>';
+    [].forEach.call($('mQ').querySelectorAll('.opt'),function(o){ o.onclick=function(){ if(over) return; var j=+o.dataset.j, r=j===q.a;
+      o.className='opt '+(r?'ok':'ko'); var w=$('mW'); w.className='why '+(r?'ok':'ko'); w.innerHTML=q.e[j]+(r?'':' Διάλεξε ξανά.');
+      if(!r){ fails=true; return; }
+      over=true;
+      if(idx===s.qs.length-1){ attempt(!fails); finish(); return; }
+      later(function(){ idx++; draw(); window.scrollTo({top:0,behavior:'smooth'}); }); }; }); }
+  draw();
+}
+var _ss=window.sSort; window.sSort=function(s){ if(isM()&&!solved[step]) mSort(s); else _ss(s); };
+var _sm=window.sMcq; window.sMcq=function(s){ if(isM()&&!solved[step]) mMcq(s); else _sm(s); };
+})();
+
 `;
 const KEY='lev_platanos_prefs';
 let st={fs:100,sound:true,classroom:false};
