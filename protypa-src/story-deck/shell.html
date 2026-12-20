@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#f6f1e7">
+<title>Σενάριο σε στάδια</title>
+<style>
+
+/* ═════════ ΚΟΙΝΟ ΚΕΛΥΦΟΣ ═════════ */
+:root{
+  --paper:#f6f1e7; --sheet:#fffdf8; --ink:#1f1b16; --ink2:#5a5248; --line:#e3d9c6;
+  --accent:#b3261e; --accent-soft:#f7e3e1;
+  --ok:#2e7d4f; --ok-soft:#e3f2e8; --lock:#a89c86;
+  --serif:"Noto Serif","Noto Serif Display",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  --fs:16px; --r:14px;
+  --shadow:0 1px 2px rgba(60,40,10,.06),0 4px 16px rgba(60,40,10,.06);
+  --shadow-lg:0 2px 4px rgba(60,40,10,.06),0 14px 34px rgba(60,40,10,.12);
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 var(--sans);min-height:100dvh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1f4e79;outline-offset:2px;border-radius:10px}
+.ico{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Κεφαλίδα */
+header.top{position:sticky;top:0;z-index:20;background:rgba(246,241,231,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;position:relative}
+.brand{display:flex;flex-direction:column;min-width:0;flex:1}
+.brand small{font:600 .68rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand b{font:600 1.12rem/1.25 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:6px}
+.tbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);display:grid;place-items:center}
+.tbtn:hover{border-color:#cbbfa6}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stamps{max-width:1240px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;align-items:center}
+.stamp{flex:1;min-width:0;height:8px;border-radius:4px;background:var(--line);border:0;padding:0}
+.stamp.done{background:var(--ok)}
+.stamp.cur{background:var(--accent)}
+.stamp:disabled{cursor:default}
+.stamp:not(:disabled):hover{filter:brightness(.92)}
+.stage-lbl{font:600 .72rem var(--sans);color:var(--ink2);white-space:nowrap;margin-left:6px}
+
+/* Μενού ρυθμίσεων */
+.menu{position:absolute;right:16px;top:60px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:8px;display:none;min-width:290px;z-index:30}
+.menu.open{display:block;animation:fade .15s ease}
+.menu .mi{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border:0;background:none;border-radius:10px;text-align:left}
+.menu .mi:hover{background:#f1ebdf}
+.menu .mi .v{margin-left:auto;font-size:.85rem;color:var(--ink2)}
+.menu .mi.warn{color:var(--accent)}
+.menu .mi[hidden]{display:none}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+
+/* Σκηνή εφαρμογής */
+#frame{display:block;flex:1;width:100%;border:0;background:var(--paper)}
+
+/* Λειτουργία τάξης */
+body.classroom .top-in,body.classroom .stamps{max-width:1600px}
+body.classroom .stamp{height:12px}
+
+@media (max-width:600px){
+  .brand small .ext{display:none}
+  .stage-lbl{display:none}
+}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body,body *{font-family:var(--sans)!important}
+/* Πρόοδος: ορατά τμήματα, μεγάλη περιοχή αφής, ένας δείκτης ανά συσκευή */
+.stamp{position:relative;background:transparent;box-shadow:inset 0 0 0 1.5px #8f826b}
+.stamp::before{content:"";position:absolute;inset:-10px 0}
+.stamp.done{background:var(--ok);box-shadow:none}.stamp.cur{background:var(--ink);box-shadow:none}
+@media (min-width:721px){.stamps{display:none}}
+/* Συμπαγής κεφαλίδα σε κινητό */
+@media (max-width:600px){.brand small{display:none}.top-in{padding:6px 12px}.stage-lbl{display:inline}}
+@media (max-height:500px){.brand small{display:none}.top-in{padding:4px 16px}.stamps{padding-bottom:6px}}
+/* Παρτίδα 3: μενού, ετικέτα «Τάξη», εκτύπωση */
+.menu .fsrow{cursor:default}.menu .fsrow:hover{background:none}
+.fsctl{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.fsctl .v{margin:0!important;min-width:3.2em;text-align:center}
+.fsb{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);font-size:1.25rem;font-weight:600;line-height:1}
+.fsb:hover{border-color:#cbbfa6}
+.tbtn .tlbl{display:none}
+@media (min-width:721px){#classBtn{width:auto;padding:0 14px;display:inline-flex;align-items:center;gap:8px;font-weight:600}#classBtn .tlbl{display:inline}}
+@media print{header.top{display:none!important}}
+#infoBtn{display:none}
+@media (max-width:720px){#infoBtn{display:grid}#classBtn{display:none}}
+#infoBtn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l4-4 4 4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 18L9 6l5 12M6 14h6"/><path d="M15 18l3-7 3 7M16 16h4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7"/><path d="M4 4v4.7h4.7"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.01"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+</svg>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <small id="shTag"></small>
+      <b id="shTitle"></b>
+    </div>
+    <div class="tools">
+      <button class="tbtn" id="infoBtn" aria-label="Η υπόθεση και οι οδηγίες" title="Η υπόθεση και οι οδηγίες"><svg class="ico"><use href="#i-info"/></svg></button>
+      <button class="tbtn" id="classBtn" aria-pressed="false" aria-label="Λειτουργία τάξης (διαδραστικός πίνακας)" title="Λειτουργία τάξης"><svg class="ico"><use href="#i-board"/></svg><span class="tlbl">Τάξη</span></button>
+      <button class="tbtn" id="menuBtn" aria-expanded="false" aria-haspopup="true" aria-label="Ρυθμίσεις" title="Ρυθμίσεις"><svg class="ico"><use href="#i-gear"/></svg></button>
+    </div>
+    <div class="menu" id="menu">
+      <div class="mi fsrow"><svg class="ico"><use href="#i-text"/></svg>Γράμματα<span class="fsctl"><button class="fsb" data-act="smaller" aria-label="Μικρότερα γράμματα">−</button><span class="v" id="fsVal" aria-live="polite">100%</span><button class="fsb" data-act="bigger" aria-label="Μεγαλύτερα γράμματα">+</button></span></div>
+      <button class="mi" data-act="sound"><svg class="ico"><use href="#i-sound"/></svg>Ήχος<span class="v" id="sndVal">ενεργός</span></button>
+      <button class="mi" data-act="print"><svg class="ico"><use href="#i-print"/></svg>Εκτύπωση σελίδας</button>
+      <hr>
+      <button class="mi" data-act="unlock" id="unlockMi"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>Ξεκλείδωμα όλων των σταδίων<span class="v" id="unlockVal">εκπαιδευτικός</span></button>
+      <button class="mi warn" data-act="reset" id="resetMi"><svg class="ico"><use href="#i-reset"/></svg><span id="resetLbl">Μηδενισμός και επανέναρξη</span></button>
+    </div>
+  </div>
+  <div class="stamps" id="stamps" aria-label="Στάδια"></div>
+</header>
+<iframe id="frame" title="Δραστηριότητα"></iframe>
+<script>
+/* Δεδομένα της εφαρμογής — γράφονται από τον Δημιουργό του ΛΕΒΙΑΘΑΝ (pages/creator.js) */
+const DATA=/*QUIZ_DATA_START*/{"v":1,"template":"story-deck","title":"","decks":[]}/*QUIZ_DATA_END*/;
+const APP='__APP_B64__';
+const THEME_CSS=":root{--desk:#f6f1e7;--paper:#fffdf8;--ink:#1f1b16;--mut:#5a5248;--red:#b3261e;--red2:#f7e3e1;--green:#2e7d4f;--green2:#e3f2e8;--line:#e3d9c6;\n  --sans:system-ui,-apple-system,\"Segoe UI\",Roboto,\"Noto Sans\",Arial,sans-serif;--serif:\"Noto Serif\",Georgia,\"Times New Roman\",serif;\n  --shadow:0 1px 2px rgba(60,40,10,.06),0 4px 16px rgba(60,40,10,.06)}\nbody{font-family:var(--sans);-webkit-font-smoothing:antialiased}\nbutton{font-family:inherit}\n:focus-visible{outline:3px solid rgba(179,38,30,.45);outline-offset:2px}\n.lev-ico{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}\n\n/* Κορυφή ρόλου */\n.top{padding-top:18px}\n.brand small{letter-spacing:.16em;font-weight:600}\n.brand h1{font-weight:600}\n.help{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font-weight:600;border-bottom:1px solid var(--line)}\n.help:hover{border-color:#cbbfa6}\n.stamp{border-width:2px;border-color:#cdbfa6;color:#a3967d;background:var(--paper);box-shadow:var(--shadow)}\n.stamp.now{border-color:var(--red);color:var(--red);transform:none;box-shadow:0 0 0 4px rgba(179,38,30,.12)}\n.stamp.ok{border-color:var(--green);background:var(--green)}\n.stamp span{color:var(--mut)}\n\n/* Κίτρινο χαρτάκι (θεωρία) */\n.note{background:#fff4c2;border:1px solid #ead68a;border-radius:14px;box-shadow:var(--shadow);transform:none;top:16px}\n.note .st{color:#7a5d00;letter-spacing:.12em;font-weight:600}\n.note h2{font-weight:600}\n.note .grp{background:#f5e391}\n\n/* Φύλλο εργασίας */\n.sheet{border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}\n.sheet::before{background:#f3d3ce;opacity:.7}\n.kicker{letter-spacing:.14em;font-weight:600}\n.order{border-radius:0 12px 12px 0;color:#7e1b15;background:#fbeceb}\n.txt{color:#26211b}\n.loose{border-radius:10px}\n\n/* Κουμπιά και επιλογές */\n.btn{border-radius:12px;min-height:44px;font-weight:600;padding:0 20px;display:inline-flex;align-items:center;gap:8px;transition:background .15s,transform .1s}\n.btn:active{transform:translateY(1px)}\n.btn:hover{filter:brightness(.94)}\n.btn.ghost{border-width:1.5px}\n.chip{border-radius:12px;border-width:1.5px;min-height:40px;font-weight:600;transition:background .15s,transform .15s,box-shadow .15s}\n.chip.sel{box-shadow:0 3px 10px rgba(44,95,138,.25);transform:translateY(-1px)}\n.opt,.card,.role,.pr,.thesis,.anrow .src,.anrow .slot,.tree .root,.tree .slot,.link .box{border-radius:12px}\n.opt{border-width:1.5px;transition:border-color .15s,background .15s}\n.card{border-width:1.5px;transition:border-color .15s,background .15s,transform .15s}\n.card:hover{transform:translateY(-1px)}\n.bin{border-radius:14px;border-width:1.5px}\n.role{border-radius:12px}\n.role .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#f1ebdf;color:var(--ink);font-size:0;margin-bottom:6px}\n.role.me .ic{background:var(--red2);color:var(--red)}\n.role .ic .lev-ico{width:24px;height:24px;font-size:16px}\n.role.me{border-width:1.5px}\n.fb{border-radius:12px;padding:12px 14px;animation:levfade .2s ease}\n.ins{border-radius:10px}\n.gap{border-radius:6px}\n\n/* Κάτω μπάρα */\n.nav{background:rgba(255,253,248,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:none;padding-bottom:env(safe-area-inset-bottom)}\n.nbtn{border-radius:12px;min-height:44px;font-weight:600}\n.nbtn.back{border:1.5px solid var(--line);color:var(--ink);background:#fff}\n.nbtn.back:hover{border-color:#cbbfa6}\n.nbtn.fwd{background:#e6dece;color:#8a7f6c}\n.nbtn.fwd.on{background:var(--red);color:#fff}\n.nbtn.fwd.on:hover{background:#9c2019}\n@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(179,38,30,.2)}}\n\n/* Τελική σελίδα */\n.paper{border:1px solid var(--line);border-radius:6px}\n.ck{border-radius:10px}\nfooter{font-size:12px}\n\n/* Σφραγίδες σε στενή οθόνη: αναδίπλωση αντί για υπερχείλιση */\n@media(max-width:720px){.top{flex-direction:column;align-items:flex-start}.stamps{flex-wrap:wrap;gap:6px!important;max-width:100%}.stamp.gs{margin-left:0!important}.stamp{width:34px;height:34px;font-size:14px}}\n\n/* Λειτουργία τάξης */\nhtml.lev-class .chip,html.lev-class .btn,html.lev-class .nbtn{min-height:54px}\nhtml.lev-class .opt,html.lev-class .card{padding-top:12px;padding-bottom:12px}\n\n@keyframes levfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n\n/* Εκτύπωση */\n@media print{\n  html{zoom:1!important}\n  body{background:#fff}\n  .nav,.top .stamps,.help,.note,footer,.row{display:none!important}\n  .wrap{display:block;padding:0}\n  .sheet,.paper{box-shadow:none;border:0}\n}\n";
+const THEME_JS="(function(){\nvar P=window.__LEV_PREFS||{fs:100,sound:true,classroom:false};\nvar D=document.documentElement;\n/* Εικονίδια */\ndocument.body.insertAdjacentHTML('afterbegin','<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">'+\n '<symbol id=\"li-marker\" viewBox=\"0 0 24 24\"><path d=\"M9 11l-6 6v3h9l3-3\"/><path d=\"M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\"/><\/symbol>'+\n '<symbol id=\"li-pen\" viewBox=\"0 0 24 24\"><path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/><\/symbol>'+\n '<symbol id=\"li-clip\" viewBox=\"0 0 24 24\"><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M9 12h6M9 16h4\"/><\/symbol>'+\n '<symbol id=\"li-book\" viewBox=\"0 0 24 24\"><path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/><\/symbol>'+\n '<symbol id=\"li-search\" viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"M20 20l-4.5-4.5\"/><\/symbol>'+\n '<symbol id=\"li-mail\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 7l9 6 9-6\"/><\/symbol>'+\n '<\/svg>');\nvar MAP={'\\u270D':'li-pen','\\uD83D\\uDD8D':'li-marker','\\uD83D\\uDCCB':'li-clip','\\uD83D\\uDCD6':'li-book','\\uD83D\\uDD0E':'li-search','\\u2712':'li-pen','\\uD83D\\uDCE8':'li-mail'};\nvar CLICK='.sen,.gap,.slot,.ins,.opt,.card,.bin,span.chip,.stamp.go,.help';\nfunction enhance(){\n  document.querySelectorAll('.role .ic:not([data-lev])').forEach(function(el){\n    var t=el.textContent.replace(/\\uFE0F/g,'').trim(), id=MAP[t];\n    el.setAttribute('data-lev',1);\n    if(id){ el.innerHTML='<svg class=\"lev-ico\" aria-hidden=\"true\"><use href=\"#'+id+'\"/><\/svg>'; }\n  });\n  document.querySelectorAll(CLICK).forEach(function(el){\n    if(el.tagName!=='BUTTON' && !el.hasAttribute('tabindex') && !el.classList.contains('cut')){ el.setAttribute('tabindex','0'); el.setAttribute('role','button'); }\n  });\n}\n/* Αναφορά προόδου στο κέλυφος (σφραγίδες σταδίων) */\nvar lastProg='';\nfunction report(){ var sb=document.getElementById('stamps'); if(!sb||window.parent===window) return;\n  var items=[].map.call(sb.querySelectorAll('.stamp'),function(x){ var sp=x.querySelector('span');\n    return {label:sp?sp.textContent:x.textContent.trim(), ok:x.classList.contains('ok'), now:x.classList.contains('now'), go:x.classList.contains('go')}; });\n  var m={lev:'prog',items:items,intro:(typeof step==='number'?step<0:!items.some(function(i){return i.now;}))}; var k=JSON.stringify(m);\n  if(k!==lastProg){ lastProg=k; try{parent.postMessage(m,'*');}catch(_){} } }\nnew MutationObserver(function(){ report(); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});\nreport();\nnew MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});\nenhance();\n/* Πληκτρολόγιο: Enter ή διάστημα ενεργοποιεί το στοιχείο */\ndocument.addEventListener('keydown',function(e){\n  if(e.key==='Escape'){ try{parent.postMessage({lev:'esc'},'*');}catch(_){} return; }\n  if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches(CLICK) && e.target.tagName!=='BUTTON'){ e.preventDefault(); e.target.click(); }\n});\ndocument.addEventListener('click',function(){ try{parent.postMessage({lev:'esc'},'*');}catch(_){} });\n/* Ήχος (χωρίς αρχεία) */\nvar actx;\nfunction tone(ok){ if(!P.sound) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)();\n  var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime; o.type='sine';\n  o.frequency.setValueAtTime(ok?660:220,t); if(ok) o.frequency.setValueAtTime(880,t+.08);\n  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.12,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.25);\n  o.connect(g).connect(actx.destination); o.start(); o.stop(t+.26);}catch(e){} }\nif(typeof window.fb==='function'){ var _fb=window.fb; window.fb=function(c,h){ _fb(c,h); if((c==='ok'||c==='ko')&&!window.__levNav) tone(c==='ok'); }; }\n/* Μέγεθος γραμμάτων και λειτουργία τάξης, πάνω στην αυτόματη προσαρμογή */\nfunction factor(){ return (P.fs/100)*(P.classroom?1.12:1); }\nvar of=window.fitZoom;\nif(typeof of==='function'){\n  removeEventListener('resize',of);\n  window.fitZoom=function(){ of(); D.style.zoom=(parseFloat(D.style.zoom)||1)*factor(); };\n  addEventListener('resize',function(){ window.fitZoom(); });\n}\nfunction apply(){ D.classList.toggle('lev-class',!!P.classroom); if(window.fitZoom) window.fitZoom(); else D.style.zoom=factor(); }\naddEventListener('message',function(e){ if(e.source!==parent) return; var m=e.data; if(!m||!m.lev) return;\n  if(m.lev==='prefs'){ P=m.p; apply(); }\n  if(m.lev==='print'){ window.print(); }\n  if(m.lev==='go' && typeof window.go==='function'){ window.go(m.i); }\n  if(m.lev==='restart' && typeof window.restart==='function'){ window.restart(); } });\napply();\n})();\n";
+const THEME_CSS_FIX=String.raw`
+/* ── Παρτίδα 1: θεωρία εντός οθόνης, εστίαση, στόχοι αφής, ✓/✗, εκτύπωση ── */
+:root{--focus:#1f4e79}
+.thov{top:0;right:0;bottom:0;left:0;overflow-y:auto;align-items:flex-start}
+.thcard{margin:auto}
+.thov .note{max-height:none!important;overflow:visible}
+.thov .note .grp{max-width:calc(100% - 48px)}
+:focus-visible{outline:3px solid var(--focus)!important;outline-offset:2px}
+.chip{display:inline-flex;align-items:center}
+.slot{min-height:44px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;padding:2px 10px}
+html.lev-class .slot{min-height:54px}
+.slot[data-ph]:empty::before{color:#8a5a52}
+.slot.ok::before{content:"✓\00a0"}.slot.ko::before{content:"✗\00a0"}
+.hx,.thx{width:44px;height:44px}
+.help{min-height:36px;padding:6px 14px}
+.ck b{color:#2f6e43}
+@media print{
+ .card.ok,.opt.ok,.slot.ok{background:#fff!important;color:#1f4d2e!important;border:2px solid #2f6e43!important}
+ .card.ko,.opt.ko,.slot.ko{background:#fff!important;color:#7a2219!important;border:2px dashed #b03636!important}
+ .opt.ok *,.card.ok *,.opt.ko *,.card.ko *{color:inherit!important}
+ .reveal-btn{display:none!important}
+}
+/* ── Παρτίδα 2: ένας τίτλος, βοηθός μίας γραμμής, οριζόντια θέση, ελάχιστο μέγεθος, πίνακας ── */
+.order,.thcard{transform:none}
+.top .brand small,.top .brand h1{display:none}
+.top{padding-top:10px}
+@media (max-width:720px){.top .stamps{display:none}.helper{top:0;padding:6px 8px;gap:8px;flex-wrap:nowrap}.helper .bot{display:none}.hbtn{min-height:44px;padding:0 12px}.art2 p{text-align:left}}
+@media (max-width:400px){.helper .hx{display:none}}
+@media (max-height:500px){.helper{position:static}.nav-in{padding:6px 16px}.nbtn{min-height:44px;padding:8px 16px}.nm-h{display:none}}
+.bin h6,.kicker,.mcq .q small,.frm small,.to small,.src,.art2 i,.byline,.mast div{font-size:12.5px!important;letter-spacing:.08em!important}
+@media (hover:none){.bin:hover{border-color:#d7cdb9;background:rgba(255,255,255,.5)}.card:hover{transform:none}}
+html.lev-class .thcard{max-width:720px}
+
+/* ── Παρτίδα 3: σημασιολογία χρωμάτων, γραμματοσειρά ── */
+:root{--primary:#1f1b16;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif}
+html body,html body *{font-family:var(--font)!important}
+.btn:not(.ghost):not(.reveal-btn){background:var(--primary)}
+.btn.ghost{color:var(--primary);border-color:#8f826b}
+.nbtn.fwd{background:#efe8da;color:#6b6255;border:1.5px dashed #8f826b}
+.nbtn.fwd.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.nbtn.fwd.on:hover{background:#000}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(31,27,22,.18)}}
+.stamp.ok.ko{background:#2f6e43!important;border-color:#2f6e43!important}
+.stamp.ok.ko::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#c98a1e;border:2px solid #fff}
+.stamp.now{background:var(--primary)!important;border-color:var(--primary)!important}
+.ttl{font-weight:650;letter-spacing:-.01em}
+.reveal-btn{background:#fff;color:var(--primary);border:1.5px solid #8f826b}
+
+/* ── Κινητό: διαλογή «δύο κάθε φορά» και κολλημένη τράπεζα λέξεων ── */
+@media (max-width:720px){
+ .pool{gap:8px}
+ .pool .card:nth-child(n+3){display:none}
+ .pool[data-left]::after{content:attr(data-left);flex-basis:100%;font-size:13px;color:#6b6255;font-weight:600;padding-left:2px}
+ .bins{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .bins.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bin{min-height:96px;padding:6px;gap:4px}
+ .bin h6{letter-spacing:.02em!important;line-height:1.25;hyphens:auto}
+ .bin .card{display:block;font-size:13px;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;border-width:1px}
+ .bin .card .src{display:none}
+ .sheet.lev-bank{display:flex;flex-direction:column}
+ .sheet.lev-bank>#T{order:1}
+ .sheet.lev-bank>#B{order:2;position:sticky;bottom:var(--navh,72px);z-index:5;margin:10px -10px 0;padding:10px;background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:14px;box-shadow:0 -6px 18px rgba(60,40,10,.12);max-height:38vh;overflow-y:auto}
+ .sheet.lev-bank>#fb{order:3}.sheet.lev-bank>#row{order:4}
+ .sheet.lev-bank>#B{max-height:32vh}
+ .sheet.lev-bank>#B .chip{font-size:14px;padding:5px 11px;min-height:38px}
+ .lev-work{position:sticky;bottom:var(--navh,72px);z-index:5;margin:12px -10px 0;padding:8px 10px 10px;background:rgba(255,253,248,.97);border:1px solid var(--line);border-radius:14px;box-shadow:0 -6px 18px rgba(60,40,10,.12)}
+ .lev-work .pool{margin:0 0 8px}
+ .lev-work{max-height:58vh;overflow-y:auto}
+}
+
+/* ── Βοηθός: ένα κουμπί-ρομποτάκι στην κάτω μπάρα, ενιαίο παράθυρο ── */
+.helper{display:none!important}
+.navbot{display:inline-flex!important;align-items:center;gap:8px;min-height:48px;padding:2px 12px 2px 6px;border:1.5px solid #e0c95f;background:#fff4c2;color:#5c4500;border-radius:12px;font-weight:600;font-size:15px;box-shadow:0 2px 0 #e6d48a}
+.navbot:hover{background:#ffeea3}
+.navbot:active{transform:translateY(1px);box-shadow:none}
+.navbot svg{width:34px;height:34px}
+.navbot .dot{top:-5px;right:-5px}
+.thov.m-all .note .kw{margin-top:14px;padding-top:12px}
+.thov.m-all .note .kw::before{content:"Θυμήσου";display:block;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#7a5d00;margin-bottom:4px}
+.nav-mid{display:none}
+@media (max-width:720px){
+ .nav-in{gap:8px}
+ .navbot{flex-direction:column;gap:0;padding:3px 14px;font-size:11.5px;min-height:52px;line-height:1.1}
+ .navbot svg{width:30px;height:30px}
+}
+html.lev-class .navbot{min-height:56px}
+@media print{.navbot{display:none!important}}
+
+/* ── Κινητό: η υπόθεση ανοίγει από το ⓘ της κεφαλίδας ── */
+@media (max-width:720px){.top{display:none!important}.wrap{padding-top:12px}}
+`;
+const THEME_JS_FIX=String.raw`
+/* ── Παρτίδα 1 ── */
+(function(){
+/* Γ. Προσβασιμότητα: ανακοίνωση ανατροφοδότησης, ανενεργό «Επόμενο», επιλεγμένα, ονόματα κενών */
+function a11y(){ var f=document.getElementById('fb'); if(f&&!f.hasAttribute('role')){ f.setAttribute('role','status'); f.setAttribute('aria-live','polite'); }
+  var n=document.getElementById('nFwd'); if(n) n.setAttribute('aria-disabled', n.classList.contains('on')?'false':'true');
+  document.querySelectorAll('.card,.chip,.opt').forEach(function(el){ var v=(el.classList.contains('sel')||el.classList.contains('on'))?'true':'false'; if(el.getAttribute('aria-pressed')!==v) el.setAttribute('aria-pressed',v); });
+  document.querySelectorAll('.chip.used').forEach(function(el){ el.setAttribute('aria-disabled','true'); el.setAttribute('tabindex','-1'); });
+  document.querySelectorAll('.slot[data-ph]').forEach(function(el){ var l='Κενό: '+el.getAttribute('data-ph')+(el.textContent?' – '+el.textContent:''); if(el.getAttribute('aria-label')!==l) el.setAttribute('aria-label',l); }); }
+new MutationObserver(a11y).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); a11y();
+/* Δ. Πληκτρολόγιο: η εστίαση επιστρέφει στο ίδιο στοιχείο μετά την ανανέωση */
+document.addEventListener('keydown',function(e){ if(!(e.key==='Enter'||e.key===' ')||!e.target.matches||!e.target.matches('.card,.chip,.slot,.bin')) return;
+  var t=e.target, c=['card','chip','slot','bin'].filter(function(k){return t.classList.contains(k);})[0], id=c==='slot'?t.getAttribute('data-k'):c==='bin'?t.getAttribute('data-j'):t.textContent;
+  setTimeout(function(){ var m=[].filter.call(document.querySelectorAll('.'+c),function(x){ return (c==='slot'?x.getAttribute('data-k'):c==='bin'?x.getAttribute('data-j'):x.textContent)===id; })[0]; if(m&&document.activeElement!==m) m.focus(); },0); },true);
+/* Ε. Η εστίαση μένει μέσα στη θεωρία όσο είναι ανοιχτή */
+document.addEventListener('keydown',function(e){ var o=document.getElementById('thov'); if(e.key!=='Tab'||!o.classList.contains('open')) return; var x=document.getElementById('thx'), n=document.getElementById('note'); if(!n.hasAttribute('tabindex')) n.setAttribute('tabindex','-1');
+  if(e.shiftKey&&document.activeElement===n){ e.preventDefault(); x.focus(); } else if(!e.shiftKey&&document.activeElement===x){ e.preventDefault(); n.focus(); } else if(!o.contains(document.activeElement)){ e.preventDefault(); x.focus(); } });
+/* ΣΤ. Εκπαιδευτικός: μετά το ξεκλείδωμα το «Επόμενο» λειτουργεί ως την εφημερίδα */
+var teacher=false;
+addEventListener('message',function(e){ var m=e.data; if(!m) return; if(m.lev==='unlock'){ teacher=true; setTimeout(function(){ stamps(); },0); } if(m.lev==='restart') teacher=false; });
+var _fwd=window.fwd; window.fwd=function(){ if(teacher&&maxStep>=N&&step>=0&&step<N){ go(step+1); return; } _fwd(); };
+var _nav=window.navbar; window.navbar=function(){ _nav(); if(teacher&&maxStep>=N&&step>=0&&step<N){ document.getElementById('nFwd').className='nbtn fwd on'; var h=document.querySelector('#nMid .nm-h'); if(h) h.textContent='λειτουργία εκπαιδευτικού'; } };
+/* Ζ1. Ήχος μόνο στον έλεγχο, όχι όταν ξαναπηγαίνουμε σε λυμένο στάδιο */
+var _go=window.go; window.go=function(i){ window.__levNav=true; try{ _go(i); } finally{ window.__levNav=false; } };
+})();
+/* ── Παρτίδα 2: σταθερό ζουμ ανάλογο του πλάτους + αποθήκευση προόδου ── */
+(function(){
+var D=document.documentElement, P=window.__LEV_PREFS||{fs:100,sound:true,classroom:false};
+addEventListener('message',function(e){ if(e.data&&e.data.lev==='prefs') P=e.data.p; },true);
+window.fitZoom=function(){ var w=innerWidth, z=P.classroom?Math.min(1.8,Math.max(1,w/1100)):Math.min(1.9,Math.max(1,w/1920)); z*=P.fs/100; D.style.zoom=z; D.style.setProperty('--z',z); };
+window.fitZoom();
+var SK='lev_story_state_'+(window.__LEV_KEY||'x');
+function save(){ if(window.LEV_PREVIEW) return; try{ var ms=solved.indexOf(false); localStorage.setItem(SK,JSON.stringify({step:step,maxStep:ms<0?N:ms,solved:solved,firstTry:firstTry})); }catch(_){} }
+var _go2=window.go; window.go=function(i){ _go2(i); save(); };
+var _fin=window.finish; window.finish=function(){ _fin(); save(); };
+try{ var s=window.LEV_PREVIEW?null:JSON.parse(localStorage.getItem(SK)); if(s&&s.solved&&s.solved.length===N){ solved=s.solved; firstTry=s.firstTry; maxStep=s.maxStep; if(s.step>=0) go(Math.min(s.step,maxStep)); } }catch(_){}
+})();
+
+/* ── Παρτίδα 3: τελική σελίδα, Ctrl+P ── */
+(function(){
+var _f=window.fin; window.fin=function(){ _f(); var row=document.querySelector('.paper .row'); if(!row) return;
+  var pb=document.createElement('button'); pb.className='btn'; pb.textContent='Εκτύπωση εφημερίδας'; pb.onclick=function(){ window.print(); }; row.insertBefore(pb,row.firstChild); row.style.gap='10px';
+  var rb=row.querySelector('.btn.ghost'); if(rb){ rb.removeAttribute('onclick'); var armed=false, t0=rb.textContent; rb.addEventListener('click',function(){ if(armed){ restart(); return; } armed=true; rb.textContent='Σίγουρα; Πάτησε ξανά'; setTimeout(function(){ armed=false; rb.textContent=t0; },4000); }); } };
+document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){ e.preventDefault(); window.print(); } });var _rs=window.restart; window.restart=function(){ _rs(); try{ parent.postMessage({lev:'relock'},'*'); }catch(_){} };
+})();
+
+/* ── Κινητό: μετρητής καρτών, τράπεζα λέξεων, ύψος κάτω μπάρας ── */
+(function(){
+function tweak(){
+  var p=document.getElementById('P'); if(p){ var n=p.querySelectorAll('.card').length, t=n>2?'απομένουν ακόμη '+(n-2):''; if(t){ if(p.getAttribute('data-left')!==t) p.setAttribute('data-left',t); } else if(p.hasAttribute('data-left')) p.removeAttribute('data-left'); }
+  var bn=document.getElementById('BN'); if(p&&bn&&p.parentNode===bn.parentNode&&!p.parentNode.classList.contains('lev-work')){ var w=document.createElement('div'); w.className='lev-work'; p.parentNode.insertBefore(w,p); w.appendChild(p); w.appendChild(bn); }
+  var b=document.getElementById('B'), sh=b&&b.parentNode; if(sh&&sh.classList.contains('sheet')&&!sh.classList.contains('lev-bank')) sh.classList.add('lev-bank');
+  var nv=document.querySelector('.nav'); if(nv){ var h=Math.round(nv.getBoundingClientRect().height)+'px'; if(document.documentElement.style.getPropertyValue('--navh')!==h) document.documentElement.style.setProperty('--navh',h); }
+}
+new MutationObserver(tweak).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',tweak); tweak();
+})();
+
+/* ── Βοηθός: ένα κουμπί που ανοίγει και τις δύο κάρτες ── */
+(function(){
+var nb=document.getElementById('navBot'); if(!nb) return;
+if(!nb.querySelector('.nb-l')) nb.insertAdjacentHTML('beforeend','<span class="nb-l">Βοηθός</span>');
+nb.removeAttribute('onclick'); nb.setAttribute('aria-label','Βοηθός: βασική έννοια και υπενθυμίσεις'); nb.setAttribute('aria-haspopup','dialog');
+nb.addEventListener('click',function(){ thOpen('core'); var o=document.getElementById('thov'); o.classList.remove('m-core'); o.classList.add('m-all'); thFrom=nb; nb.classList.remove('new'); var t=document.getElementById('hTip'); if(t) t.classList.remove('new'); });
+var hc=document.getElementById('hCore');
+function sync(){ if(hc&&hc.classList.contains('new')) nb.classList.add('new'); }
+if(hc) new MutationObserver(sync).observe(hc,{attributes:true,attributeFilter:['class']}); sync();
+var _tc=window.thClose; window.thClose=function(){ document.getElementById('thov').classList.remove('m-all'); _tc(); };
+})();
+
+/* ── Υπόθεση/οδηγίες: πήγαινε και γύρνα στο ίδιο στάδιο ── */
+(function(){
+var ret=null;
+var _g=window.go; window.go=function(i){ if(i===-1&&step>=0) ret=step; _g(i); };
+addEventListener('message',function(e){ if(e.source!==parent||!e.data||e.data.lev!=='intro') return; if(step>=0) go(-1); else if(ret!==null){ var r=ret; ret=null; go(r); } else go(0); });
+var _n=window.navbar; window.navbar=function(){ _n(); if(step<0&&ret!==null){ var f=document.getElementById('nFwd'); f.textContent=(innerWidth<=720?'Στο Στάδιο ':'Επιστροφή στο Στάδιο ')+(ret+1)+' →'; } };
+var _f=window.fwd; window.fwd=function(){ if(step<0&&ret!==null){ var r=ret; ret=null; go(r); return; } _f(); };
+})();
+
+/* ── Προεπισκόπηση στον Δημιουργό: όλα τα στάδια ανοιχτά, άνοιγμα στο επιλεγμένο ── */
+(function(){ var P=window.LEV_PREVIEW; if(!P) return; maxStep=N; var d=P.d|0; if(P.d>=0&&d<N) go(d); else go(-1); })();
+`;
+const KEY='lev_story_prefs';
+let st={fs:100,sound:true,classroom:false};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)st=Object.assign(st,v);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const $=id=>document.getElementById(id);
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
+const prefs=()=>({fs:st.fs,sound:st.sound,classroom:st.classroom});
+const send=m=>{try{$('frame').contentWindow.postMessage(m,'*');}catch(e){}};
+function applyPrefs(){
+  document.documentElement.style.setProperty('--fs',((st.classroom?20:16)*st.fs/100)+'px');
+  document.body.classList.toggle('classroom',st.classroom);
+  $('classBtn').setAttribute('aria-pressed',st.classroom);
+  $('fsVal').textContent=st.fs+'%'; $('sndVal').textContent=st.sound?'ενεργός':'ανενεργός';
+  send({lev:'prefs',p:prefs()});
+}
+/* Γραμμή προόδου: ακολουθεί τις σφραγίδες της εφαρμογής */
+function progress(m){ const el=$('stamps'); el.innerHTML='';
+  m.items.forEach((s,i)=>{ const b=document.createElement('button');
+    b.className='stamp'+(s.ok?' done':'')+(s.now?' cur':''); b.title=s.label; b.setAttribute('aria-label',`Στάδιο ${i+1}: ${s.label}${s.ok?' (ολοκληρώθηκε)':''}`);
+    b.disabled=!s.go; b.onclick=()=>send({lev:'go',i}); el.appendChild(b); });
+  const l=document.createElement('span'); l.className='stage-lbl';
+  const k=m.items.findIndex(s=>s.now); l.textContent=k<0?(m.intro?'Η υπόθεση':'Ολοκληρώθηκε'):`${k+1} / ${m.items.length}`; el.appendChild(l); }
+addEventListener('message',e=>{if(e.source!==$('frame').contentWindow)return;const m=e.data;if(!m||!m.lev)return;
+  if(m.lev==='prog') progress(m);
+  if(m.lev==='esc') closeMenu();
+  if(m.lev==='prog') $('infoBtn').setAttribute('aria-pressed',m.intro?'true':'false');
+  if(m.lev==='relock') $('unlockVal').textContent='εκπαιδευτικός'; });
+/* Ρυθμίσεις */
+function closeMenu(){ $('menu').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded','false'); resetConfirm(false); }
+let rcT=null;
+function resetConfirm(on){ clearTimeout(rcT);
+  if(on){ $('resetMi').dataset.c=1; $('resetLbl').textContent='Σίγουρα; Πάτησε ξανά'; rcT=setTimeout(()=>resetConfirm(false),4000); }
+  else { delete $('resetMi').dataset.c; $('resetLbl').textContent='Μηδενισμός και επανέναρξη'; } }
+$('menuBtn').onclick=e=>{ e.stopPropagation(); if($('menu').classList.contains('open')) closeMenu(); else { $('menu').classList.add('open'); $('menuBtn').setAttribute('aria-expanded','true'); } };
+document.addEventListener('click',e=>{ if(!e.target.closest('#menu')) closeMenu(); });
+$('menu').onclick=e=>{ const t=e.target.closest('[data-act]'), a=t&&t.dataset.act; if(!a) return;
+  if(a==='smaller') st.fs=Math.max(80,st.fs-10);
+  if(a==='bigger') st.fs=Math.min(160,st.fs+10);
+  if(a==='sound') st.sound=!st.sound;
+  if(a==='print'){ closeMenu(); send({lev:'print'}); return; }
+  if(a==='unlock'){ closeMenu(); send({lev:'unlock'}); $('unlockVal').textContent='ενεργό ✓'; return; }
+  if(a==='reset'){ if(!$('resetMi').dataset.c){ resetConfirm(true); return; } closeMenu(); send({lev:'restart'}); $('unlockVal').textContent='εκπαιδευτικός'; return; }
+  save(); applyPrefs(); };
+$('infoBtn').onclick=()=>send({lev:'intro'});
+$('classBtn').onclick=()=>{ st.classroom=!st.classroom; save(); applyPrefs(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){ e.preventDefault(); send({lev:'print'}); } });
+/* Τίτλοι κεφαλίδας από τα δεδομένα */
+function appKey(){ const t=String(DATA.title||'')+'|'+(DATA.decks||[]).length; let h=0; for(let i=0;i<t.length;i++){h=(h*31+t.charCodeAt(i))|0;} return (h>>>0).toString(36); }
+(function(){ const t=String(DATA.title||'').trim(), b=String(DATA.eyebrow||'').trim(), x=String(DATA.subtitle||'').trim();
+  $('shTitle').textContent=t||'Εφαρμογή'; $('shTag').innerHTML=''; $('shTag').append(document.createTextNode(b));
+  if(x){ const e=document.createElement('span'); e.className='ext'; e.textContent=(b?' · ':'')+x; $('shTag').append(e); }
+  $('frame').title=(t||'Εφαρμογή')+' – δραστηριότητα'; })();
+/* Φόρτωση εφαρμογής με το θέμα */
+(function(){ let html=dec(APP);
+  const css='<style id="lev-theme">'+THEME_CSS+THEME_CSS_FIX+'</style>';
+  const J=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+  const pre='<script>window.__DATA='+J(DATA)+';window.__LEV_KEY='+J(appKey())+';'+(window.LEV_PREVIEW?'window.LEV_PREVIEW='+J(window.LEV_PREVIEW)+';':'')+'<\/script>';
+  html=html.replace('</head>',pre+'</head>');
+  const js='<script>window.__LEV_PREFS='+JSON.stringify(prefs())+';'+THEME_JS+THEME_JS_FIX+'<\/script>';
+  html=html.replace('</head>',css+'</head>'); const k=html.lastIndexOf('</body>');
+  $('frame').srcdoc=k>=0?html.slice(0,k)+js+html.slice(k):html+js;
+  $('frame').onload=()=>{ try{$('frame').contentWindow.focus();}catch(e){} };
+})();
+applyPrefs();
+</script>
+</body>
+</html>
