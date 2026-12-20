@@ -508,7 +508,7 @@ function intro(){
   ${STORY.sign?`<div class="sign">— ${esc(STORY.sign)}</div>`:''}</div>`;
 }
 
-/* ══ Τέλος: η σελίδα της εφημερίδας ══ */
+/* ══ Τέλος: η τελική σελίδα ══ */
 function artHtml(x,cls,id){ x=x||{}; if(!txt(x.title)&&!txt(x.body)) return '';
   const hasGh=/\{\{/.test(x.body||'');
   return `<div class="art2 ${cls}"${id?` id="${id}"`:''}>${txt(x.kicker)?`<i>${esc(x.kicker)}</i>`:''}${txt(x.title)?`<h5>${esc(x.title)}</h5>`:''}${paras(x.body)}

@@ -271,7 +271,7 @@ try{ var s=window.LEV_PREVIEW?null:JSON.parse(localStorage.getItem(SK)); if(s&&s
 /* ── Παρτίδα 3: τελική σελίδα, Ctrl+P ── */
 (function(){
 var _f=window.fin; window.fin=function(){ _f(); var row=document.querySelector('.paper .row'); if(!row) return;
-  var pb=document.createElement('button'); pb.className='btn'; pb.textContent='Εκτύπωση εφημερίδας'; pb.onclick=function(){ window.print(); }; row.insertBefore(pb,row.firstChild); row.style.gap='10px';
+  var pb=document.createElement('button'); pb.className='btn'; pb.textContent='Εκτύπωση'; pb.onclick=function(){ window.print(); }; row.insertBefore(pb,row.firstChild); row.style.gap='10px';
   var rb=row.querySelector('.btn.ghost'); if(rb){ rb.removeAttribute('onclick'); var armed=false, t0=rb.textContent; rb.addEventListener('click',function(){ if(armed){ restart(); return; } armed=true; rb.textContent='Σίγουρα; Πάτησε ξανά'; setTimeout(function(){ armed=false; rb.textContent=t0; },4000); }); } };
 document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&(e.key==='p'||e.key==='P')){ e.preventDefault(); window.print(); } });var _rs=window.restart; window.restart=function(){ _rs(); try{ parent.postMessage({lev:'relock'},'*'); }catch(_){} };
 })();
