@@ -2912,7 +2912,7 @@ export default function Home() {
             <>
               <div style={{ ...S.pageHeader, gap: isMobile ? 8 : 14 }}>
                 <button onClick={ghOpenFolder === MY_APPS && myAppsSub ? () => { setMyAppsSub(null); setGhSearch(''); } : ghOpenFolder ? () => { setGhOpenFolder(null); setGhSearch(''); } : goHome} style={{ ...S.backBtn, padding: isMobile ? '6px 10px' : '8px 16px', fontSize: isMobile ? 12 : 13 }}>← Πίσω</button>
-                <h1 style={{ ...S.pageTitle, fontSize: isMobile ? 17 : 22 }}>{ghOpenFolder === MEDIA ? '🎬 Πολυμέσα' : isExt ? '🌍 Ξένες εφαρμογές' : ghOpenFolder === MY_APPS ? (myAppsSub ? <>📂 {trunc(myAppsSub.name, isMobile ? 14 : 30)}</> : '⭐ Οι εφαρμογές μου') : ghOpenFolder ? <>📂 {trunc(ghOpenFolder, isMobile ? 14 : 30)}</> : 'Εφαρμογές'}</h1>
+                <h1 style={{ ...S.pageTitle, fontSize: isMobile ? 17 : 22 }}>{ghOpenFolder === MEDIA ? '🎬 Πολυμέσα' : isExt ? '🌍 Ξένες εφαρμογές' : ghOpenFolder === MY_APPS ? (myAppsSub ? <>📂 {trunc((files.find((x) => x.id === myAppsSub.id) || myAppsSub).name, isMobile ? 14 : 30)}</> : '⭐ Οι εφαρμογές μου') : ghOpenFolder ? <>📂 {trunc(ghOpenFolder, isMobile ? 14 : 30)}</> : 'Εφαρμογές'}</h1>
                 <div style={{ flex:1 }} />
                 {isExt ? (
                   <>
@@ -2928,6 +2928,10 @@ export default function Home() {
                   </>
                 ) : (
                 <button onClick={() => router.push(ghOpenFolder === MY_APPS && myAppsSub ? '/creator?folder=' + encodeURIComponent(myAppsSub.id) : '/creator')} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap' }} title="Δημιουργία εφαρμογής από πρότυπο">＋ Νέα εφαρμογή</button>
+                )}
+                {ghOpenFolder === MY_APPS && myAppsSub && !isMobile && (
+                  <button onClick={() => renameFile(files.find((x) => x.id === myAppsSub.id) || { ...myAppsSub, mimeType: 'application/vnd.google-apps.folder' })}
+                    disabled={!!busy} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap', opacity:0.85 }} title="Μετονομασία του υποφακέλου (και στο Google Drive)">✎ Μετονομασία φακέλου</button>
                 )}
                 {ghOpenFolder === MY_APPS && (
                   <button onClick={() => openAppsPicker(myAppsSub ? myAppsSub.id : appsFolderId)} disabled={!!busy || !appsFolderId} style={{ ...btn('mini'), fontSize:12, padding:'6px 12px', whiteSpace:'nowrap', opacity:0.85 }} title="Πρόσθεσε εφαρμογές HTML που έχεις ήδη στο Google Drive">{busy === 'picker' ? '…' : (isMobile ? '📁' : '＋ Από Drive')}</button>
