@@ -12,6 +12,9 @@
 //            επιλογή πολλών { t, ok, e } (στάδιο: thlbl, thesis, need) · σειρά { t, tag } (στάδιο: thlbl, thesis, m0, m1, m2)
 //   «Τελευταία πινελιά» (κάθε στάδιο): par με {{λέξη|εναλλακτική}}, parx (επιπλέον λέξεις «λέξη = γιατί όχι»), parTask.
 //   Μετατροπή: πολλές σωστές σε ένα κενό με « / », π.χ. [είδος 1:έντυπα / ραδιοτηλεοπτικά].
+//   εντοπισμός { t (μία περίοδος ανά γραμμή), k (σωστές: «2» ή «2, 5»), hl, lab, e, w } (στάδιο: look, noneLbl, m0, m1, m2)
+//   χωρισμός { t (μία παράγραφος, μία περίοδος ανά γραμμή) } · θέση { t, ok (η παράγραφος που λείπει), e } (στάδιο: thlbl, m1)
+//   ref:{title, body} κείμενο αναφοράς · στάδιο.ref = εμφανίζεται «Ξαναδιάβασε» στο στάδιο.
 //   Προαιρετικά: hero:{name,icon,intro} (φούσκα ήρωα), στάδιο.bot (πριν), στάδιο.now (μετά τη λύση),
 //   στάδιο.learn («Τι μάθαμε;» → κάρτα, τετράδιο, «Τι έμαθα» στο τέλος), final.fix:[{tag,q,bef,aft}] («Πριν / Τώρα»).
 //   Μορφοποίηση κειμένων: **έντονα**, *πλάγια*, __υπογράμμιση__, ==επισήμανση==, {{κρυφή προσθήκη}} (στο άρθρο Α).
@@ -24,6 +27,9 @@ export const STORY_TYPES = [
   { t: 'mcq', icon: '●', label: 'Πολλαπλή επιλογή', xl: 'Πολλαπλή' },
   { t: 'pick', icon: '☑', label: 'Επιλογή πολλών', xl: 'Επιλογή πολλών' },
   { t: 'order', icon: '⇣', label: 'Αλυσίδα σε σειρά', xl: 'Σειρά' },
+  { t: 'click', icon: '☝', label: 'Εντοπισμός στο κείμενο', xl: 'Εντοπισμός' },
+  { t: 'split', icon: '¶', label: 'Χωρισμός σε παραγράφους', xl: 'Χωρισμός' },
+  { t: 'place', icon: '⤵', label: 'Θέση παραγράφου', xl: 'Θέση' },
 ];
 export const storyTypeOf = (t) => STORY_TYPES.find((x) => x.t === t) || STORY_TYPES[0];
 const LETTERS = ['Α', 'Β', 'Γ', 'Δ'];
@@ -36,21 +42,25 @@ export function newStoryItem(type) {
   if (type === 'mcq') return { q: '', o: ['', '', ''], a: 0, e: ['', '', ''] };
   if (type === 'pick') return { t: '', ok: false, e: '' };
   if (type === 'order') return { t: '', tag: '' };
+  if (type === 'click') return { t: '', k: '', hl: '', lab: '', e: '', w: '' };
+  if (type === 'split') return { t: '' };
+  if (type === 'place') return { t: '', ok: false, e: '' };
   return { src: '', t: '', c: 0, e: '' };
 }
 export function newStoryDeck(n, type = 'sort') {
-  return { label: 'Στάδιο ' + n, sh: '', group: '', type, title: '', bot: '', now: '', learn: '', thlbl: '', thesis: '', need: '', m0: '', m1: '', m2: '', par: '', parx: '', parTask: '', task: '', def: '', kw: '', ok: '', cols: type === 'sort' ? ['', ''] : [], extras: '', ps: [newStoryItem(type)] };
+  return { label: 'Στάδιο ' + n, sh: '', group: '', type, title: '', bot: '', now: '', learn: '', thlbl: '', thesis: '', need: '', m0: '', m1: '', m2: '', par: '', parx: '', parTask: '', look: '', noneLbl: '', ref: false, task: '', def: '', kw: '', ok: '', cols: type === 'sort' ? ['', ''] : [], extras: '', ps: [newStoryItem(type)] };
 }
 const STORY0 = () => ({ kicker: 'Η υπόθεση', title: '', lead: '', roles: [{ name: '', desc: '' }, { name: '', desc: '' }, { name: '', desc: '' }], sign: '', start: 'Ξεκινάμε →', plan: [], how: [], noteKicker: 'Νέα αποστολή', noteTitle: '', noteText: '' });
 const FINAL0 = () => ({ endTitle: '', endText: '', mast: '', sub: '', byL: '', byR: '', lead: '', a: { kicker: '', title: '', body: '', sum: '', reveal: '', hide: '' }, b: { kicker: '', title: '', body: '', sum: '' }, pull: '', checks: [], fix: [], nav: 'Ολοκληρώθηκε', last: 'Τέλος →', noteKicker: 'Ολοκληρώθηκε', noteTitle: 'Μπράβο!', noteText: '', noteKw: '' });
 export function newStory(credits) {
-  return { v: 1, template: 'story-deck', title: '', eyebrow: '', subtitle: '', heading: '', tag: '', credits: credits || '', year: new Date().getFullYear(), hero: { name: '', icon: '🤖', intro: '' }, story: STORY0(), final: FINAL0(), decks: [newStoryDeck(1)] };
+  return { v: 1, template: 'story-deck', title: '', eyebrow: '', subtitle: '', heading: '', tag: '', credits: credits || '', year: new Date().getFullYear(), hero: { name: '', icon: '🤖', intro: '' }, ref: { title: '', body: '' }, story: STORY0(), final: FINAL0(), decks: [newStoryDeck(1)] };
 }
 export const isStoryData = (d) => d && d.template === 'story-deck';
 function normItem(x, type) {
   const b = newStoryItem(type); const o = { ...b, ...(x || {}) };
   if (type === 'mcq') { o.o = Array.isArray(o.o) && o.o.length ? o.o.map(s) : b.o; o.e = o.o.map((_, i) => s((x && x.e || [])[i])); o.a = Math.max(0, Math.min(o.o.length - 1, +o.a || 0)); }
   if (type === 'sort') o.c = Math.max(0, +o.c || 0);
+  if (type === 'place') o.ok = o.ok === true || /^(1|ναι|ν|x|✓|true)/i.test(s(o.ok).trim());
   if (type === 'pick') o.ok = o.ok === true || o.ok === 1 || /^(1|ναι|ν|σωστ|x|✓|true)/i.test(s(o.ok).trim());
   return o;
 }
@@ -61,9 +71,10 @@ export function normalizeStory(d) {
   if (!Array.isArray(out.final.checks)) out.final.checks = [];
   if (!Array.isArray(out.final.fix)) out.final.fix = [];
   out.hero = { name: '', icon: '🤖', intro: '', ...(d.hero || {}) };
+  out.ref = { title: '', body: '', ...(d.ref || {}) };
   out.decks = (d.decks || []).map((dk, i) => {
     const type = STORY_TYPES.some((t) => t.t === dk.type) ? dk.type : 'sort';
-    const o = { ...newStoryDeck(i + 1, type), ...dk, type };
+    const o = { ...newStoryDeck(i + 1, type), ...dk, type }; o.ref = dk.ref === true || /^(1|ναι|ν|x|✓|true)/i.test(s(dk.ref).trim());
     o.cols = Array.isArray(o.cols) ? o.cols.map(s) : []; if (type === 'sort') while (o.cols.length < 2) o.cols.push('');
     o.ps = (Array.isArray(dk.ps) && dk.ps.length ? dk.ps : [newStoryItem(type)]).map((x) => normItem(x, type));
     return o;
@@ -85,6 +96,8 @@ export function storyItemLabel(x, type) {
   if (type === 'mcq') return plain(x.q);
   if (type === 'pick') return (x.ok ? '✓ ' : '') + plain(x.t);
   if (type === 'order') return (tr(x.tag) ? tr(x.tag) + ' · ' : '') + plain(x.t);
+  if (type === 'click' || type === 'split') return plain(x.t).split(/\r?\n/).find((l) => l.trim()) || '';
+  if (type === 'place') return (x.ok ? '★ ' : '') + plain(x.t);
   return (tr(x.src) ? tr(x.src) + ' · ' : '') + plain(x.t);
 }
 export function problemsOfStoryItem(x, dk) {
@@ -96,8 +109,13 @@ export function problemsOfStoryItem(x, dk) {
   } else if (type === 'slots') {
     if (!slotsOf(x.tt).length) p.push('Η μετατροπή δεν έχει κενό: γράψε τα κομμάτια ως [ρόλος:σωστή απάντηση].');
     if (tr(x.ft) && !tr(x.fl)) p.push('Λείπει η ετικέτα της αρχικής πρότασης (π.χ. «Ενεργητική»).');
-  } else if (type === 'pick' || type === 'order') {
+  } else if (type === 'pick' || type === 'order' || type === 'split' || type === 'place') {
     if (!tr(x.t)) p.push('Λείπει το κείμενο.');
+  } else if (type === 'click') {
+    const L = s(x.t).split(/\r?\n/).filter((l) => l.trim()).length; const k = s(x.k).split(/[^0-9]+/).filter(Boolean).map(Number);
+    if (!L) p.push('Λείπει το κείμενο (μία περίοδος ανά γραμμή).');
+    if (k.some((n) => n < 1 || n > L)) p.push(`Οι σωστές περίοδοι πρέπει να είναι από 1 ως ${L}.`);
+    if (!k.length && !tr(dk.noneLbl)) p.push('Δεν ορίστηκε σωστή περίοδος (ή κουμπί «καμία» στη φόρμα του σταδίου).');
   } else {
     if (!tr(x.q)) p.push('Λείπει η ερώτηση / το απόσπασμα.');
     const o = (x.o || []).map(tr);
@@ -113,6 +131,8 @@ export function problemsOfStoryDeck(dk) {
   if (dk.type === 'sort' && (dk.cols || []).filter((c) => tr(c)).length < 2) p.push('Η διαλογή χρειάζεται τουλάχιστον 2 στήλες με όνομα.');
   if (dk.type === 'pick') { const ok = (dk.ps || []).filter((x) => tr(x.t) && x.ok).length; if (!ok) p.push('Σημείωσε τουλάχιστον μία επιλογή ως σωστή.'); else if (+dk.need > ok) p.push(`Ζητάς ${dk.need} σωστές, αλλά σωστές είναι ${ok}.`); }
   if (dk.type === 'order' && (dk.ps || []).filter((x) => tr(x.t)).length < 2) p.push('Η αλυσίδα χρειάζεται τουλάχιστον 2 κρίκους.');
+  if (dk.type === 'split' && (dk.ps || []).filter((x) => tr(x.t)).length < 2) p.push('Ο χωρισμός χρειάζεται τουλάχιστον 2 παραγράφους.');
+  if (dk.type === 'place') { const ps = (dk.ps || []).filter((x) => tr(x.t)); const n = ps.filter((x) => x.ok).length; if (ps.length < 2) p.push('Χρειάζονται τουλάχιστον 2 παράγραφοι.'); if (n !== 1) p.push('Σημείωσε ακριβώς μία παράγραφο ως «αυτή που λείπει».'); }
   if (tr(dk.par) && !/\{\{[^}]+\}\}/.test(dk.par)) p.push('Η «Τελευταία πινελιά» δεν έχει κενό: γράψε τις λέξεις ως {{λέξη}} ή {{λέξη|εναλλακτική}}.');
   return p;
 }
@@ -136,6 +156,7 @@ const SET_F = [
   ...roleF,
   ['Υπογραφή εντολών', 'story.sign'], ['Κουμπί έναρξης', 'story.start'],
   ['Πώς δουλεύεις 1', 'story.how.0'], ['Πώς δουλεύεις 2', 'story.how.1'], ['Πώς δουλεύεις 3', 'story.how.2'], ['Πώς δουλεύεις 4', 'story.how.3'], ['Πώς δουλεύεις 5', 'story.how.4'], ['Πώς δουλεύεις 6', 'story.how.5'],
+  ['Κείμενο αναφοράς: τίτλος', 'ref.title'], ['Κείμενο αναφοράς: κείμενο', 'ref.body'],
   ['Ήρωας: όνομα', 'hero.name'], ['Ήρωας: εικονίδιο', 'hero.icon'], ['Εισαγωγή: φούσκα ήρωα', 'hero.intro'],
   ['Βοηθός εισαγωγής: ετικέτα', 'story.noteKicker'], ['Βοηθός εισαγωγής: τίτλος', 'story.noteTitle'], ['Βοηθός εισαγωγής: κείμενο', 'story.noteText'],
 ];
@@ -154,12 +175,15 @@ const FIN_F = [
 const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
 function setP(o, p, v) { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k, i) => { const nk = ks[i + 1]; if (a[k] == null) a[k] = /^\d+$/.test(nk) ? [] : {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
 const H_ST = ['Α/Α', 'Είδος', 'Όνομα σταδίου', 'Σύντομη ετικέτα', 'Ομάδα θεωρίας', 'Τίτλος', 'Εντολή', 'Θεωρία', 'Θυμήσου', 'Μήνυμα επιτυχίας', 'Στήλες (διαλογή, χωρισμένες με |)', 'Επιπλέον κομμάτια (μετατροπή)', 'Φούσκα ήρωα', 'Τι μάθαμε', 'Φούσκα ήρωα μετά τη λύση',
-  'Πλαίσιο: ετικέτα', 'Πλαίσιο: κείμενο', 'Πόσες σωστές (επιλογή πολλών)', 'Σειρά: όχι το πρώτο', 'Σειρά: όχι το επόμενο', 'Σειρά: σωστό',
-  'Πινελιά: οδηγία', 'Πινελιά: παράγραφος με {{λέξη}}', 'Πινελιά: επιπλέον λέξεις'];
+  'Πλαίσιο: ετικέτα', 'Πλαίσιο: κείμενο', 'Πόσες σωστές (επιλογή πολλών)', 'Μήνυμα λάθους', 'Μήνυμα λάθους 2', 'Μήνυμα μετά από σωστό',
+  'Πινελιά: οδηγία', 'Πινελιά: παράγραφος με {{λέξη}}', 'Πινελιά: επιπλέον λέξεις', 'Εντοπισμός: εμφάνιση', 'Εντοπισμός: κουμπί «καμία»', 'Κείμενο αναφοράς (Ναι)'];
 const H_SO = ['Στάδιο', 'Πηγή', 'Κείμενο κάρτας', 'Σωστή στήλη', 'Εξήγηση'];
 const H_SL = ['Στάδιο', 'Ετικέτα αρχικής', 'Αρχική πρόταση', 'Ετικέτα μετατροπής', 'Μετατροπή με [ρόλος:απάντηση]'];
 const H_PK = ['Στάδιο', 'Επιλογή', 'Σωστή (Ναι/Όχι)', 'Σχόλιο αν επιλεγεί λάθος'];
 const H_OR = ['Στάδιο', 'Κρίκος (με τη σωστή σειρά)', 'Ετικέτα'];
+const H_CL = ['Στάδιο', 'Κείμενο (μία περίοδος ανά γραμμή)', 'Σωστές περίοδοι (αριθμοί)', 'Τονισμένη περίοδος', 'Ετικέτα μετά τη λύση', 'Μήνυμα σωστού', 'Μήνυμα λάθους'];
+const H_SP = ['Στάδιο', 'Παράγραφος (μία περίοδος ανά γραμμή)'];
+const H_PL = ['Στάδιο', 'Παράγραφος (με τη σωστή σειρά)', 'Λείπει (Ναι/Όχι)', 'Γιατί όχι πριν από αυτήν'];
 const H_MC = ['Στάδιο', 'Ερώτηση', 'Επιλογή Α', 'Επιλογή Β', 'Επιλογή Γ', 'Επιλογή Δ', 'Σωστή', 'Σχόλιο Α', 'Σχόλιο Β', 'Σχόλιο Γ', 'Σχόλιο Δ'];
 const GUIDE = [
   ['Πρότυπο «Σενάριο σε στάδια» · ΛΕΒΙΑΘΑΝ'],
@@ -177,6 +201,11 @@ const GUIDE = [
   ['', 'Μετατροπή: ένα κενό με πολλές σωστές απαντήσεις γράφεται με « / », π.χ. [είδος 1:έντυπα / ραδιοτηλεοπτικά / διαδικτυακά].'],
   ['Επιλογή πολλών', 'Μία γραμμή ανά επιλογή. «Σωστή» = Ναι ή Όχι· σχόλιο για τις λάθος. Στο «Στάδια»: «Πλαίσιο» (π.χ. η θέση που υποστηρίζεται) και «Πόσες σωστές» (κενό = όσες είναι σωστές).'],
   ['Σειρά', 'Μία γραμμή ανά κρίκο, με τη σωστή σειρά· προαιρετική ετικέτα (π.χ. αίτιο, αποτέλεσμα). Ο μαθητής τους βλέπει ανακατεμένους. Στο «Στάδια»: «Πλαίσιο» και μηνύματα.'],
+  ['Εντοπισμός', 'Μία γραμμή ανά παράγραφο· μέσα στο κελί μία περίοδος ανά γραμμή (Alt+Enter). «Σωστές περίοδοι» = οι αριθμοί τους (π.χ. 1 ή 2, 5). «Τονισμένη»: περίοδος που φαίνεται ήδη σημειωμένη. «Μήνυμα σωστού»: γενικό ή ανά περίοδο «5: εξήγηση».'],
+  ['', 'Στο «Στάδια»: «Εντοπισμός: εμφάνιση» = Υπογράμμιση ή Σβήσιμο· «κουμπί «καμία»» π.χ. Χωρίς κατακλείδα (σωστό όταν η παράγραφος δεν έχει σωστή περίοδο).'],
+  ['Χωρισμός', 'Μία γραμμή ανά παράγραφο, με τη σωστή σειρά· μέσα στο κελί μία περίοδος ανά γραμμή. Ο μαθητής βλέπει όλο το κείμενο ενιαίο και πατά τα σημεία όπου αλλάζει παράγραφος.'],
+  ['Θέση', 'Οι παράγραφοι με τη σωστή σειρά· σε μία «Λείπει» = Ναι. «Γιατί όχι πριν από αυτήν»: το μήνυμα αν ο μαθητής τη βάλει ακριβώς πριν από αυτή την παράγραφο. Για το τέλος: «Μήνυμα λάθους 2» στο «Στάδια».'],
+  ['Κείμενο αναφοράς', 'Στις «Ρυθμίσεις» (τίτλος και κείμενο)· στο «Στάδια», «Κείμενο αναφοράς (Ναι)» = εμφανίζεται «📰 Ξαναδιάβασε» σε αυτό το στάδιο.'],
   ['Τελευταία πινελιά', 'Προαιρετικό σε κάθε στάδιο (φύλλο «Στάδια»): μετά τη λύση ο μαθητής συμπληρώνει λέξεις σε έτοιμη παράγραφο. Τα κενά: {{λέξη}} ή {{λέξη|εναλλακτική}}. «Επιπλέον λέξεις»: μία ανά γραμμή, λέξη = γιατί όχι.'],
   ['Εφημερίδα', 'Η τελική σελίδα: δύο κείμενα δίπλα δίπλα, απόφθεγμα, συμπεράσματα. Όσα μείνουν κενά δεν εμφανίζονται.'],
   [''],
@@ -195,14 +224,17 @@ export async function exportStoryXlsx(d0, fileName) {
   add('Ρυθμίσεις', [['Πεδίο', 'Τιμή'], ...SET_F.map(([l, p]) => [l, cell(getP(d, p))])], [36, 100]);
   add('Στάδια', [H_ST, ...d.decks.map((dk, i) => [i + 1, storyTypeOf(dk.type).xl, dk.label, dk.sh, dk.group, dk.title, dk.task, dk.def, dk.kw, dk.ok,
     dk.type === 'sort' ? (dk.cols || []).filter((c) => tr(c)).join(' | ') : '', dk.type === 'slots' ? dk.extras : '', dk.bot || '', dk.learn || '', dk.now || '',
-    dk.thlbl || '', dk.thesis || '', dk.type === 'pick' ? cell(dk.need) : '', dk.m0 || '', dk.m1 || '', dk.m2 || '', dk.parTask || '', dk.par || '', dk.parx || ''])], [6, 11, 26, 14, 26, 30, 60, 60, 50, 50, 40, 50, 60, 70, 60, 20, 50, 12, 40, 40, 30, 50, 80, 50]);
+    dk.thlbl || '', dk.thesis || '', dk.type === 'pick' ? cell(dk.need) : '', dk.m0 || '', dk.m1 || '', dk.m2 || '', dk.parTask || '', dk.par || '', dk.parx || '', dk.type === 'click' ? (dk.look === 'cut' ? 'Σβήσιμο' : 'Υπογράμμιση') : '', dk.noneLbl || '', dk.ref ? 'Ναι' : ''])], [6, 11, 26, 14, 26, 30, 60, 60, 50, 50, 40, 50, 60, 70, 60, 20, 50, 12, 40, 40, 30, 50, 80, 50, 14, 20, 12]);
   add('Χάρτης', [['Στάδια (π.χ. 1–3)', 'Τίτλος', 'Κείμενο'], ...(d.story.plan || []).map((p) => [p.n, p.title, p.text])], [16, 30, 70]);
-  const so = [H_SO], sl = [H_SL], mc = [H_MC], pk = [H_PK], or = [H_OR];
+  const so = [H_SO], sl = [H_SL], mc = [H_MC], pk = [H_PK], or = [H_OR], cl = [H_CL], sp = [H_SP], pl = [H_PL];
   d.decks.forEach((dk, i) => dk.ps.forEach((x) => {
     if (dk.type === 'sort') so.push([i + 1, x.src, x.t, tr((dk.cols || [])[+x.c || 0]) || (+x.c || 0) + 1, x.e]);
     else if (dk.type === 'slots') sl.push([i + 1, x.fl, x.ft, x.tl, x.tt]);
     else if (dk.type === 'pick') pk.push([i + 1, x.t, x.ok ? 'Ναι' : 'Όχι', x.e]);
     else if (dk.type === 'order') or.push([i + 1, x.t, x.tag]);
+    else if (dk.type === 'click') cl.push([i + 1, x.t, x.k, x.hl, x.lab, x.e, x.w]);
+    else if (dk.type === 'split') sp.push([i + 1, x.t]);
+    else if (dk.type === 'place') pl.push([i + 1, x.t, x.ok ? 'Ναι' : 'Όχι', x.e]);
     else mc.push([i + 1, x.q, ...[0, 1, 2, 3].map((k) => cell((x.o || [])[k])), LETTERS[+x.a || 0], ...[0, 1, 2, 3].map((k) => cell((x.e || [])[k]))]);
   }));
   add('Διαλογή', so, [8, 30, 70, 26, 70]);
@@ -210,6 +242,9 @@ export async function exportStoryXlsx(d0, fileName) {
   add('Πολλαπλή', mc, [8, 60, 40, 40, 40, 40, 8, 50, 50, 50, 50]);
   add('Επιλογή πολλών', pk, [8, 70, 14, 70]);
   add('Σειρά', or, [8, 70, 20]);
+  add('Εντοπισμός', cl, [8, 90, 14, 12, 20, 60, 60]);
+  add('Χωρισμός', sp, [8, 100]);
+  add('Θέση', pl, [8, 90, 12, 70]);
   add('Εφημερίδα', [['Πεδίο', 'Τιμή'], ...FIN_F.map(([l, p]) => [l, cell(getP(d, p))])], [36, 110]);
   add('Πριν-Τώρα', [['Ετικέτα', 'Φράση / περίσταση', 'Πριν', 'Τώρα'], ...(d.final.fix || []).map((f) => [f.tag, f.q, f.bef, f.aft])], [16, 40, 40, 40]);
   const name = (s(fileName || d.title || 'senario').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'senario') + '.xlsx';
@@ -240,7 +275,7 @@ export async function importStoryXlsx(file, credits) {
   const byNo = new Map();
   stg.slice(1).forEach((r, ri) => {
     if (!r.some((v) => tr(v))) return;
-    const t = nk(g(r, 'Είδος', 1)); const type = t.startsWith('μετατ') ? 'slots' : t.startsWith('πολλ') ? 'mcq' : t.startsWith('διαλ') ? 'sort' : t.startsWith('επιλογ') ? 'pick' : (t.startsWith('σειρ') || t.startsWith('αλυσ')) ? 'order' : '';
+    const t = nk(g(r, 'Είδος', 1)); const type = t.startsWith('μετατ') ? 'slots' : t.startsWith('πολλ') ? 'mcq' : t.startsWith('διαλ') ? 'sort' : t.startsWith('επιλογ') ? 'pick' : (t.startsWith('σειρ') || t.startsWith('αλυσ')) ? 'order' : t.startsWith('εντοπ') ? 'click' : t.startsWith('χωρισ') ? 'split' : t.startsWith('θεσ') ? 'place' : '';
     if (!type) { warnings.push(`Στάδια, γραμμή ${ri + 2}: άγνωστο είδος «${g(r, 'Είδος', 1)}» — ορίστηκε «Διαλογή».`); }
     const dk = newStoryDeck(d.decks.length + 1, type || 'sort'); dk.ps = [];
     Object.assign(dk, { label: g(r, 'Όνομα σταδίου', 2), sh: g(r, 'Σύντομη ετικέτα', 3), group: g(r, 'Ομάδα θεωρίας', 4), title: g(r, 'Τίτλος', 5), task: g(r, 'Εντολή', 6), def: g(r, 'Θεωρία', 7), kw: g(r, 'Θυμήσου', 8), ok: g(r, 'Μήνυμα επιτυχίας', 9) });
@@ -249,12 +284,13 @@ export async function importStoryXlsx(file, credits) {
     { const H = (stg[0] || []).map(nk), bi = H.indexOf(nk('Φούσκα ήρωα')), ni = H.indexOf(nk('Φούσκα ήρωα μετά τη λύση')), li = H.indexOf(nk('Τι μάθαμε'));
       if (bi >= 0) dk.bot = s(r[bi]); if (ni >= 0) dk.now = s(r[ni]); if (li >= 0) dk.learn = s(r[li]);
       const opt = (name, key) => { const i = H.indexOf(nk(name)); if (i >= 0) dk[key] = s(r[i]); };
-      opt('Πλαίσιο: ετικέτα', 'thlbl'); opt('Πλαίσιο: κείμενο', 'thesis'); opt('Πόσες σωστές (επιλογή πολλών)', 'need'); opt('Σειρά: όχι το πρώτο', 'm0'); opt('Σειρά: όχι το επόμενο', 'm1'); opt('Σειρά: σωστό', 'm2');
+      opt('Πλαίσιο: ετικέτα', 'thlbl'); opt('Πλαίσιο: κείμενο', 'thesis'); opt('Πόσες σωστές (επιλογή πολλών)', 'need'); opt('Σειρά: όχι το πρώτο', 'm0'); opt('Σειρά: όχι το επόμενο', 'm1'); opt('Σειρά: σωστό', 'm2'); opt('Μήνυμα λάθους', 'm0'); opt('Μήνυμα λάθους 2', 'm1'); opt('Μήνυμα μετά από σωστό', 'm2');
+      opt('Εντοπισμός: κουμπί «καμία»', 'noneLbl'); { const i = H.indexOf(nk('Εντοπισμός: εμφάνιση')); if (i >= 0) dk.look = /^σβ/i.test(nk(r[i])) ? 'cut' : ''; } { const i = H.indexOf(nk('Κείμενο αναφοράς (Ναι)')); if (i >= 0) dk.ref = /^(ναι|ν|1|x|✓|true|yes)/i.test(tr(r[i])); }
       opt('Πινελιά: οδηγία', 'parTask'); opt('Πινελιά: παράγραφος με {{λέξη}}', 'par'); opt('Πινελιά: επιπλέον λέξεις', 'parx'); }
     byNo.set(tr(g(r, 'Α/Α', 0)) || String(d.decks.length + 1), dk); d.decks.push(dk);
   });
   const target = (no, kind, line) => { const dk = byNo.get(tr(no)) || (/^\d+$/.test(tr(no)) ? d.decks[+tr(no) - 1] : null); if (!dk) { warnings.push(`${kind}, γραμμή ${line}: δεν υπάρχει στάδιο «${no}».`); return null; }
-    const want = kind === 'Διαλογή' ? 'sort' : kind === 'Μετατροπή' ? 'slots' : kind === 'Επιλογή πολλών' ? 'pick' : kind === 'Σειρά' ? 'order' : 'mcq';
+    const want = kind === 'Διαλογή' ? 'sort' : kind === 'Μετατροπή' ? 'slots' : kind === 'Επιλογή πολλών' ? 'pick' : kind === 'Σειρά' ? 'order' : kind === 'Εντοπισμός' ? 'click' : kind === 'Χωρισμός' ? 'split' : kind === 'Θέση' ? 'place' : 'mcq';
     if (dk.type !== want) { warnings.push(`${kind}, γραμμή ${line}: το στάδιο ${no} είναι «${storyTypeOf(dk.type).xl}» — η γραμμή παραλείφθηκε.`); return null; } return dk; };
   const so = sheet('Διαλογή'); if (so) { const c = hdr(so); so.slice(1).forEach((r, ri) => { if (!r.some((v) => tr(v))) return; const gv = (n, fb) => s(c(n) >= 0 ? r[c(n)] : r[fb]); const dk = target(gv('Στάδιο', 0), 'Διαλογή', ri + 2); if (!dk) return;
     const col = tr(gv('Σωστή στήλη', 3)); let ci2 = dk.cols.findIndex((x) => nk(x) === nk(col)); if (ci2 < 0 && /^\d+$/.test(col)) ci2 = +col - 1;
@@ -272,6 +308,12 @@ export async function importStoryXlsx(file, credits) {
     dk.ps.push({ t: gv('Επιλογή', 1), ok: /^(ναι|ν|σωστ|1|x|✓|true|yes)/i.test(tr(gv('Σωστή (Ναι/Όχι)', 2))), e: gv('Σχόλιο αν επιλεγεί λάθος', 3) }); }); }
   const or = sheet('Σειρά'); if (or) { const c = hdr(or); or.slice(1).forEach((r, ri) => { if (!r.some((v) => tr(v))) return; const gv = (n, fb) => s(c(n) >= 0 ? r[c(n)] : r[fb]); const dk = target(gv('Στάδιο', 0), 'Σειρά', ri + 2); if (!dk) return;
     dk.ps.push({ t: gv('Κρίκος (με τη σωστή σειρά)', 1), tag: gv('Ετικέτα', 2) }); }); }
+  const cl = sheet('Εντοπισμός'); if (cl) { const c = hdr(cl); cl.slice(1).forEach((r, ri) => { if (!r.some((v) => tr(v))) return; const gv = (n, fb) => s(c(n) >= 0 ? r[c(n)] : r[fb]); const dk = target(gv('Στάδιο', 0), 'Εντοπισμός', ri + 2); if (!dk) return;
+    dk.ps.push({ t: gv('Κείμενο (μία περίοδος ανά γραμμή)', 1), k: gv('Σωστές περίοδοι (αριθμοί)', 2), hl: gv('Τονισμένη περίοδος', 3), lab: gv('Ετικέτα μετά τη λύση', 4), e: gv('Μήνυμα σωστού', 5), w: gv('Μήνυμα λάθους', 6) }); }); }
+  const spx = sheet('Χωρισμός'); if (spx) { const c = hdr(spx); spx.slice(1).forEach((r, ri) => { if (!r.some((v) => tr(v))) return; const gv = (n, fb) => s(c(n) >= 0 ? r[c(n)] : r[fb]); const dk = target(gv('Στάδιο', 0), 'Χωρισμός', ri + 2); if (!dk) return;
+    dk.ps.push({ t: gv('Παράγραφος (μία περίοδος ανά γραμμή)', 1) }); }); }
+  const pl = sheet('Θέση'); if (pl) { const c = hdr(pl); pl.slice(1).forEach((r, ri) => { if (!r.some((v) => tr(v))) return; const gv = (n, fb) => s(c(n) >= 0 ? r[c(n)] : r[fb]); const dk = target(gv('Στάδιο', 0), 'Θέση', ri + 2); if (!dk) return;
+    dk.ps.push({ t: gv('Παράγραφος (με τη σωστή σειρά)', 1), ok: /^(ναι|ν|1|x|✓|true|yes)/i.test(tr(gv('Λείπει (Ναι/Όχι)', 2))), e: gv('Γιατί όχι πριν από αυτήν', 3) }); }); }
   d.decks.forEach((dk, i) => { if (dk.type === 'pick' && tr(dk.need) && !/^\d+$/.test(tr(dk.need))) { warnings.push(`Στάδιο ${i + 1}: «Πόσες σωστές» πρέπει να είναι αριθμός — αγνοήθηκε.`); dk.need = ''; } });
   d.decks.forEach((dk, i) => { if (!dk.ps.length) { warnings.push(`Το στάδιο ${i + 1} («${dk.label}») δεν έχει στοιχεία.`); dk.ps = [newStoryItem(dk.type)]; } });
   if (!d.decks.length) { warnings.push('Δεν βρέθηκαν στάδια.'); d.decks = [newStoryDeck(1)]; }
@@ -347,6 +389,10 @@ export function StoryIntroForm({ data, upd, ui }) {
       <Field label="«Πώς δουλεύεις» — μία οδηγία ανά γραμμή (προαιρετικό)" hint="Αν μείνει κενό, μπαίνουν τρεις γενικές οδηγίες.">
         <TA ui={ui} rows={3} value={(st.how || []).join('\n')} onChange={(v) => upd((n) => { n.story.how = v.split('\n'); })} />
       </Field>
+      <div style={S.miniTitle}>Κείμενο αναφοράς (προαιρετικό)</div>
+      <div style={{ fontSize: 12.5, color: C.muted, marginTop: -8 }}>Ένα κείμενο (π.χ. το άρθρο) που ο μαθητής μπορεί να ξαναδιαβάσει: σε όποιο στάδιο το επιλέξετε, εμφανίζεται «📰 Ξαναδιάβασε».</div>
+      <IN ui={ui} value={data.ref.title} onChange={(v) => upd((n) => { n.ref = { ...n.ref, title: v }; })} placeholder="τίτλος (π.χ. Ο φίλος μου, ο influencer)" />
+      <TA ui={ui} rows={4} serif value={data.ref.body} onChange={(v) => upd((n) => { n.ref = { ...n.ref, body: v }; })} placeholder="κείμενο· κενή γραμμή = νέα παράγραφος" />
       <div style={S.miniTitle}>Ήρωας με φούσκα (προαιρετικό)</div>
       <div style={{ fontSize: 12.5, color: C.muted, marginTop: -8 }}>Ένα πρόσωπο που «μιλάει» σε συννεφάκι στην εισαγωγή και, αν γράψετε, σε κάθε στάδιο (φόρμα σταδίου: «Φούσκα ήρωα»).</div>
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 10 }}>
@@ -487,11 +533,25 @@ export function StageForm({ data, deck, index, upd, onDelete, onOpenQs, count, u
       {deck.type === 'pick' && (
         <Field label="Πόσες να διαλέξει ο μαθητής" hint={`Κενό = όσες είναι σωστές (τώρα ${(deck.ps || []).filter((x) => x.ok && tr(x.t)).length}).`}><IN ui={ui} style={{ width: 90 }} value={deck.need} onChange={set('need')} placeholder="π.χ. 3" /></Field>
       )}
+      {deck.type === 'click' && <>
+        <Field label="Πώς σημειώνεται η σωστή περίοδος">
+          <div style={{ display: 'flex', gap: 6 }}>{[['', '▁ Υπογράμμιση'], ['cut', '~~ Σβήσιμο (π.χ. άσχετες περίοδοι)']].map(([v, l]) => <button key={l} onClick={() => set('look')(v)} style={{ ...S.btnGhost, fontSize: 13, ...((deck.look || '') === v ? { background: C.purple, color: '#fff', borderColor: C.purple } : {}) }}>{l}</button>)}</div>
+        </Field>
+        <Field label="Κουμπί «καμία» σε κάθε παράγραφο (προαιρετικό)" hint="Π.χ. «Χωρίς κατακλείδα». Είναι η σωστή απάντηση στις παραγράφους χωρίς σωστή περίοδο."><IN ui={ui} value={deck.noneLbl} onChange={set('noneLbl')} placeholder="Χωρίς κατακλείδα" /></Field>
+        <Field label="Μήνυμα όταν πατήσει λάθος περίοδο (προαιρετικό)"><TA ui={ui} rows={2} value={deck.m0} onChange={set('m0')} placeholder="Όχι αυτή. Ξαναδιάβασε την εντολή και δοκίμασε άλλη περίοδο." /></Field>
+        {tr(deck.noneLbl) && <Field label="Μήνυμα όταν πατήσει λάθος το κουμπί «καμία»"><IN ui={ui} value={deck.m1} onChange={set('m1')} placeholder="Εδώ υπάρχει περίοδος που ψάχνεις." /></Field>}
+        <Field label="Μήνυμα μετά από κάθε σωστό (προαιρετικό)"><IN ui={ui} value={deck.m2} onChange={set('m2')} placeholder="Συνέχισε." /></Field>
+      </>}
+      {deck.type === 'place' && <>
+        <Field label="Ετικέτα της παραγράφου που λείπει"><IN ui={ui} value={deck.thlbl} onChange={set('thlbl')} placeholder="Να προστεθεί η παράγραφος" /></Field>
+        <Field label="Μήνυμα αν τη βάλει στο τέλος (προαιρετικό)"><IN ui={ui} value={deck.m1} onChange={set('m1')} placeholder="Μετά το «Συμπερασματικά» το κείμενο έχει ήδη κλείσει." /></Field>
+      </>}
       {deck.type === 'order' && <>
         <Field label="Μήνυμα αν πατήσει λάθος πρώτο (προαιρετικό)"><IN ui={ui} value={deck.m0} onChange={set('m0')} placeholder="Αυτό δεν είναι το πρώτο. Ποιο ξεκινά την αλυσίδα;" /></Field>
         <Field label="Μήνυμα αν πατήσει λάθος επόμενο (προαιρετικό)"><IN ui={ui} value={deck.m1} onChange={set('m1')} placeholder="Δεν έρχεται αμέσως μετά. Ποιο ακολουθεί άμεσα;" /></Field>
         <Field label="Μήνυμα μετά από κάθε σωστό (προαιρετικό)"><IN ui={ui} value={deck.m2} onChange={set('m2')} placeholder="Σωστά! Ποιο ακολουθεί;" /></Field>
       </>}
+      {tr((data.ref || {}).body) && <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><input type="checkbox" checked={!!deck.ref} onChange={(e) => set('ref')(e.target.checked)} /> Δείξε το «📰 Ξαναδιάβασε» με το κείμενο αναφοράς σε αυτό το στάδιο</label>}
       <div style={S.miniTitle}>Θεωρία (ο βοηθός)</div>
       <Field label="Βασική έννοια" hint={FMT_HINT}><TA ui={ui} rows={3} value={deck.def} onChange={set('def')} /></Field>
       <Field label="Θυμήσου (προαιρετικό)"><TA ui={ui} rows={2} value={deck.kw} onChange={set('kw')} /></Field>
@@ -508,7 +568,7 @@ export function StageForm({ data, deck, index, upd, onDelete, onOpenQs, count, u
       </>}
       <Probs ui={ui} list={problemsOfStoryDeck(deck)} />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
-        <button style={S.btnPrimary} onClick={onOpenQs}>{deck.type === 'sort' ? `Στις κάρτες (${count}) →` : deck.type === 'slots' ? `Στις προτάσεις (${count}) →` : deck.type === 'pick' ? `Στις επιλογές (${count}) →` : deck.type === 'order' ? `Στους κρίκους (${count}) →` : `Στις ερωτήσεις (${count}) →`}</button>
+        <button style={S.btnPrimary} onClick={onOpenQs}>{deck.type === 'sort' ? `Στις κάρτες (${count}) →` : deck.type === 'slots' ? `Στις προτάσεις (${count}) →` : deck.type === 'pick' ? `Στις επιλογές (${count}) →` : deck.type === 'order' ? `Στους κρίκους (${count}) →` : deck.type === 'click' || deck.type === 'split' || deck.type === 'place' ? `Στις παραγράφους (${count}) →` : `Στις ερωτήσεις (${count}) →`}</button>
         <div style={{ flex: 1 }} />
         <button style={{ ...S.btnGhost, color: C.bad, borderColor: 'rgba(196,74,61,.35)' }} onClick={onDelete}>Διαγραφή σταδίου</button>
       </div>
@@ -518,7 +578,7 @@ export function StageForm({ data, deck, index, upd, onDelete, onOpenQs, count, u
 
 export function StoryItemForm({ deck, x, index, total, setP, onUp, onDown, onDup, onDel, onPrev, onNext, ui }) {
   const { Field, FormTitle, IconBtn, S, C } = ui;
-  const type = deck.type; const word = type === 'sort' ? ['Κάρτα', 'Νέα κάρτα'] : type === 'slots' ? ['Πρόταση', 'Νέα πρόταση'] : type === 'pick' ? ['Επιλογή', 'Νέα επιλογή'] : type === 'order' ? ['Κρίκος', 'Νέος κρίκος'] : ['Ερώτηση', 'Νέα ερώτηση'];
+  const type = deck.type; const word = type === 'sort' ? ['Κάρτα', 'Νέα κάρτα'] : type === 'slots' ? ['Πρόταση', 'Νέα πρόταση'] : type === 'pick' ? ['Επιλογή', 'Νέα επιλογή'] : type === 'order' ? ['Κρίκος', 'Νέος κρίκος'] : (type === 'click' || type === 'split' || type === 'place') ? ['Παράγραφος', 'Νέα παράγραφος'] : ['Ερώτηση', 'Νέα ερώτηση'];
   const cols = (deck.cols || []);
   const probs = problemsOfStoryItem(x, deck);
   const slots = type === 'slots' ? slotsOf(x.tt) : [];
@@ -582,6 +642,29 @@ export function StoryItemForm({ deck, x, index, total, setP, onUp, onDown, onDup
           </div>
         </Field>
         {!x.ok && <Field label="Γιατί δεν ταιριάζει (σχόλιο όταν επιλεγεί)"><TA ui={ui} rows={2} value={x.e} onChange={(v) => setP({ e: v })} /></Field>}
+      </>}
+      {type === 'click' && (() => { const L = s(x.t).split(/\r?\n/).map((l) => l.trim()).filter(Boolean); const K = s(x.k).split(/[^0-9]+/).filter(Boolean).map(Number); const H = +s(x.hl).trim() || 0; return <>
+        <Field label="Κείμενο της παραγράφου — μία περίοδος ανά γραμμή" hint={FMT_HINT}><TA ui={ui} rows={5} serif value={x.t} onChange={(v) => setP({ t: v })} /></Field>
+        {L.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13.5 }}>{L.map((l, i) => <div key={i} style={{ display: 'flex', gap: 8, padding: '4px 8px', borderRadius: 6, background: K.includes(i + 1) ? 'rgba(45,142,78,.10)' : H === i + 1 ? 'rgba(123,94,167,.10)' : 'transparent' }}><b style={{ width: 22, color: C.purpleLight }}>{i + 1}</b><span style={{ flex: 1 }}>{plain(l)}</span>{K.includes(i + 1) && <b style={{ color: C.ok }}>✓</b>}</div>)}</div>}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+          <Field label="Σωστές περίοδοι" hint="Αριθμοί, π.χ. 1 ή 2, 5. Κενό = καμία."><IN ui={ui} value={x.k} onChange={(v) => setP({ k: v })} placeholder="π.χ. 1" /></Field>
+          <Field label="Τονισμένη (προαιρετική)" hint="Φαίνεται ήδη σημειωμένη, π.χ. η θεματική περίοδος."><IN ui={ui} value={x.hl} onChange={(v) => setP({ hl: v })} placeholder="" /></Field>
+          <Field label="Ετικέτα μετά τη λύση" hint="π.χ. τριμερής δομή"><IN ui={ui} value={x.lab} onChange={(v) => setP({ lab: v })} /></Field>
+        </div>
+        <Field label="Μήνυμα όταν βρεθεί (προαιρετικό)" hint="Γενικό, ή ανά περίοδο: «5: εξήγηση» σε χωριστή γραμμή."><TA ui={ui} rows={2} value={x.e} onChange={(v) => setP({ e: v })} /></Field>
+        <Field label="Μήνυμα λάθους σε αυτή την παράγραφο (προαιρετικό)"><TA ui={ui} rows={2} value={x.w} onChange={(v) => setP({ w: v })} /></Field>
+      </>; })()}
+      {type === 'split' && <>
+        <div style={{ fontSize: 12.5, color: C.muted }}>Κάθε «παράγραφος» εδώ είναι μία από τις σωστές παραγράφους, με τη σειρά τους. Ο μαθητής βλέπει όλο το κείμενο ενιαίο και πατά τα σημεία │ όπου αλλάζει παράγραφος.</div>
+        <Field label="Περίοδοι της παραγράφου — μία ανά γραμμή" hint={FMT_HINT}><TA ui={ui} rows={5} serif value={x.t} onChange={(v) => setP({ t: v })} /></Field>
+      </>}
+      {type === 'place' && <>
+        <div style={{ fontSize: 12.5, color: C.muted }}>Οι παράγραφοι γράφονται με τη <b>σωστή σειρά</b>. Μία σημειώνεται ως «αυτή που λείπει»· ο μαθητής τη βλέπει χωριστά και τη βάζει στη θέση της.</div>
+        <Field label="Κείμενο παραγράφου" hint={FMT_HINT}><TA ui={ui} rows={4} serif value={x.t} onChange={(v) => setP({ t: v })} /></Field>
+        <Field label="Είναι η παράγραφος που λείπει;">
+          <div style={{ display: 'flex', gap: 6 }}>{[[true, '★ Αυτή λείπει'], [false, 'Όχι']].map(([v, l]) => <button key={l} onClick={() => setP({ ok: v })} style={{ ...S.btnGhost, fontSize: 13, ...(!!x.ok === v ? { background: v ? C.ok : C.purple, color: '#fff', borderColor: v ? C.ok : C.purple } : {}) }}>{l}</button>)}</div>
+        </Field>
+        {!x.ok && <Field label="Μήνυμα αν ο μαθητής τη βάλει ακριβώς πριν από αυτή την παράγραφο"><TA ui={ui} rows={2} value={x.e} onChange={(v) => setP({ e: v })} /></Field>}
       </>}
       {type === 'order' && <>
         <div style={{ fontSize: 12.5, color: C.muted }}>Οι κρίκοι γράφονται με τη <b>σωστή σειρά</b> (αλλάζει με τα ↑ ↓). Ο μαθητής τους βλέπει ανακατεμένους.</div>
