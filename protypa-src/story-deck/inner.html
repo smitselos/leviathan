@@ -51,6 +51,8 @@ body{background:var(--desk);color:var(--ink);font-family:"Helvetica Neue",Arial,
 .slot.ok{border-color:var(--green);color:var(--green)}
 .slot.ko{border-color:var(--red);background:var(--red2)}
 .bank{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.twin.one{grid-template-columns:1fr!important}
+.twin.one .art2{border-right:0!important;padding-right:0!important}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:14px 0}
 .pgrid .art2 p{font-family:Georgia,serif;font-size:15px;line-height:1.6;margin:0 0 6px}
 @media(max-width:720px){.pgrid{grid-template-columns:1fr}}
@@ -698,7 +700,7 @@ function fin(){
   ${txt(FINAL.byL)||txt(FINAL.byR)?`<div class="byline"><span>${esc(FINAL.byL)}</span><span>${esc(FINAL.byR)}</span></div>`:''}
   ${txt(FINAL.lead)?`<p class="lead2">${md(FINAL.lead)}</p>`:''}
   ${fixes.length?`<div class="fixg">${fixes.map(f=>`<div class="fx">${txt(f.tag)?`<i>${esc(f.tag)}</i>`:''}${txt(f.q)?`<b>${md(f.q)}</b>`:''}<div class="bf">${txt(f.bef)?`<span class="bef">Πριν: ${md(f.bef)}</span>`:''}${txt(f.aft)?`<span class="aft">Τώρα: ${md(f.aft)}</span>`:''}</div></div>`).join('')}</div>`:''}
-  ${A||B?`<div class="twin">${A}${B}</div>`:''}
+  ${A||B?`<div class="twin${A&&B?'':' one'}">${A}${B}</div>`:''}
   ${ST.some(x=>x.par)?`<div class="pgrid">${ST.filter(x=>x.par).map(x=>`<div class="art2"><i>${x.m}</i><h5>${x.title}</h5>${parRender(x,(i,a)=>esc(a[0])).html}</div>`).join('')}</div>`:''}
   ${txt(FINAL.pull)?`<div class="pull">${md(FINAL.pull)}</div>`:''}
   ${checks.length?`<div class="checks">${checks.map(c=>`<div class="ck"><b>✓ ${esc(c.h)}${txt(c.t)?':':''}</b> ${md(c.t)}</div>`).join('')}</div>`:''}

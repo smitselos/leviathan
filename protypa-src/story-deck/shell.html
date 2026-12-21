@@ -459,6 +459,15 @@ var _ss=window.sSort; window.sSort=function(s){ if(isM()&&!solved[step]) mSort(s
 var _sm=window.sMcq; window.sMcq=function(s){ if(isM()&&!solved[step]) mMcq(s); else _sm(s); };
 })();
 
+
+/* ── Μέσα σε «Κέλυφος με πόρτες»: αναφορά ολοκλήρωσης και κουμπί «Συνέχεια» ── */
+(function(){
+var HUB=null;
+function hubBtn(){ if(!HUB||!HUB.next||step<N) return; var r=document.querySelector('.paper .row'); if(!r||r.querySelector('.hubgo')) return;
+  var b=document.createElement('button'); b.className='btn hubgo'; b.textContent=HUB.next; b.onclick=function(){ try{ parent.postMessage({lev:'next'},'*'); }catch(_){} }; r.appendChild(b); }
+addEventListener('message',function(e){ if(e.source!==parent||!e.data||e.data.lev!=='hub') return; HUB=e.data; hubBtn(); });
+var _fh=window.fin; window.fin=function(){ _fh(); if(window.LEV_PREVIEW) return; try{ parent.postMessage({lev:'done',score:firstTry.filter(function(v){return v===true;}).length,total:N},'*'); }catch(_){} hubBtn(); };
+})();
 `;
 const KEY='lev_story_prefs';
 let st={fs:100,sound:true,classroom:false};
@@ -482,6 +491,10 @@ function progress(m){ const el=$('stamps'); el.innerHTML='';
     b.disabled=!s.go; b.onclick=()=>send({lev:'go',i}); el.appendChild(b); });
   const l=document.createElement('span'); l.className='stage-lbl';
   const k=m.items.findIndex(s=>s.now); l.textContent=k<0?(m.intro?'Η υπόθεση':'Ολοκληρώθηκε'):`${k+1} / ${m.items.length}`; el.appendChild(l); }
+/* Κέλυφος με πόρτες: ολοκλήρωση προς τα πάνω, «Συνέχεια» προς τα κάτω */
+let hubMsg=null;
+addEventListener('message',e=>{ if(window.parent===window||e.source!==window.parent) return; const m=e.data; if(!m||m.lev!=='hub') return; hubMsg=m; send(m); });
+addEventListener('message',e=>{ if(e.source!==$('frame').contentWindow) return; const m=e.data; if(!m||(m.lev!=='done'&&m.lev!=='next')) return; if(window.parent!==window){ try{ window.parent.postMessage(m,'*'); }catch(_){} } });
 addEventListener('message',e=>{if(e.source!==$('frame').contentWindow)return;const m=e.data;if(!m||!m.lev)return;
   if(m.lev==='prog') progress(m);
   if(m.lev==='esc') closeMenu();
@@ -523,7 +536,7 @@ function appKey(){ const t=String(DATA.title||'')+'|'+(DATA.decks||[]).length; l
   const js='<script>window.__LEV_PREFS='+JSON.stringify(prefs())+';'+THEME_JS+THEME_JS_FIX+'<\/script>';
   html=html.replace('</head>',css+'</head>'); const k=html.lastIndexOf('</body>');
   $('frame').srcdoc=k>=0?html.slice(0,k)+js+html.slice(k):html+js;
-  $('frame').onload=()=>{ try{$('frame').contentWindow.focus();}catch(e){} };
+  $('frame').onload=()=>{ try{$('frame').contentWindow.focus();}catch(e){} if(hubMsg) send(hubMsg); if(window.parent!==window){ try{ window.parent.postMessage({lev:'ready'},'*'); }catch(_){} } };
 })();
 applyPrefs();
 </script>

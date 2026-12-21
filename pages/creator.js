@@ -17,6 +17,7 @@ import { useRouter } from 'next/router';
 import { useSession, signIn } from 'next-auth/react';
 import { newStory, newStoryDeck, newStoryItem, normalizeStory, isStoryData, storyItemLabel, storyTypeOf, problemsOfStoryItem, problemsOfStoryDeck,
   exportStoryXlsx, importStoryXlsx, StoryGeneralForm, StoryIntroForm, StoryFinalForm, StageForm, StoryItemForm, StoryXlsxBox } from '../components/storyDeck';
+import { newHub, newHubDoor, normalizeHub, isHubData, hubDoorLabel, problemsOfHubDoor, HubGeneralForm, DoorForm } from '../components/hubDeck';
 
 const TEMPLATES = [
   {
@@ -98,7 +99,15 @@ const TEMPLATES = [
     name: 'Σενάριο σε στάδια (τύπου «Πλάτανος»)',
     file: '/protypa/story-deck.html',
     desc: 'Μια ιστορία-αποστολή σε στάδια: εισαγωγή με υπόθεση και πρόσωπα, σε κάθε στάδιο εντολή, θεωρία στον βοηθό και άσκηση (διαλογή σε στήλες, μετατροπή με τράπεζα λέξεων ή πολλαπλή επιλογή με σχόλιο ανά επιλογή), στο τέλος σελίδα «εφημερίδας» με δύο κείμενα σε αντιπαραβολή. Για κινητό, υπολογιστή και διαδραστικό πίνακα. Άνοιγμα και εξαγωγή σε xlsx.',
-    types: ['Διαλογή σε στήλες', 'Μετατροπή με κενά', 'Πολλαπλή με σχόλια', 'Λειτουργία τάξης', 'xlsx'],
+    types: ['Διαλογή σε στήλες', 'Μετατροπή με κενά', 'Πολλαπλή με σχόλια', 'Επιλογή πολλών', 'Αλυσίδα', 'Εντοπισμός στο κείμενο', 'Χωρισμός σε παραγράφους', 'Θέση παραγράφου', 'xlsx'],
+  },
+  {
+    id: 'doors-hub',
+    kind: 'hub',
+    name: 'Κέλυφος με πόρτες',
+    file: '/protypa/doors-hub.html',
+    desc: 'Μια αρχική σελίδα με «πόρτες» που ενώνει έτοιμες εφαρμογές σας (π.χ. τρεις ρόλους ενός σεναρίου). Κάθε πόρτα ανοίγει όταν ολοκληρωθεί η προηγούμενη· στο τέλος κοινό δίπλωμα με τη βαθμολογία κάθε εφαρμογής.',
+    types: ['Πόρτες με σειρά', 'Ελεύθερη πρόσβαση για τον εκπαιδευτικό', 'Πρόοδος', 'Δίπλωμα'],
   },
 ];
 const tplOf = (id) => TEMPLATES.find((t) => t.id === id) || TEMPLATES[0];
@@ -108,7 +117,7 @@ const isSortData = (d) => d && d.template === 'sort-deck';
 const XL_T = ['quiz-xlsx-deck', 'quiz-xlsx-leviathan-deck'];
 const isXl = (id) => XL_T.includes(id);
 const QUIZ_LIKE = ['quiz-xlsx-deck', 'quiz-xlsx-leviathan-deck', 'quiz-paper-deck', 'quiz-archaia-deck', 'quiz-leviathan-deck'];
-const tplIdOfData = (d) => (isStoryData(d) ? 'story-deck' : isCwData(d) ? 'crossword-deck' : isParaData(d) ? 'paragraph-deck' : isSortData(d) ? 'sort-deck' : d && QUIZ_LIKE.includes(d.template) ? d.template : 'quiz-deck');
+const tplIdOfData = (d) => (isHubData(d) ? 'doors-hub' : isStoryData(d) ? 'story-deck' : isCwData(d) ? 'crossword-deck' : isParaData(d) ? 'paragraph-deck' : isSortData(d) ? 'sort-deck' : d && QUIZ_LIKE.includes(d.template) ? d.template : 'quiz-deck');
 
 const C = {
   purple: '#6B3FA0', purpleDark: '#4A2D6F', purpleLight: '#8B6BB5', navy: '#1B2A4A', cyan: '#4AAFC7',
@@ -239,7 +248,7 @@ function problemsOfSort(x) {
 // Χρονολογία δημιουργίας (για το «© ΛΕΒΙΑΘΑΝ 2026 · όνομα»): αποθηκευμένη ή από την παλιά υπογραφή
 const yearOf = (d) => Number(d.year) || Number((String(d.credits || '').match(/\b(19|20)\d{2}\b/) || [])[0]) || new Date().getFullYear();
 const normalizeData = (d) => ({ ...normalizeAny(d), year: yearOf(d) });
-const normalizeAny = (d) => (isStoryData(d) ? normalizeStory(d) : isCwData(d) ? normalizeCw(d) : isParaData(d) ? normalizePara(d) : isSortData(d) ? normalizeSort(d) : normalizeQuiz(d));
+const normalizeAny = (d) => (isHubData(d) ? normalizeHub(d) : isStoryData(d) ? normalizeStory(d) : isCwData(d) ? normalizeCw(d) : isParaData(d) ? normalizePara(d) : isSortData(d) ? normalizeSort(d) : normalizeQuiz(d));
 
 // Αντιστοίχιση: στον Δημιουργό κρατάμε ζεύγη (tgts[i] ↔ items[i]) → ans = ταυτοτική
 function normalizeQuiz(d) {
@@ -260,7 +269,7 @@ function normalizeQuiz(d) {
 }
 // Καθαρή μορφή για το αρχείο (χωρίς κενές επιλογές/παραπλανητικές)
 function cleanForExport(d) {
-  if (isStoryData(d)) return d;
+  if (isStoryData(d) || isHubData(d)) return d;
   if (isCwData(d)) return { ...d, decks: d.decks.map((dk) => ({ ...dk, words: dk.words.map((x) => ({ w: String(x.w).trim(), c: String(x.c).trim() })).filter((x) => x.w || x.c) })) };
   if (isParaData(d)) return { ...d, decks: d.decks.map((dk) => ({ ...dk, ps: dk.ps.map((x) => ({ ...x, lines: paraLines(x) })) })) };
   if (isSortData(d)) return { ...d, decks: d.decks.map((dk) => ({ ...dk, ps: dk.ps.map((x) => ({ ...x, cats: sortCats(x) })) })) };
@@ -938,6 +947,7 @@ export default function Creator() {
   const isPara = tpl.kind === 'para';
   const isSort = tpl.kind === 'sort';
   const isStory = tpl.kind === 'story'; // «Σενάριο σε στάδια»: ενότητα = στάδιο, decks[].ps = κάρτες / προτάσεις / ερωτήσεις
+  const isHub = tpl.kind === 'hub'; // «Κέλυφος με πόρτες»: ενότητα = πόρτα, χωρίς ασκήσεις
   const isPS = isPara || isSort || isStory; // ασκήσεις στο decks[].ps
   const curDeck = data?.decks?.[sel?.d || 0];
   const newPItem = isStory ? () => newStoryItem(curDeck?.type) : isSort ? newSortItem : newParaItem;
@@ -996,9 +1006,9 @@ export default function Creator() {
     const n = session?.user?.name || '';
     return n;
   };
-  const startNew = (id) => { savedJson.current = null; setTplId(id); setCwInfo(null); setData(tplOf(id).kind === 'story' ? newStory(defaultCredits()) : tplOf(id).kind === 'cw' ? newCw(defaultCredits()) : tplOf(id).kind === 'para' ? newPara(defaultCredits()) : tplOf(id).kind === 'sort' ? newSort(defaultCredits()) : newQuiz(defaultCredits(), id)); setEditing(null); setSel({ d: 0, q: 0 }); setPanel('general'); setStep('edit'); };
+  const startNew = (id) => { savedJson.current = null; setTplId(id); setCwInfo(null); setData(tplOf(id).kind === 'hub' ? newHub(defaultCredits()) : tplOf(id).kind === 'story' ? newStory(defaultCredits()) : tplOf(id).kind === 'cw' ? newCw(defaultCredits()) : tplOf(id).kind === 'para' ? newPara(defaultCredits()) : tplOf(id).kind === 'sort' ? newSort(defaultCredits()) : newQuiz(defaultCredits(), id)); setEditing(null); setSel({ d: 0, q: 0 }); setPanel('general'); setStep('edit'); };
   // fromDrive: άνοιγμα αποθηκευμένης εφαρμογής → δεν είναι πρόχειρο μέχρι να γίνει αλλαγή
-  const openData = (d, ed, fromDrive) => { const nd = normalizeData(d); setTplId(tplIdOfData(d)); setCwInfo(null); savedJson.current = fromDrive ? JSON.stringify(nd) : null; setData(nd); setEditing(ed || null); setSel({ d: 0, q: 0 }); setPanel('question'); setStep('edit'); };
+  const openData = (d, ed, fromDrive) => { const nd = normalizeData(d); setTplId(tplIdOfData(d)); setCwInfo(null); savedJson.current = fromDrive ? JSON.stringify(nd) : null; setData(nd); setEditing(ed || null); setSel({ d: 0, q: 0 }); setPanel(isHubData(d) ? 'general' : 'question'); setStep('edit'); };
 
   const openDriveApp = async (f) => {
     if (!token) return;
@@ -1031,7 +1041,7 @@ export default function Creator() {
   // ── Ενημερώσεις δεδομένων ──
   const upd = (fn) => setData((prev) => { const n = JSON.parse(JSON.stringify(prev)); fn(n); return n; });
   const deck = data?.decks[sel.d];
-  const q = (isCw || isPS) ? null : deck?.qs[sel.q];
+  const q = (isCw || isPS || isHub) ? null : deck?.qs[sel.q];
   const pItem = isPS ? deck?.ps[sel.q] : null;
   const setQ = (patch) => upd((n) => { Object.assign(n.decks[sel.d].qs[sel.q], patch); });
 
@@ -1053,7 +1063,7 @@ export default function Creator() {
     setSel((s) => ({ ...s, q: Math.max(0, Math.min(s.q, deck.qs.length - 2)) }));
   };
   const addDeck = () => {
-    upd((n) => { n.decks.push(isStory ? newStoryDeck(n.decks.length + 1, n.decks[n.decks.length - 1]?.type || 'sort') : isCw ? newCwDeck(n.decks.length + 1) : isPara ? newParaDeck(n.decks.length + 1) : isSort ? newSortDeck(n.decks.length + 1) : newDeck(n.decks.length + 1)); });
+    upd((n) => { n.decks.push(isHub ? newHubDoor(n.decks.length + 1) : isStory ? newStoryDeck(n.decks.length + 1, n.decks[n.decks.length - 1]?.type || 'sort') : isCw ? newCwDeck(n.decks.length + 1) : isPara ? newParaDeck(n.decks.length + 1) : isSort ? newSortDeck(n.decks.length + 1) : newDeck(n.decks.length + 1)); });
     setSel({ d: data.decks.length, q: 0 }); setPanel('deck');
   };
   const delDeck = (i) => {
@@ -1074,7 +1084,8 @@ export default function Creator() {
   const allProblems = useMemo(() => {
     if (!data) return [];
     const out = [];
-    if (isStoryData(data)) data.decks.forEach((dk, di) => { problemsOfStoryDeck(dk).forEach((m) => out.push({ d: di, q: -1, m: 'Στάδιο: ' + m })); dk.ps.forEach((x, pi) => problemsOfStoryItem(x, dk).forEach((m) => out.push({ d: di, q: pi, m }))); });
+    if (isHubData(data)) data.decks.forEach((dk, di) => problemsOfHubDoor(dk).forEach((m) => out.push({ d: di, q: -1, m: 'Πόρτα: ' + m })));
+    else if (isStoryData(data)) data.decks.forEach((dk, di) => { problemsOfStoryDeck(dk).forEach((m) => out.push({ d: di, q: -1, m: 'Στάδιο: ' + m })); dk.ps.forEach((x, pi) => problemsOfStoryItem(x, dk).forEach((m) => out.push({ d: di, q: pi, m }))); });
     else if (isCwData(data)) data.decks.forEach((dk, di) => problemsOfCw(dk).forEach((m) => out.push({ d: di, q: -2, m })));
     else if (isParaData(data)) data.decks.forEach((dk, di) => dk.ps.forEach((x, pi) => problemsOfPara(x).forEach((m) => out.push({ d: di, q: pi, m }))));
     else if (isSortData(data)) data.decks.forEach((dk, di) => dk.ps.forEach((x, pi) => problemsOfSort(x).forEach((m) => out.push({ d: di, q: pi, m }))));
@@ -1082,7 +1093,7 @@ export default function Creator() {
     if (!String(data.title || '').trim()) out.unshift({ d: -1, q: -1, m: 'Λείπει ο τίτλος της εφαρμογής (Γενικά).' });
     return out;
   }, [data]);
-  const deckCount = (dk) => (isCw ? (dk.words || []).filter((x) => String(x.w).trim()).length : isPS ? (dk.ps || []).length : dk.qs.length);
+  const deckCount = (dk) => (isHub ? ((dk.appId || dk.url) ? '✓' : '') : isCw ? (dk.words || []).filter((x) => String(x.w).trim()).length : isPS ? (dk.ps || []).length : dk.qs.length);
   // Αναδιάταξη: παράγραφοι της ενότητας
   const setP = (patch) => upd((n) => { Object.assign(n.decks[sel.d].ps[sel.q], patch); });
   const addPara = () => { upd((n) => { n.decks[sel.d].ps.push(newPItem()); }); setSel((s) => ({ d: s.d, q: data.decks[s.d].ps.length })); setPanel('question'); };
@@ -1305,22 +1316,22 @@ export default function Creator() {
             <StoryXlsxBox ui={storyUi} compact busy={xlBusy} onExport={() => doStoryExport()} onImport={doStoryImport} />
           </>}
           <div style={S.card}>
-            <div style={S.miniTitle}>{isStory ? 'Στάδια' : 'Ενότητες (κάρτες αρχικής)'}</div>
+            <div style={S.miniTitle}>{isHub ? 'Πόρτες' : isStory ? 'Στάδια' : 'Ενότητες (κάρτες αρχικής)'}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {data.decks.map((dk, i) => (
                 <div key={i} style={{ display: 'flex', gap: 6 }}>
                   <button onClick={() => { setSel({ d: i, q: 0 }); setPanel('deck'); }}
                     style={{ ...S.navBtn, flex: 1, ...(sel.d === i ? S.navBtnOn : {}) }}>
-                    <b style={{ opacity: .5, marginRight: 6 }}>{String(i + 1).padStart(2, '0')}</b>{isStory && <span style={{ opacity: .7, marginRight: 4 }}>{storyTypeOf(dk.type).icon}</span>}{dk.label || 'Χωρίς όνομα'}
+                    <b style={{ opacity: .5, marginRight: 6 }}>{String(i + 1).padStart(2, '0')}</b>{isHub && <span style={{ marginRight: 4 }}>{dk.ic || '🚪'}</span>}{isStory && <span style={{ opacity: .7, marginRight: 4 }}>{storyTypeOf(dk.type).icon}</span>}{isHub ? hubDoorLabel(dk) : dk.label || 'Χωρίς όνομα'}
                     <span style={{ float: 'right', fontSize: 11, opacity: .7 }}>{deckCount(dk)}</span>
                   </button>
                 </div>
               ))}
-              <button style={{ ...S.btnGhost, fontSize: 13 }} onClick={addDeck}>{isStory ? '＋ Νέο στάδιο' : '＋ Νέα ενότητα'}</button>
+              <button style={{ ...S.btnGhost, fontSize: 13 }} onClick={addDeck}>{isHub ? '＋ Νέα πόρτα' : isStory ? '＋ Νέο στάδιο' : '＋ Νέα ενότητα'}</button>
             </div>
           </div>
 
-          {isPS ? (
+          {isHub ? null : isPS ? (
             <div style={S.card}>
               <div style={{ ...S.miniTitle, display: 'flex', justifyContent: 'space-between' }}>
                 <span>{isStory ? (deck.type === 'sort' ? 'Κάρτες' : deck.type === 'slots' ? 'Προτάσεις' : deck.type === 'pick' ? 'Επιλογές' : deck.type === 'order' ? 'Κρίκοι' : ['click', 'split', 'place'].includes(deck.type) ? 'Παράγραφοι' : 'Ερωτήσεις') : isSort ? 'Ασκήσεις' : 'Παράγραφοι'} · {deck.label || 'ενότητα'}</span><span>{deck.ps.length}</span>
@@ -1387,13 +1398,16 @@ export default function Creator() {
 
         {/* ── Κέντρο: φόρμα ── */}
         <div style={{ ...S.card, padding: narrow ? 16 : 22, minWidth: 0 }}>
-          {panel === 'general' && (isStory ? <StoryGeneralForm data={data} upd={upd} ui={storyUi} /> : <GeneralForm data={data} upd={upd} isCw={isCw} kind={tpl.kind} xl={isXl(tpl.id)} />)}
+          {panel === 'general' && isHub && <HubGeneralForm data={data} upd={upd} ui={storyUi} />}
+          {panel === 'general' && !isHub && (isStory ? <StoryGeneralForm data={data} upd={upd} ui={storyUi} /> : <GeneralForm data={data} upd={upd} isCw={isCw} kind={tpl.kind} xl={isXl(tpl.id)} />)}
           {panel === 'intro' && isStory && <StoryIntroForm data={data} upd={upd} ui={storyUi} />}
           {panel === 'final' && isStory && <StoryFinalForm data={data} upd={upd} ui={storyUi} />}
           {panel === 'theory' && <TheoryForm cards={data.theory || []} upd={upd} />}
           {panel === 'texts' && <TextFilesForm items={data.textFiles || []} typed={(data.texts || []).length} lib={drive?.lib || []} folders={drive?.folders || []} upd={upd} />}
           {panel === 'deck' && isStory && <StageForm key={sel.d} data={data} deck={deck} index={sel.d} upd={(fn) => upd((n) => fn(n.decks[sel.d]))} onDelete={() => delDeck(sel.d)} onOpenQs={() => setPanel('question')} count={deckCount(deck)} ui={storyUi} />}
-          {panel === 'deck' && !isStory && <DeckForm deck={deck} index={sel.d} upd={(fn) => upd((n) => fn(n.decks[sel.d]))} onDelete={() => delDeck(sel.d)} onOpenQs={() => setPanel('question')} isCw={isCw} kind={tpl.kind} count={deckCount(deck)} />}
+          {panel === 'deck' && isHub && deck && <DoorForm key={sel.d} deck={deck} index={sel.d} total={data.decks.length} apps={(drive?.apps || []).filter((a) => !editing || a.id !== editing.id)} upd={(fn) => upd((n) => fn(n.decks[sel.d]))} onDelete={() => delDeck(sel.d)}
+            onMove={(dir) => { const j = sel.d + dir; if (j < 0 || j >= data.decks.length) return; upd((n) => { const t = n.decks[sel.d]; n.decks[sel.d] = n.decks[j]; n.decks[j] = t; }); setSel({ d: j, q: 0 }); }} ui={storyUi} />}
+          {panel === 'deck' && !isStory && !isHub && <DeckForm deck={deck} index={sel.d} upd={(fn) => upd((n) => fn(n.decks[sel.d]))} onDelete={() => delDeck(sel.d)} onOpenQs={() => setPanel('question')} isCw={isCw} kind={tpl.kind} count={deckCount(deck)} />}
           {panel === 'question' && isStory && pItem && (
             <StoryItemForm key={sel.d + ':' + sel.q} deck={deck} x={pItem} index={sel.q} total={deck.ps.length} setP={setP} ui={storyUi}
               onUp={() => movePara(sel.q, -1)} onDown={() => movePara(sel.q, 1)} onDup={() => dupPara(sel.q)} onDel={() => delPara(sel.q)}
@@ -2366,6 +2380,21 @@ function TemplateThumb({ kind, look }) {
             </div>
           ))}
         </div>
+      </div>
+    );
+  }
+  if (kind === 'hub') {
+    return (
+      <div style={{ height: 150, background: '#ede6d8', position: 'relative', overflow: 'hidden', borderBottom: `1px solid ${C.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+        {[['🖍️', 1], ['✍️', 0], ['📖', -1]].map(([ic, st], i) => (
+          <div key={i} style={{ width: 70, height: 96, background: '#fffdf8', borderRadius: 3, boxShadow: '0 4px 12px rgba(60,40,10,.15)', padding: 8, position: 'relative', opacity: st < 0 ? .6 : 1 }}>
+            <div style={{ position: 'absolute', top: 6, right: 6, width: 18, height: 18, borderRadius: '50%', border: `2px ${st > 0 ? 'solid #2E7D4F' : 'dashed #b9ae98'}`, background: st > 0 ? '#DDF0E4' : 'transparent', fontSize: 10, color: '#2E7D4F', display: 'grid', placeItems: 'center' }}>{st > 0 ? '✓' : st < 0 ? '🔒' : ''}</div>
+            <div style={{ fontSize: 22, marginTop: 14 }}>{ic}</div>
+            <div style={{ height: 4, width: 44, background: '#22201c', opacity: .5, borderRadius: 2, marginTop: 8 }} />
+            <div style={{ height: 3, width: 50, background: '#7b7466', opacity: .35, borderRadius: 2, marginTop: 6 }} />
+            <div style={{ height: 10, width: 50, background: st < 0 ? '#cfc6b4' : '#C0392B', borderRadius: 3, marginTop: 10 }} />
+          </div>
+        ))}
       </div>
     );
   }
