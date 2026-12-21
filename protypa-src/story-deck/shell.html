@@ -468,6 +468,17 @@ function hubBtn(){ if(!HUB||!HUB.next||step<N) return; var r=document.querySelec
 addEventListener('message',function(e){ if(e.source!==parent||!e.data||e.data.lev!=='hub') return; HUB=e.data; hubBtn(); });
 var _fh=window.fin; window.fin=function(){ _fh(); if(window.LEV_PREVIEW) return; try{ parent.postMessage({lev:'done',score:firstTry.filter(function(v){return v===true;}).length,total:N},'*'); }catch(_){} hubBtn(); };
 })();
+
+/* ── Εκτύπωση στο κινητό: οι περιηγητές κινητών δεν τυπώνουν από πλαίσιο (iframe)·
+   στέλνουμε τη σελίδα στην εξωτερική σελίδα, που την τυπώνει με ένα πάτημα ── */
+(function(){
+var nat=window.print.bind(window);
+var mob=function(){ return (window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<=820; };
+window.print=function(){ if(window.parent===window||!mob()) return nat();
+  var css=[].map.call(document.querySelectorAll('style'),function(x){ return x.textContent; }).join('\n');
+  var nb=document.body.classList.contains('print-nb'); var el=nb?document.getElementById('nbcard'):document.getElementById('main');
+  try{ parent.postMessage({lev:'printdoc',css:css,html:el?el.outerHTML:document.body.innerHTML,cls:document.body.className.replace(/\bprint-nb\b/,''),nb:nb,title:document.title},'*'); }catch(_){ nat(); } };
+})();
 `;
 const KEY='lev_story_prefs';
 let st={fs:100,sound:true,classroom:false};
@@ -494,6 +505,27 @@ function progress(m){ const el=$('stamps'); el.innerHTML='';
 /* Κέλυφος με πόρτες: ολοκλήρωση προς τα πάνω, «Συνέχεια» προς τα κάτω */
 let hubMsg=null;
 addEventListener('message',e=>{ if(window.parent===window||e.source!==window.parent) return; const m=e.data; if(!m||m.lev!=='hub') return; hubMsg=m; send(m); });
+/* Εκτύπωση σελίδας που έστειλε η εφαρμογή (κινητό): τα στυλ της μπαίνουν μόνο για την εκτύπωση,
+   και ένα κουμπί «Εκτύπωση» (πάτημα του χρήστη) ανοίγει την εκτύπωση του περιηγητή. */
+function levPrintDoc(m){
+  if(!m||typeof m.html!=='string') return;
+  ['levPrintCss','levPrintBox','levPrintAsk'].forEach(id=>{ const x=document.getElementById(id); if(x) x.remove(); });
+  const css=String(m.css||''), ff=(css.match(/@font-face\s*\{[^}]*\}/g)||[]).join('\n'), rest=css.replace(/@font-face\s*\{[^}]*\}/g,'');
+  const st=document.createElement('style'); st.id='levPrintCss';
+  st.textContent=ff+'\n#levPrintBox{display:none}\n#levPrintAsk{position:fixed;left:12px;right:12px;bottom:16px;z-index:2147483647;background:#22201c;color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:15px/1.4 -apple-system,"Segoe UI",Arial,sans-serif;display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n#levPrintAsk span{flex:1;min-width:140px}\n#levPrintAsk button{border:0;border-radius:9px;padding:11px 16px;font:700 15px Arial,sans-serif;cursor:pointer;min-height:44px}\n#levPrintAsk .go{background:#C0392B;color:#fff}\n#levPrintAsk .no{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}\n'+
+    '@media print{ html,body{height:auto!important;overflow:visible!important;position:static!important} body>*:not(#levPrintBox){display:none!important} #levPrintBox{display:block!important} '+rest+
+    ' #levPrintBox .nbcard{max-height:none!important;overflow:visible!important;box-shadow:none!important;background-image:none!important} #levPrintBox .nbbar,#levPrintBox .thx{display:none!important} }';
+  const bx=document.createElement('div'); bx.id='levPrintBox'; bx.className=String(m.cls||''); bx.innerHTML=m.html;
+  bx.querySelectorAll('script').forEach(x=>x.remove());
+  const ask=document.createElement('div'); ask.id='levPrintAsk'; ask.setAttribute('role','dialog');
+  ask.innerHTML='<span>🖨 '+(m.nb?'Το τετράδιό σου είναι έτοιμο για εκτύπωση.':'Η σελίδα είναι έτοιμη για εκτύπωση.')+'</span><button class="no" type="button">Άκυρο</button><button class="go" type="button">Εκτύπωση</button>';
+  document.head.appendChild(st); document.body.appendChild(bx); document.body.appendChild(ask);
+  ask.querySelector('.no').onclick=()=>ask.remove();
+  ask.querySelector('.go').onclick=()=>{ ask.remove(); setTimeout(()=>window.print(),30); };
+  ask.querySelector('.go').focus();
+}
+
+addEventListener('message',e=>{ if(e.source!==$('frame').contentWindow) return; const m=e.data; if(!m||m.lev!=='printdoc') return; if(hubMsg&&window.parent!==window){ try{ window.parent.postMessage(m,'*'); }catch(_){} } else levPrintDoc(m); });
 addEventListener('message',e=>{ if(e.source!==$('frame').contentWindow) return; const m=e.data; if(!m||(m.lev!=='done'&&m.lev!=='next')) return; if(window.parent!==window){ try{ window.parent.postMessage(m,'*'); }catch(_){} } });
 addEventListener('message',e=>{if(e.source!==$('frame').contentWindow)return;const m=e.data;if(!m||!m.lev)return;
   if(m.lev==='prog') progress(m);
