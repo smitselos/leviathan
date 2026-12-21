@@ -392,7 +392,7 @@ window.levLearn=function(on){ var o=document.getElementById('lmov');
   document.getElementById('lmnote').innerHTML=(hero?'<div class="lm-hero"><div class="av">'+esc(txt(HERO.icon)||'🤖')+'</div><div class="bub">'+(txt(HERO.name)?'<b class="n">'+esc(HERO.name)+'</b>':'')+md(s.now)+'</div></div><div class="lm-learn">'+learn+'</div>':learn)+
     '<div class="lm-to">📓 Γράφτηκε στο τετράδιό σου ('+count()+' από '+ST.filter(function(x,i){return has(i);}).length+').</div><div class="lm-bar"><button class="btn ghost" onclick="levLearn(false);levNotebook(true)">Το τετράδιό μου</button><button class="btn" onclick="levLearn(false)">Εντάξει</button></div>';
   o.classList.toggle('hero',hero); o.classList.add('open'); handWrite(document.getElementById('lmText')); var x=o.querySelector('.lm-bar .btn:last-child'); if(x) x.focus(); };
-var _fin=window.finish; window.finish=function(){ _fin(); report(); var at=step; setTimeout(function(){ if(step===at) levLearn(true); },1000); };
+var _fin=window.finish; window.finish=function(){ _fin(); report(); if(!solved[step]) return; var at=step; setTimeout(function(){ if(step===at) levLearn(true); },1000); };
 var _g=window.go; window.go=function(i){ levLearn(false); _g(i); };
 var _rs=window.restart; window.restart=function(){ _rs(); report(); };
 document.body.insertAdjacentHTML('beforeend','<div class="nbov" id="nbov" role="dialog" aria-modal="true" aria-label="Το τετράδιό μου" onclick="if(event.target===this)levNotebook(false)"><div class="nbcard" id="nbcard"></div></div>');

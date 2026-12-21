@@ -51,6 +51,29 @@ body{background:var(--desk);color:var(--ink);font-family:"Helvetica Neue",Arial,
 .slot.ok{border-color:var(--green);color:var(--green)}
 .slot.ko{border-color:var(--red);background:var(--red2)}
 .bank{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin:14px 0}
+.pgrid .art2 p{font-family:Georgia,serif;font-size:15px;line-height:1.6;margin:0 0 6px}
+@media(max-width:720px){.pgrid{grid-template-columns:1fr}}
+.thesis{font-family:Georgia,serif;font-size:17.5px;line-height:1.55;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 14px;margin:6px 0 12px}
+.thesis small{display:block;font-family:Arial;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.chain{display:flex;flex-direction:column;gap:4px;margin:8px 0 12px}
+.link{display:flex;align-items:center;gap:10px}
+.link .num{width:28px;height:28px;flex-shrink:0;border-radius:50%;border:2px dashed #b9ae98;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;color:#b9ae98;font-size:14px}
+.link .box{flex:1;border:2px dashed #d7cdb9;border-radius:8px;padding:8px 12px;font-family:Georgia,serif;font-size:15.5px;color:#b0a58f;min-height:40px;line-height:1.45}
+.link.full .num{border:2px solid var(--green);background:var(--green);color:#fff}
+.link.full .box{border:2px solid var(--green);background:var(--green2);color:var(--ink)}
+.link .tag{font-family:Arial;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--red);margin-right:6px}
+.down{font-family:Arial;color:#b9ae98;padding-left:7px;line-height:1}
+.mine:empty{display:none}
+.mine{margin-top:16px;border-top:2px dashed var(--line);padding-top:12px}
+.mine b.l{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+.mine .ord2{margin:4px 0 10px}
+.mine .txt{font-family:Georgia,serif;font-size:17px;line-height:1.95}
+.mine .txt p{background:var(--green2);border-radius:4px;padding:4px 8px;margin-bottom:6px}
+.mine .partx p{background:#fff;border:1px dashed #d7cdb9}
+.mine .slot{min-width:90px}
+.slot.empty{color:#d7a59e}
+.ind{color:var(--green);background:#c6e7d2;border-radius:3px;padding:0 3px}
 .chip{border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:20px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
 .chip.sel{background:var(--blue);color:#fff}
 .chip.used{opacity:.3;pointer-events:none}
@@ -367,6 +390,11 @@ const LET='abcdefghijklmnopqrstuvwxyz';
 function stageOf(dk){
   const st={g:gIdx(dk.group),m:esc(txt(dk.label)||'Στάδιο'),sh:esc(txt(dk.sh)||txt(dk.label)||'Στάδιο'),type:dk.type||'sort',
     title:md(dk.title),def:md(dk.def),kw:md(dk.kw),task:md(dk.task),ok:md(txt(dk.ok)||'Σωστά!'),bot:txt(dk.bot),now:txt(dk.now),learn:txt(dk.learn)?md(dk.learn):''};
+  /* «Τελευταία πινελιά»: παράγραφος με {{λέξη|εναλλακτική}} και επιπλέον λέξεις «λέξη = γιατί όχι» */
+  if(/\{\{[^}]+\}\}/.test(txt(dk.par))){ st.par=txt(dk.par); st.parTask=txt(dk.parTask)?md(dk.parTask):'Συμπλήρωσε στην παράγραφο τις λέξεις που λείπουν. Πάτησε μια λέξη και μετά το κενό.'; st.iwhy={}; const ib=[];
+    st.par.replace(/\{\{([^}]+)\}\}/g,(_,x)=>{ const w=x.split('|')[0].trim(); if(!ib.some(v=>lc(v)===lc(w))) ib.push(lc(w)===w?w:lc(w)); return ''; });
+    String(dk.parx||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{ const m=l.match(/^(.+?)\s*(?:=|→)\s*(.+)$/); const w=(m?m[1]:l).trim(); if(!ib.includes(w)) ib.push(w); if(m) st.iwhy[w]=md(m[2]); });
+    st.ib=shuffle(ib); }
   const ps=Array.isArray(dk.ps)?dk.ps:[];
   if(st.type==='sort'){
     st.cols=(dk.cols||[]).map(c=>esc(txt(c))).filter(Boolean); if(st.cols.length<2) st.cols=['Στήλη 1','Στήλη 2'];
@@ -375,11 +403,21 @@ function stageOf(dk){
     let n=0; st.ph={}; st.ans={}; st.slotMiss={}; st.why={}; const bank=[]; let html='';
     ps.filter(x=>txt(x.tt)).forEach(x=>{
       const to=esc(txt(x.tt)).replace(/\[([^\]:|]+):([^\]|]+)(?:\|([^\]]*))?\]/g,(_,ph,ans,hint)=>{ const k=LET[n++]||('z'+n);
-        st.ph[k]=ph.trim(); st.ans[k]=ans.trim().replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'); st.slotMiss[k]=hint&&hint.trim()?hint.trim():'Εδώ χρειάζεται: '+ph.trim()+'.'; bank.push(st.ans[k]); return '[['+k+']]'; });
+        st.ph[k]=ph.trim(); st.ans[k]=ans.trim().replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').split(/\s+\/\s+/).map(v=>v.trim()).filter(Boolean); st.slotMiss[k]=hint&&hint.trim()?hint.trim():'Εδώ χρειάζεται: '+ph.trim()+'.'; bank.push(st.ans[k].find(v=>!bank.includes(v))||st.ans[k][0]); return '[['+k+']]'; });
       html+=(txt(x.ft)?'<div class="frm"><small>'+esc(txt(x.fl))+'</small>'+md(x.ft)+'</div><div class="dn">↓</div>':'')+'<div class="to"><small>'+esc(txt(x.tl))+'</small>'+to+'</div>';
     });
     String(dk.extras||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{ const m=l.match(/^(.+?)\s*(?:=|→)\s*(.+)$/); const w=(m?m[1]:l).trim(); bank.push(w); if(m) st.why[w]=md(m[2]); });
     st.html=html; st.bank=shuffle(bank);
+  } else if(st.type==='pick'){
+    st.thlbl=esc(txt(dk.thlbl)); st.thesis=txt(dk.thesis)?md(dk.thesis):'';
+    st.opts=ps.filter(x=>txt(x.t)).map(x=>({t:md(x.t),ok:!!x.ok&&x.ok!=='0',e:txt(x.e)?md(x.e):'Δεν ταιριάζει εδώ.'}));
+    const nOk=st.opts.filter(o=>o.ok).length; st.need=Math.max(1,Math.min(nOk||1,+dk.need||nOk||1));
+  } else if(st.type==='order'){
+    st.thlbl=esc(txt(dk.thlbl)); st.thesis=txt(dk.thesis)?md(dk.thesis):'';
+    const it=ps.filter(x=>txt(x.t)); st.chain=it.map(x=>md(x.t)); st.tags=it.map(x=>esc(txt(x.tag)));
+    st.m0=txt(dk.m0)?md(dk.m0):'Αυτό δεν είναι το πρώτο. Ποιο ξεκινά την αλυσίδα;';
+    st.m1=txt(dk.m1)?md(dk.m1):'Δεν έρχεται αμέσως μετά. Ποιο ακολουθεί άμεσα το τελευταίο που έβαλες;';
+    st.m2=txt(dk.m2)?md(dk.m2):'Σωστά! Ποιο ακολουθεί;';
   } else {
     st.type='mcq';
     st.qs=ps.filter(x=>txt(x.q)).map(x=>{ const o=(x.o||[]).map(txt); const keep=o.map((v,i)=>i).filter(i=>o[i]); const a0=+x.a||0;
@@ -387,6 +425,8 @@ function stageOf(dk){
   }
   return st;
 }
+const lc=w=>String(w).toLocaleLowerCase('el');
+const capIf=(w,ref)=>ref.charAt(0)!==lc(ref.charAt(0))?w.charAt(0).toLocaleUpperCase('el')+w.slice(1):w;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const ST=(D.decks||[]).map(stageOf);
 (function(){ const h=txt(D.heading)||txt(D.title); $id('appH1').innerHTML=esc(h).replace(/\*([^*]+)\*/g,'<em>$1</em>'); $id('appTag').textContent=txt(D.tag)||txt(D.eyebrow);
@@ -409,9 +449,9 @@ function navbar(){
   f.textContent=step===N-1?(FINAL.last||'Τέλος →'):'Επόμενο →';
   m.innerHTML=`Στάδιο <b>${step+1} / ${N}</b><span class="nm-x"> · ${ST[step].m}</span>`+(ok?'':'<br><span class="nm-h">ολοκλήρωσε το στάδιο για να συνεχίσεις</span>');
 }
-function go(i){ if(i===-1){step=-1;stamps();note();intro();window.scrollTo({top:0});fitZoom();return;} if(i<0||i>maxStep)return; step=i; stamps(); note();
-  if(step>=N)fin(); else ({slots:sSlots,sort:sSort,mcq:sMcq})[ST[step].type](ST[step]);
-  if(step<N&&solved[step])fb('ok',ST[step].ok); window.scrollTo({top:0}); fitZoom(); }
+function go(i){ if(i===-1){step=-1;stamps();note();intro();window.scrollTo({top:0});fitZoom();return;} if(i<0||i>maxStep)return; step=i; if(step<N) ST[step]._b=false; stamps(); note();
+  if(step>=N)fin(); else ({slots:sSlots,sort:sSort,mcq:sMcq,pick:sPick,order:sOrder})[ST[step].type](ST[step]);
+  if(step<N&&solved[step]){fb('ok',ST[step].ok);showMine();} window.scrollTo({top:0}); fitZoom(); }
 function fwd(){ if(step<0){go(0);return;} if(step<N&&solved[step]) go(step+1); }
 let thFrom=null;
 function thOpen(m){ const o=$('thov'),b=$(m==='tip'?'hTip':'hCore'); thFrom=b; o.classList.toggle('m-tip',m==='tip'); o.classList.toggle('m-core',m!=='tip'); o.classList.add('open'); b.classList.remove('new'); $('thx').focus(); }
@@ -427,17 +467,62 @@ function note0(){
   const s=ST[step]; $('note').innerHTML=`<span class="grp">Βήμα ${s.g+1} · ${GROUPS[s.g]}</span><div class="st">Θεωρία</div><h2>${s.m}</h2><p>${s.def}</p>${s.kw?`<div class="kw">${s.kw}</div>`:''}`; }
 function attempt(ok){ if(firstTry[step]===null) firstTry[step]=ok; }
 function fb(cls,html){const f=$('fb');if(!f)return;f.className='fb '+cls;f.innerHTML=html;setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'nearest'}),60);}
-function finish(){ solved[step]=true; if(maxStep<step+1)maxStep=step+1; $('row').innerHTML=''; fb('ok',ST[step].ok); heroNow(); stamps(); fitZoom(); }
+function finish(){ const s=ST[step]; if(s.par&&!solved[step]&&!s._b){ $('row').innerHTML=''; fb('ok',s.ok); phaseB(); return; } finishCore(); }
+function finishCore(){ solved[step]=true; if(maxStep<step+1)maxStep=step+1; $('row').innerHTML=''; if(!ST[step].par) fb('ok',ST[step].ok); heroNow(); showMine(); stamps(); fitZoom(); }
+/* ══ «Τελευταία πινελιά»: λέξεις σε έτοιμη παράγραφο ══ */
+function parRender(s,f){ const bl=[]; const t=s.par.replace(/\{\{([^}]+)\}\}/g,(_,x)=>{ bl.push(x.split('|').map(v=>v.trim())); return '\u0001'+(bl.length-1)+'\u0002'; });
+  return {bl,html:'<p>'+md(t).replace(/(<br>){2,}/g,'</p><p>').replace(/\u0001(\d+)\u0002/g,(_,i)=>f(+i,bl[+i]))+'</p>'}; }
+function showMine(){ const s=ST[step], m=$('mine'); if(!m||!s||!s.par||!solved[step]) return;
+  m.innerHTML='<b class="l">✓ Η παράγραφός σου</b><div class="txt">'+parRender(s,(i,a)=>'<b class="ind">'+esc(a[0])+'</b>').html+'</div>'; }
+function phaseB(){ const s=ST[step], m=$('mine'); const at=step; const bl=parRender(s,()=>'').bl; const val={}; let sel=null, lock=false;
+  m.innerHTML='<b class="l">✎ Τελευταία πινελιά</b><div class="order ord2">'+s.parTask+'</div><div class="bank" id="B2"></div><div class="txt"><div id="T2" class="partx"></div></div><div class="fb" id="fb2"></div><div class="row" id="row2"><button class="btn" id="chk2">Έλεγχος</button></div>';
+  const used=w=>Object.values(val).includes(w);
+  function drawB(){ $('B2').innerHTML=''; s.ib.forEach(w=>{ const c=document.createElement('span'); c.className='chip'+(sel===w?' sel':'')+(used(w)?' used':''); c.textContent=w; c.onclick=()=>{ if(lock) return; sel=sel===w?null:w; drawB(); }; $('B2').appendChild(c); }); }
+  function drawT(){ $('T2').innerHTML=parRender(s,(i,a)=>'<span class="slot '+(val[i]?'':'empty')+'" data-i="'+i+'">'+(val[i]?esc(capIf(val[i],a[0])):'……')+'</span>').html;
+    $('T2').querySelectorAll('.slot').forEach(sl=>sl.onclick=()=>{ if(lock) return; const i=+sl.dataset.i; if(sel){ for(const x in val) if(val[x]===sel) delete val[x]; val[i]=sel; sel=null; } else if(val[i]) delete val[i]; drawB(); drawT(); $('fb2').className='fb'; }); }
+  drawB(); drawT();
+  $('chk2').onclick=()=>{ const f=$('fb2'); if(bl.some((_,i)=>!val[i])){ f.className='fb info'; f.innerHTML='Συμπλήρωσε πρώτα όλα τα κενά.'; return; }
+    let n=0,msg=''; bl.forEach((acc,i)=>{ const sl=$('T2').querySelector('.slot[data-i="'+i+'"]'); const r=acc.map(lc).includes(lc(val[i])); sl.classList.add(r?'ok':'ko'); if(r) n++; else if(!msg) msg=s.iwhy[val[i]]||'Αυτή η λέξη δεν ταιριάζει σε αυτό το σημείο.'; });
+    if(n===bl.length){ lock=true; s._b=true; if(step===at) finishCore(); }
+    else { if(firstTry[step]) firstTry[step]=false; f.className='fb ko'; f.innerHTML='<b>'+n+' από '+bl.length+'</b> σωστά. '+msg+' Πάτησε ένα κόκκινο κενό για να το αδειάσεις.'; f.scrollIntoView({behavior:'smooth',block:'nearest'}); } };
+  setTimeout(()=>m.scrollIntoView({behavior:'smooth',block:'start'}),350); }
 /* Μετά τη λύση ο ήρωας λέει τι κατάλαβε (στάδιο.now) */
 function heroNow(){ const s=ST[step]; if(!s||!s.now) return; const b=document.querySelector('.sheet .bot'), h=botHtml(s.now,1);
   if(b) b.outerHTML=h; else { const t=document.querySelector('.sheet .ttl'); if(t) t.insertAdjacentHTML('afterend',h); } }
-function sheet(inner,btns){return `<div class="sheet"><div class="kicker">Στάδιο ${step+1} · ${ST[step].m}</div><div class="ttl">${ST[step].title}</div>${solved[step]&&ST[step].now?botHtml(ST[step].now,1):botHtml(ST[step].bot)}<div class="order">${ST[step].task}${STORY.sign?`<span class="by">— ${esc(STORY.sign)}</span>`:''}</div>${inner}<div class="fb" id="fb"></div><div class="row" id="row">${solved[step]?'':btns}</div></div>`;}
+function sheet(inner,btns){return `<div class="sheet"><div class="kicker">Στάδιο ${step+1} · ${ST[step].m}</div><div class="ttl">${ST[step].title}</div>${solved[step]&&ST[step].now?botHtml(ST[step].now,1):botHtml(ST[step].bot)}<div class="order">${ST[step].task}${STORY.sign?`<span class="by">— ${esc(STORY.sign)}</span>`:''}</div>${inner}<div class="fb" id="fb"></div><div class="row" id="row">${solved[step]?'':btns}</div><div class="mine" id="mine"></div></div>`;}
+function thesis(s){return s.thesis?`<div class="thesis">${s.thlbl?`<small>${s.thlbl}</small>`:''}${s.thesis}</div>`:'';}
+
+/* ══ Επιλογή πολλών: «διάλεξε όσες ταιριάζουν» ══ */
+function sPick(s){
+  let lock=solved[step]; const on=new Set(); if(lock) s.opts.forEach((o,i)=>{ if(o.ok) on.add(i); });
+  main().innerHTML=sheet(thesis(s)+'<div class="opts pick" id="O"></div>','<button class="btn" id="chk">Έλεγχος</button>');
+  function draw(){ $('O').innerHTML=''; s.opts.forEach((o,i)=>{ const d=document.createElement('div'); d.className='opt'+(on.has(i)?(lock?' ok':' on'):''); d.innerHTML=o.t;
+    d.onclick=()=>{ if(lock) return; on.has(i)?on.delete(i):on.add(i); draw(); $('fb').className='fb'; }; $('O').appendChild(d); }); }
+  draw(); if(lock) return;
+  $('chk').onclick=()=>{ if(on.size!==s.need) return fb('info',`Διάλεξε <b>${s.need}</b> (τώρα έχεις ${on.size}).`);
+    let n=0,msg=''; $('O').querySelectorAll('.opt').forEach((d,i)=>{ if(!on.has(i)) return; const r=s.opts[i].ok; d.classList.remove('on'); d.classList.add(r?'ok':'ko'); if(r) n++; else if(!msg) msg=`«${d.textContent}» ${s.opts[i].e}`; });
+    const ok=n===s.need; attempt(ok);
+    if(ok){ lock=true; finish(); }
+    else { fb('ko',`<b>${n} από ${s.need}</b> σωστές. ${msg} Άλλαξε την επιλογή σου.`); setTimeout(()=>{ if(!lock) draw(); },2600); } };
+}
+
+/* ══ Αλυσίδα: τα στοιχεία με τη σωστή σειρά ══ */
+function sOrder(s){
+  let lock=solved[step]; let got=lock?s.chain.length:0; const order=shuffle(s.chain.map((_,i)=>i));
+  main().innerHTML=sheet(thesis(s)+'<div class="pool" id="P"></div><div class="chain" id="C"></div>','');
+  function draw(){ const P=$('P'); P.innerHTML=''; order.forEach(i=>{ if(i<got) return; const c=document.createElement('span'); c.className='card'; c.innerHTML=s.chain[i];
+      c.onclick=()=>{ if(lock) return; if(i===got){ got++; draw(); if(got===s.chain.length){ lock=true; finish(); } else fb('info',s.m2); }
+        else { attempt(false); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); fb('ko',got===0?s.m0:s.m1); } };
+      P.appendChild(c); }); P.style.display=P.children.length?'flex':'none';
+    $('C').innerHTML=s.chain.map((t,i)=>(i?'<div class="down">↓</div>':'')+`<div class="link ${i<got?'full':''}"><div class="num">${i+1}</div><div class="box">${i<got?(s.tags[i]?`<span class="tag">${s.tags[i]}</span>`:'')+t:'…'}</div></div>`).join(''); }
+  draw(); if(!lock) attempt(true);
+}
 
 /* ══ Κομμάτια σε κενά ══ */
 function sSlots(s){
   const keys=Object.keys(s.ans);const val={};let sel=null,lock=solved[step];
   main().innerHTML=sheet('<div class="bank" id="B"></div><div id="T"></div>','<button class="btn" id="chk">Έλεγχος</button><button class="btn ghost" id="clr">Καθαρισμός</button>');
-  if(lock){const usedI=new Set();keys.forEach(k=>{const i=s.bank.findIndex((w,j)=>w===s.ans[k]&&!usedI.has(j));usedI.add(i);val[k]=i;});}
+  if(lock){const usedI=new Set();keys.forEach(k=>{const i=s.bank.findIndex((w,j)=>s.ans[k].includes(w)&&!usedI.has(j));usedI.add(i);val[k]=i;});}
   const isUsed=i=>Object.values(val).includes(i);
   function drawBank(){const B=$('B');B.innerHTML='';if(lock){B.style.display='none';return;}
     s.bank.forEach((w,i)=>{const c=document.createElement('span');c.className='chip'+(w.length>22?' wide':'')+(sel===i?' sel':'')+(isUsed(i)?' used':'');c.textContent=w;
@@ -449,7 +534,7 @@ function sSlots(s){
   drawBank();drawT();if(lock)return;
   $('clr').onclick=()=>{for(const k in val)delete val[k];sel=null;$('fb').className='fb';drawBank();drawT();};
   $('chk').onclick=()=>{if(keys.some(k=>val[k]===undefined)){fb('info','Συμπλήρωσε πρώτα όλα τα κενά.');return;}
-    let bad=[];keys.forEach(k=>{const sl=$('T').querySelector(`.slot[data-k="${k}"]`);const w=s.bank[val[k]];const r=w===s.ans[k];sl.classList.add(r?'ok':'ko');if(!r)bad.push([k,w]);});
+    let bad=[];keys.forEach(k=>{const sl=$('T').querySelector(`.slot[data-k="${k}"]`);const w=s.bank[val[k]];const r=s.ans[k].includes(w);sl.classList.add(r?'ok':'ko');if(!r)bad.push([k,w]);});
     attempt(!bad.length);
     if(!bad.length){lock=true;drawBank();finish();return;}
     const [k,w]=bad[0];fb('ko',`<b>${keys.length-bad.length} από ${keys.length}</b> σωστά. ${(s.why&&s.why[w])||s.slotMiss[k]} Πάτησε ένα κόκκινο κενό για να το αδειάσεις.`);};
@@ -529,6 +614,7 @@ function fin(){
   ${txt(FINAL.lead)?`<p class="lead2">${md(FINAL.lead)}</p>`:''}
   ${fixes.length?`<div class="fixg">${fixes.map(f=>`<div class="fx">${txt(f.tag)?`<i>${esc(f.tag)}</i>`:''}${txt(f.q)?`<b>${md(f.q)}</b>`:''}<div class="bf">${txt(f.bef)?`<span class="bef">Πριν: ${md(f.bef)}</span>`:''}${txt(f.aft)?`<span class="aft">Τώρα: ${md(f.aft)}</span>`:''}</div></div>`).join('')}</div>`:''}
   ${A||B?`<div class="twin">${A}${B}</div>`:''}
+  ${ST.some(x=>x.par)?`<div class="pgrid">${ST.filter(x=>x.par).map(x=>`<div class="art2"><i>${x.m}</i><h5>${x.title}</h5>${parRender(x,(i,a)=>esc(a[0])).html}</div>`).join('')}</div>`:''}
   ${txt(FINAL.pull)?`<div class="pull">${md(FINAL.pull)}</div>`:''}
   ${checks.length?`<div class="checks">${checks.map(c=>`<div class="ck"><b>✓ ${esc(c.h)}${txt(c.t)?':':''}</b> ${md(c.t)}</div>`).join('')}</div>`:''}
   <div class="score">Στάδια που έλυσες με την πρώτη προσπάθεια: <b>${first} / ${N}</b></div>

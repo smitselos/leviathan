@@ -1323,7 +1323,7 @@ export default function Creator() {
           {isPS ? (
             <div style={S.card}>
               <div style={{ ...S.miniTitle, display: 'flex', justifyContent: 'space-between' }}>
-                <span>{isStory ? (deck.type === 'sort' ? 'Κάρτες' : deck.type === 'slots' ? 'Προτάσεις' : 'Ερωτήσεις') : isSort ? 'Ασκήσεις' : 'Παράγραφοι'} · {deck.label || 'ενότητα'}</span><span>{deck.ps.length}</span>
+                <span>{isStory ? (deck.type === 'sort' ? 'Κάρτες' : deck.type === 'slots' ? 'Προτάσεις' : deck.type === 'pick' ? 'Επιλογές' : deck.type === 'order' ? 'Κρίκοι' : 'Ερωτήσεις') : isSort ? 'Ασκήσεις' : 'Παράγραφοι'} · {deck.label || 'ενότητα'}</span><span>{deck.ps.length}</span>
               </div>
               <div style={{ fontSize: 11.5, color: C.muted, margin: '-4px 0 8px' }}>{isStory ? `${storyTypeOf(deck.type).label} · σύνολο ${totalQs}` : `Μία ή περισσότερες ανά ενότητα · σύνολο ${totalQs}`}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: narrow ? 'none' : '42vh', overflowY: 'auto' }}>
@@ -1340,7 +1340,7 @@ export default function Creator() {
                   );
                 })}
               </div>
-              <button style={{ ...S.btnGhost, fontSize: 13, width: '100%', marginTop: 10 }} onClick={addPara}>{isStory ? (deck.type === 'sort' ? '＋ Νέα κάρτα' : deck.type === 'slots' ? '＋ Νέα πρόταση' : '＋ Νέα ερώτηση') : isSort ? '＋ Νέα άσκηση' : '＋ Νέα παράγραφος'}</button>
+              <button style={{ ...S.btnGhost, fontSize: 13, width: '100%', marginTop: 10 }} onClick={addPara}>{isStory ? (deck.type === 'sort' ? '＋ Νέα κάρτα' : deck.type === 'slots' ? '＋ Νέα πρόταση' : deck.type === 'pick' ? '＋ Νέα επιλογή' : deck.type === 'order' ? '＋ Νέος κρίκος' : '＋ Νέα ερώτηση') : isSort ? '＋ Νέα άσκηση' : '＋ Νέα παράγραφος'}</button>
             </div>
           ) : isCw ? (
             <div style={S.card}>
